@@ -1,6 +1,8 @@
-/* Entry point: draw the comic, then upgrade the characters with the avatar library. */
+/* Entry point: draw the comic, then upgrade the characters with an avatar library.
+   Swap the style here (new AvataaarsStyle() for the previous look). */
 {
-  const book = new ComicBook(STORY, document.getElementById('comic'));
+  const style = new OpenPeepsStyle();
+  const book = new ComicBook(STORY, document.getElementById('comic'), { credit: style.credit });
   book.render();
-  new AvatarLibrary().upgrade(document);
+  new AvatarLibrary(style).upgrade(document);
 }

@@ -3,10 +3,14 @@
    mood: 1 = grey (lonely), 2 = warming (Hannah arrives), 3 = full colour. */
 
 const CAST = [
-  new Character({ id: 'gab', name: 'Gab',
-    look: { top: 'shortFlat', hairVar: '--hair', clothing: 'hoodie', clothesVar: '--shirt' } }),
-  new Character({ id: 'hannah', name: 'Hannah',
-    look: { top: 'straight01', hairVar: '--hairH', clothing: 'shirtScoopNeck', clothesVar: '--her' } })
+  new Character({ id: 'gab', name: 'Gab', looks: {
+    openPeeps: { head: 'short4', hairVar: '--hair', clothesVar: '--shirt' },
+    avataaars: { top: 'shortFlat', hairVar: '--hair', clothing: 'hoodie', clothesVar: '--shirt' }
+  } }),
+  new Character({ id: 'hannah', name: 'Hannah', looks: {
+    openPeeps: { head: 'long', hairVar: '--hairH', clothesVar: '--her' },
+    avataaars: { top: 'straight01', hairVar: '--hairH', clothing: 'shirtScoopNeck', clothesVar: '--her' }
+  } })
 ];
 
 const STORY = {

@@ -23,7 +23,7 @@ class AskInstagramScene extends Scene {
       this.bg('ui'),
       '<rect width="400" height="46" class="chip"/>',
       '<circle cx="28" cy="23" r="15" class="her"/>',
-      this.text(28, 29, 'H', { size: 15, weight: 800, fill: '#fff', anchor: 'middle' }),
+      this.text(28, 29, 'H', { size: 15, weight: 700, fill: '#fff', anchor: 'middle' }),
       this.text(54, 29, 'Hannah', { size: 15, weight: 700, fill: '#fff' }),
       '<circle cx="118" cy="24" r="4" fill="#2bb673"/>',
       this.bubble(232, 60, 150, 34, 'Do you have IG?', { paint: 'shirt', color: '#fff' }),

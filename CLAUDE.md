@@ -20,13 +20,14 @@ The user sends each new part as rough text in English that's not their first lan
 
 The user asked for an object-oriented structure that stays readable as the story grows. Follow it in all updates; don't fold code back into one big file.
 
-Scripts are classic `<script src>` files (not ES modules) so the page works from `file://`. Top-level classes are shared globals. **Load order in `index.html` matters:** core → `assets/SharedDefs.js` → `scenes/partN.js` → `story.js` → `main.js`.
+Scripts are classic `<script src>` files (not ES modules) so the page works from `file://`. Top-level classes are shared globals. **Load order in `index.html` matters:** core → `avatars/` → `assets/SharedDefs.js` → `scenes/partN.js` → `story.js` → `main.js`.
 
 - `js/core/Svg.js`: static helpers (`esc`, `transform`, `paint`). Always escape text through `Svg.esc` / `Scene.text`.
 - `js/core/Scene.js`: base class for every panel drawing. A subclass implements `draw()` and returns SVG markup for a 400×260 canvas. Shared shapes are helper methods here: `bg`, `splitBg`, `person`, `bubble`, `text`, `monitor`, `phone`, `roomScreen`, `loopRing`, `chip`, `use`/`uses`, `stars`. If two scenes need the same shape, add a helper here instead of duplicating it.
 - `js/core/Panel.js`, `Part.js`, `ComicBook.js`: rendering hierarchy (panel → part section → whole book, with title page, ending and reveal-on-scroll).
-- `js/core/Character.js`: cast registry (`Character.get(id)`). The cast is declared in `story.js`.
-- `js/core/AvatarLibrary.js`: replaces each `g.person`'s `.person-body` with a DiceBear **Avataaars** avatar, loaded at runtime from jsDelivr (`@dicebear/core` + `@dicebear/avataaars`, pinned to 9.4.3; the style package exports `create`/`meta`/`schema` directly, so import the module itself as the style). If loading fails, the hand-drawn fallback from `SharedDefs` stays. Expressions map in `AvatarLibrary.EXPRESSIONS`.
+- `js/core/Character.js`: cast registry (`Character.get(id)`). The cast is declared in `story.js`, with one `looks` entry per avatar style.
+- `js/core/AvatarLibrary.js`: loads DiceBear at runtime from jsDelivr (`@dicebear/core` + the style's package, pinned to 9.4.3; a style package exports `create`/`meta`/`schema` directly, so import the module itself as the style). It replaces each `g.person`'s `.person-body` with an avatar and applies the style's `extras` transform to `.person-extras`. If loading fails, the hand-drawn fallback from `SharedDefs` stays.
+- `js/avatars/`: one `AvatarStyle` subclass per DiceBear style. Each one maps the comic's face names to that style's options and gives its placement in the bust box. **Active: `OpenPeepsStyle`** (hand-inked, CC0). `AvataaarsStyle` is the previous look. Switch styles in `main.js`. Each style's `credit` is shown under the ending.
 - `js/assets/SharedDefs.js`: reusable `<defs>` (hand-drawn characters, `f-<face>` faces, blush, headphones, note, spark, heart, arrow, cursor).
 - `js/scenes/partN.js`: one `…Scene` class per panel for that part.
 - `js/story.js`: pure data. `CAST` plus `STORY.parts[]`, each with `number`, `title`, `mood`, `panels: [{ scene, caption, alt }]`, and `fullText` (copied from `story.md`).
@@ -41,7 +42,10 @@ Scripts are classic `<script src>` files (not ES modules) so the page works from
 ### Conventions
 
 - **Mood = colour arc.** `mood: 1` grey (lonely), `2` warming (Hannah arrives), `3` full colour. Scenes paint with mood classes/variables (`wall`, `wall2`, `floor`, `screen`, `accent`, `ui`, `chip`, `her`, `shirt`; `--skin`, `--hair`, `--hairH`…) defined in `css/comic.css`, never with hard-coded character colours. Avatars read these variables too.
-- `person(who, { x, y, scale, rotate, face, blush, phones })` draws a 100×120-unit bust. Faces: `neutral`, `smile`, `laugh`, `sad`, `calm`, `wow`. A new face needs an `f-<name>` def in `SharedDefs` **and** an entry in `AvatarLibrary.EXPRESSIONS`.
+- `person(who, { x, y, scale, rotate, face, blush, phones })` draws a 100×120-unit bust. Faces: `neutral`, `smile`, `laugh`, `sad`, `calm`, `wow`, `love`. A new face needs an `f-<name>` def in `SharedDefs` **and** an entry in every style's `FACES` map in `js/avatars/`.
+- Open Peeps faces are turned to the viewer's right, so the visible ear is on the left of the head. Put props such as a phone at the ear there.
+- Lettering: Google Fonts **Comic Neue** for captions and bubbles, and **Bangers** for titles. In scenes, pass `display: true` to `text()`/`bubble()` for shouts and sound effects (Comic Neue's bold is too light for them).
+- Panels have a CSS halftone-dot overlay (`.art::after`). The art is wrapped in `.art` by `Panel`.
 - Captions are short comic lines. The full prose lives in the "Read Part N in full" `<details>`.
 
 ## Checking the comic
@@ -52,7 +56,7 @@ There are no tests. To check the comic visually, take a full-page screenshot wit
 & "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless=new --disable-gpu --hide-scrollbars --virtual-time-budget=15000 --window-size=1000,6400 --screenshot="<scratchpad>\shot.png" "file:///D:/Gab/ShortStory/comic/index.html"
 ```
 
-To see console errors, add `--enable-logging=stderr --v=0` and capture stderr (run via `Start-Process ... -RedirectStandardError`). `--virtual-time-budget` gives the avatar library time to load.
+To see console errors, add `--enable-logging=stderr --v=0` and capture stderr (run via `Start-Process ... -RedirectStandardError`). `--virtual-time-budget` gives the avatar library and fonts time to load. If panels come out dark or faded, the shot caught the fade-in: retake it with a larger budget (25000).
 
 ## Publishing
 

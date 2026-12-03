@@ -7,6 +7,7 @@ class Panel {
   }
 
   render() {
-    return `<figure class="panel"><figcaption>${Svg.esc(this.caption)}</figcaption>${this.scene.render(this.alt)}</figure>`;
+    return `<figure class="panel"><figcaption>${Svg.esc(this.caption)}</figcaption>`
+      + `<div class="art">${this.scene.render(this.alt)}</div></figure>`;
   }
 }

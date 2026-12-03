@@ -33,8 +33,10 @@ class Scene {
 
   /* ---------- Text ---------- */
 
-  text(x, y, str, { size = 13, weight, fill = '#333', anchor, italic, opacity, spacing } = {}) {
+  /** display: true letters it in the shouty comic display font (Bangers) — for SFX, shouts, big labels. */
+  text(x, y, str, { size = 13, weight, fill = '#333', anchor, italic, opacity, spacing, display } = {}) {
     let a = `x="${x}" y="${y}" font-size="${size}" fill="${fill}"`;
+    if (display) a += ' class="display"';
     if (weight) a += ` font-weight="${weight}"`;
     if (anchor) a += ` text-anchor="${anchor}"`;
     if (italic) a += ' font-style="italic"';
@@ -44,9 +46,9 @@ class Scene {
   }
 
   /** Rounded speech bubble with centred text. tail: [x1,y1, x2,y2, x3,y3] triangle. */
-  bubble(x, y, w, h, str, { paint = '#fff', color = '#333', size = 13, weight, italic, opacity, tail, stroke } = {}) {
+  bubble(x, y, w, h, str, { paint = '#fff', color = '#333', size = 13, weight, italic, opacity, tail, stroke, display } = {}) {
     const box = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" ${Svg.paint(paint)}${stroke ? ` stroke="${stroke}"` : ''}/>`;
-    const label = this.text(x + w / 2, y + h / 2 + size * 0.36, str, { size, weight, italic, fill: color, anchor: 'middle' });
+    const label = this.text(x + w / 2, y + h / 2 + size * 0.36, str, { size, weight, italic, display, fill: color, anchor: 'middle' });
     const tip = tail ? `<path d="M${tail[0]} ${tail[1]} L${tail[2]} ${tail[3]} L${tail[4]} ${tail[5]}Z" ${Svg.paint(paint)}/>` : '';
     const body = box + tip + label;
     return opacity === undefined ? body : `<g opacity="${opacity}">${body}</g>`;
@@ -67,13 +69,14 @@ class Scene {
   /**
    * A character bust (100×120 units before scaling).
    * The hand-drawn body and face sit in .person-body; AvatarLibrary swaps that group
-   * for a library avatar and keeps the extras (phones, blush) on top.
+   * for a library avatar and nudges .person-extras (phones, blush) to fit its face.
+   * Faces: neutral, smile, laugh, sad, calm, wow, love.
    */
   person(who, { x = 0, y = 0, scale = 1, rotate = 0, face = 'neutral', blush = false, phones = false } = {}) {
+    const extras = (phones ? '<use href="#phones"/>' : '') + (blush ? '<use href="#blush"/>' : '');
     return `<g class="person" data-who="${who}" data-face="${face}" transform="${Svg.transform({ x, y, rotate, scale })}">`
       + `<g class="person-body"><use href="#${who}"/><use href="#f-${face}"/></g>`
-      + (phones ? '<use href="#phones"/>' : '')
-      + (blush ? '<use href="#blush"/>' : '')
+      + (extras ? `<g class="person-extras">${extras}</g>` : '')
       + '</g>';
   }
 

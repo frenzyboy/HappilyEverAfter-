@@ -42,6 +42,10 @@ class SharedDefs {
     <g id="f-wow">
       <circle cx="41" cy="46" r="3.3" fill="#222"/><circle cx="59" cy="46" r="3.3" fill="#222"/>
       <ellipse cx="50" cy="58" rx="3.5" ry="4.5" fill="#222"/>
+    </g>
+    <g id="f-love">
+      <use href="#heart" transform="translate(41,42) scale(.55)"/><use href="#heart" transform="translate(59,42) scale(.55)"/>
+      <path d="M42 55 Q50 66 58 55 Z" fill="#222"/>
     </g>`;
 
   static EXTRAS = `

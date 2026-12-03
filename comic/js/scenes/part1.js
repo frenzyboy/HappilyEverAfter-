@@ -50,7 +50,7 @@ class RoutineLoopScene extends Scene {
       this.stop(112, 130, 'SLEEP',
         `<circle cx="108" cy="122" r="11" fill="${ink}"/><circle cx="114" cy="117" r="10" class="chip"/>`
         + this.text(124, 124, 'z', { size: 11, weight: 700, fill: ink })),
-      this.text(200, 128, 'REPEAT', { size: 20, weight: 800, fill: ink, anchor: 'middle', spacing: 2 }),
+      this.text(200, 128, 'REPEAT', { size: 28, display: true, fill: ink, anchor: 'middle', spacing: 3 }),
       this.text(200, 148, 'every day', { size: 12, fill: ink, anchor: 'middle', opacity: 0.7 })
     ].join('');
   }

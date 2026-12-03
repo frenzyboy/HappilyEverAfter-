@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Is This Love?</title>
+<!-- Lettering: Bangers (titles) + Comic Neue (captions, bubbles), both free under the SIL Open Font License -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&display=swap">
 <link rel="stylesheet" href="css/comic.css">
 </head>
 <body>
@@ -11,7 +15,7 @@
 <main id="comic"></main>
 <noscript><p class="noscript">This comic needs JavaScript to draw its panels.</p></noscript>
 
-<!-- Load order matters: core classes → shared drawings → scenes → story data → main. -->
+<!-- Load order matters: core classes → avatar styles → shared drawings → scenes → story data → main. -->
 <script src="js/core/Svg.js"></script>
 <script src="js/core/Scene.js"></script>
 <script src="js/core/Character.js"></script>
@@ -19,6 +23,9 @@
 <script src="js/core/Part.js"></script>
 <script src="js/core/ComicBook.js"></script>
 <script src="js/core/AvatarLibrary.js"></script>
+<script src="js/avatars/AvatarStyle.js"></script>
+<script src="js/avatars/OpenPeepsStyle.js"></script>
+<script src="js/avatars/AvataaarsStyle.js"></script>
 <script src="js/assets/SharedDefs.js"></script>
 <script src="js/scenes/part1.js"></script>
 <script src="js/scenes/part2.js"></script>

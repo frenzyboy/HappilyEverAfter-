@@ -16,8 +16,8 @@ class LaughingTogetherScene extends Scene {
       this.splitBg('wall', 'wall2'),
       this.person('gab', { x: 28, y: 84, scale: 1.45, face: 'laugh', phones: true, blush: true }),
       this.person('hannah', { x: 228, y: 84, scale: 1.45, face: 'laugh', phones: true, blush: true }),
-      this.bubble(22, 16, 130, 38, 'HAHAHA!', { size: 16, weight: 800, tail: [70, 54, 84, 54, 72, 68] }),
-      this.bubble(236, 16, 150, 38, 'HAHA no way!', { size: 15, weight: 800, tail: [300, 54, 314, 54, 304, 68] }),
+      this.bubble(22, 16, 130, 38, 'HAHAHA!', { size: 22, display: true, tail: [70, 54, 84, 54, 72, 68] }),
+      this.bubble(236, 16, 150, 38, 'HAHA no way!', { size: 20, display: true, tail: [300, 54, 314, 54, 304, 68] }),
       this.uses('spark', [{ x: 176, y: 100, scale: 0.7 }, { x: 222, y: 120, scale: 0.6 }])
     ].join('');
   }
@@ -33,7 +33,7 @@ class EndStreamScene extends Scene {
       '<circle cx="236" cy="60" r="5" fill="#e0393e"/>',
       this.text(246, 65, 'LIVE', { size: 12, weight: 700, fill: '#e0393e' }),
       '<rect x="242" y="92" width="110" height="34" rx="8" fill="#e0393e"/>',
-      this.text(297, 114, 'END STREAM', { size: 13, weight: 800, fill: '#fff', anchor: 'middle' }),
+      this.text(297, 114, 'END STREAM', { size: 17, display: true, fill: '#fff', anchor: 'middle' }),
       this.use('cursor', { x: 326, y: 116 })
     ].join('');
   }

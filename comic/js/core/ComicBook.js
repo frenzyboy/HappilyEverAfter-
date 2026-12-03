@@ -1,8 +1,10 @@
 /* The whole comic: title page, every part, and the ending. */
 class ComicBook {
-  constructor(story, root) {
+  /** options.credit: library attribution shown under the ending. */
+  constructor(story, root, { credit = '' } = {}) {
     this.story = story;
     this.root = root;
+    this.credit = credit;
     this.parts = story.parts.map(p => new Part(p));
   }
 
@@ -20,7 +22,8 @@ class ComicBook {
 
   #ending() {
     const { kicker, line } = this.story.ending;
-    return `<footer class="end"><p>${Svg.esc(kicker)}</p><h2>${Svg.esc(line)}</h2></footer>`;
+    const credit = this.credit ? `<small class="credit">${Svg.esc(this.credit)}</small>` : '';
+    return `<footer class="end"><p>${Svg.esc(kicker)}</p><h2>${Svg.esc(line)}</h2>${credit}</footer>`;
   }
 
   #revealOnScroll() {
