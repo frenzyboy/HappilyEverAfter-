@@ -18,7 +18,12 @@ const CAST = [
 
 const STORY = {
   title: 'Happily Ever After?',
-  subtitle: 'A short comic about Gab and Hannah',
+  subtitle: 'A short comic',
+  cover: {
+    byline: 'Gab & Hannah',
+    note: "You don't need to read this book if you don't want to.",
+    art: CoverScene
+  },
   ending: { kicker: 'To be continued…', line: 'Happily ever after?' },
 
   parts: [

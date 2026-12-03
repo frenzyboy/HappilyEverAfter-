@@ -1,4 +1,4 @@
-/* The whole comic: title page, every part, and the ending. */
+/* The whole comic: book cover, every part, and the ending. */
 class ComicBook {
   /** options.credit: library attribution shown under the ending. */
   constructor(story, root, { credit = '' } = {}) {
@@ -6,18 +6,19 @@ class ComicBook {
     this.root = root;
     this.credit = credit;
     this.parts = story.parts.map(p => new Part(p));
+    this.cover = new BookCover({
+      title: story.title,
+      subtitle: story.subtitle,
+      firstPart: story.parts[0]?.title,
+      ...story.cover
+    });
   }
 
   render() {
     SharedDefs.install();
-    this.root.innerHTML = this.#titlePage() + this.parts.map(p => p.render()).join('') + this.#ending();
+    this.root.innerHTML = this.cover.render() + this.parts.map(p => p.render()).join('') + this.#ending();
+    this.cover.bind(this.root);
     this.#revealOnScroll();
-  }
-
-  #titlePage() {
-    const { title, subtitle } = this.story;
-    return `<header class="title"><h1>${Svg.esc(title)}</h1><p>${Svg.esc(subtitle)}</p>`
-      + '<div class="scroll">scroll to begin ↓</div></header>';
   }
 
   #ending() {

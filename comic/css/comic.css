@@ -1,4 +1,4 @@
-/* Is This Love? — comic styles.
+/* Happily Ever After? — comic styles.
    Each part gets a mood class (mood-1 grey → mood-3 warm). Scenes paint with the
    CSS variables below, so the colour comes back as the story goes on. */
 
@@ -6,7 +6,8 @@
         --display: "Bangers", "Comic Neue", "Comic Sans MS", cursive;
         --ui-font: "Segoe UI", system-ui, sans-serif; }
 * { box-sizing: border-box; }
-body { margin: 0; font-family: var(--ui-font); background: #1c1e24; color: #eee; }
+/* overflow-x: clip — panels waiting to slide in sit off to the side and must not widen the page */
+body { margin: 0; font-family: var(--ui-font); background: #1c1e24; color: #eee; overflow-x: clip; }
 
 /* ---------- Mood palettes ---------- */
 .mood-1 { --wall:#3a3f4b; --wall2:#444a57; --floor:#2c3039; --skin:#bfc3c9; --hair:#22252b; --shirt:#5d6675;
@@ -26,14 +27,7 @@ body { margin: 0; font-family: var(--ui-font); background: #1c1e24; color: #eee;
 svg text { font-family: var(--comic); }
 svg text.display { font-family: var(--display); font-weight: 400; letter-spacing: 1px; }
 
-/* ---------- Title ---------- */
-header.title { min-height: min(80vh, 700px); display: flex; flex-direction: column; align-items: center; justify-content: center;
-               text-align: center; padding: 40px 20px; background: radial-gradient(circle at 50% 40%, #3a3f4b, #16181d 70%); }
-header.title h1 { font-family: var(--display); font-weight: 400; font-size: clamp(56px, 12vw, 120px); margin: 0; color: #fff;
-                  text-shadow: 5px 5px 0 #000, 0 0 30px #ff8fa366; letter-spacing: 3px; }
-header.title p { font-size: 18px; color: #b9bec8; margin: 14px 0 0; }
-header.title .scroll { margin-top: 48px; font-size: 14px; color: #8a909b; animation: bob 1.8s ease-in-out infinite; }
-@keyframes bob { 50% { transform: translateY(6px); } }
+/* The first page (book cover) is styled in cover.css */
 
 /* ---------- Parts and panels ---------- */
 section.part { background: var(--page); color: var(--text); padding: 56px 20px 64px; }
@@ -69,8 +63,6 @@ footer.end h2 { font-family: var(--display); font-weight: 400; letter-spacing: 3
 footer.end .credit { display: block; margin-top: 48px; font-size: 12px; opacity: .55; }
 
 /* Panel reveal and all scene motion live in animations.css */
-@media (prefers-reduced-motion: reduce) {
-  header.title .scroll { animation: none; }
-}
+
 
 .noscript { padding: 40px 20px; text-align: center; }
