@@ -1,0 +1,69 @@
+/* Is This Love? — comic styles.
+   Each part gets a mood class (mood-1 grey → mood-3 warm). Scenes paint with the
+   CSS variables below, so the colour comes back as the story goes on. */
+
+:root { --comic: "Comic Sans MS", "Chalkboard SE", "Comic Neue", cursive; --ui-font: "Segoe UI", system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--ui-font); background: #1c1e24; color: #eee; }
+
+/* ---------- Mood palettes ---------- */
+.mood-1 { --wall:#3a3f4b; --wall2:#444a57; --floor:#2c3039; --skin:#bfc3c9; --hair:#22252b; --shirt:#5d6675;
+          --her:#8b919c; --hairH:#2f3238; --screen:#a9bccd; --accent:#8e99a8; --blush:transparent; --ui:#dfe3e8; --chip:#4b5262;
+          --page:#23262d; --text:#d5d8de; --cap:#e4e4e4; }
+.mood-2 { --wall:#4a4f66; --wall2:#5d5270; --floor:#383c50; --skin:#e3bfa0; --hair:#231c18; --shirt:#4767a0;
+          --her:#e48aa3; --hairH:#4a3022; --screen:#ffd98a; --accent:#ff9a6b; --blush:#ff8fa3; --ui:#f1ede8; --chip:#5c5f7a;
+          --page:#2d2a38; --text:#ece6f0; --cap:#fff1c9; }
+.mood-3 { --wall:#ffe6d5; --wall2:#ffd9e2; --floor:#f2b99c; --skin:#f2c9a6; --hair:#2a1d17; --shirt:#3d6bb3;
+          --her:#ff6f96; --hairH:#5b3826; --screen:#fff1c2; --accent:#ff6f61; --blush:#ff8fa3; --ui:#fffaf5; --chip:#ff9f7a;
+          --page:#fff5ec; --text:#3a2a24; --cap:#fff4c2; }
+
+/* Paint classes used inside scene SVGs */
+.wall{fill:var(--wall)} .wall2{fill:var(--wall2)} .floor{fill:var(--floor)} .screen{fill:var(--screen)}
+.accent{fill:var(--accent)} .ui{fill:var(--ui)} .chip{fill:var(--chip)} .her{fill:var(--her)} .shirt{fill:var(--shirt)}
+.ring{fill:none;stroke:var(--accent);stroke-width:4;stroke-dasharray:10 8}
+svg text { font-family: var(--ui-font); }
+
+/* ---------- Title ---------- */
+header.title { min-height: min(80vh, 700px); display: flex; flex-direction: column; align-items: center; justify-content: center;
+               text-align: center; padding: 40px 20px; background: radial-gradient(circle at 50% 40%, #3a3f4b, #16181d 70%); }
+header.title h1 { font-family: var(--comic); font-size: clamp(48px, 10vw, 96px); margin: 0; color: #fff;
+                  text-shadow: 4px 4px 0 #000, 0 0 30px #ff8fa366; letter-spacing: 1px; }
+header.title p { font-size: 18px; color: #b9bec8; margin: 14px 0 0; }
+header.title .scroll { margin-top: 48px; font-size: 14px; color: #8a909b; animation: bob 1.8s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(6px); } }
+
+/* ---------- Parts and panels ---------- */
+section.part { background: var(--page); color: var(--text); padding: 56px 20px 64px; }
+.part h2 { font-family: var(--comic); text-align: center; font-size: clamp(26px, 5vw, 38px); margin: 0 0 8px; }
+.part h2 small { display: block; font-size: 15px; font-family: var(--ui-font); letter-spacing: 3px; text-transform: uppercase; opacity: .7; margin-bottom: 4px; }
+
+.grid { max-width: 900px; margin: 28px auto 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+@media (min-width: 700px) {
+  .grid { grid-template-columns: 1fr 1fr; }
+  .grid > figure:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 10px); }
+}
+
+figure.panel { margin: 0; background: #111; border: 4px solid #111; border-radius: 6px; overflow: hidden;
+               box-shadow: 6px 6px 0 rgba(0,0,0,.35); display: flex; flex-direction: column; }
+figure.panel figcaption { background: var(--cap); color: #1b1b1b; font-family: var(--comic); font-size: 16px;
+                          line-height: 1.35; padding: 10px 14px; border-bottom: 3px solid #111; flex: 1; }
+figure.panel svg { display: block; width: 100%; height: auto; }
+
+details.full { max-width: 720px; margin: 32px auto 0; border: 2px solid currentColor; border-radius: 10px; padding: 0 18px; opacity: .9; }
+details.full summary { cursor: pointer; padding: 12px 0; font-weight: 600; }
+details.full p { line-height: 1.7; margin: 0 0 14px; }
+
+/* ---------- Ending ---------- */
+footer.end { background: linear-gradient(#fff5ec, #ffd9e2); color: #3a2a24; text-align: center; padding: 90px 20px 110px; }
+footer.end p { margin: 0; font-size: 18px; letter-spacing: 4px; text-transform: uppercase; opacity: .7; }
+footer.end h2 { font-family: var(--comic); font-size: clamp(40px, 8vw, 72px); margin: 12px 0 0; color: #ff6f61; text-shadow: 3px 3px 0 #3a2a24; }
+
+/* ---------- Reveal on scroll ---------- */
+.js figure.panel { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+.js figure.panel.show { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .js figure.panel { opacity: 1; transform: none; transition: none; }
+  header.title .scroll { animation: none; }
+}
+
+.noscript { padding: 40px 20px; text-align: center; }

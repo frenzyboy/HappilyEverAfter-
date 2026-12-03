@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is This Love?</title>
+<link rel="stylesheet" href="css/comic.css">
+</head>
+<body>
+<script>document.documentElement.classList.add('js');</script>
+<main id="comic"></main>
+<noscript><p class="noscript">This comic needs JavaScript to draw its panels.</p></noscript>
+
+<!-- Load order matters: core classes → shared drawings → scenes → story data → main. -->
+<script src="js/core/Svg.js"></script>
+<script src="js/core/Scene.js"></script>
+<script src="js/core/Character.js"></script>
+<script src="js/core/Panel.js"></script>
+<script src="js/core/Part.js"></script>
+<script src="js/core/ComicBook.js"></script>
+<script src="js/core/AvatarLibrary.js"></script>
+<script src="js/assets/SharedDefs.js"></script>
+<script src="js/scenes/part1.js"></script>
+<script src="js/scenes/part2.js"></script>
+<script src="js/scenes/part3.js"></script>
+<script src="js/scenes/part4.js"></script>
+<script src="js/scenes/part5.js"></script>
+<script src="js/story.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
