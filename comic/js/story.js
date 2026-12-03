@@ -1,32 +1,35 @@
-/* The comic's content. Pure data: the cast, then each part's captions,
+/* The comic's content. Pure data: the cast, then each part's short narration lines
+   (scene-setting only: the scenes act the story out),
    which Scene class draws each panel, and the full prose from story.md.
    mood: 1 = grey (lonely), 2 = warming (Hannah arrives), 3 = full colour. */
 
 const CAST = [
   new Character({ id: 'gab', name: 'Gab', looks: {
+    adventurer: { hair: 'short06', hairVar: '--hair' },   // comma ("sperm") fringe
     openPeeps: { head: 'short4', hairVar: '--hair', clothesVar: '--shirt' },
     avataaars: { top: 'shortFlat', hairVar: '--hair', clothing: 'hoodie', clothesVar: '--shirt' }
   } }),
   new Character({ id: 'hannah', name: 'Hannah', looks: {
+    adventurer: { hair: 'long09', hairVar: '--hairH' },    // long wavy hair
     openPeeps: { head: 'long', hairVar: '--hairH', clothesVar: '--her' },
     avataaars: { top: 'straight01', hairVar: '--hairH', clothing: 'shirtScoopNeck', clothesVar: '--her' }
   } })
 ];
 
 const STORY = {
-  title: 'Is This Love?',
+  title: 'Happily Ever After?',
   subtitle: 'A short comic about Gab and Hannah',
-  ending: { kicker: 'To be continued…', line: 'Is this love?' },
+  ending: { kicker: 'To be continued…', line: 'Happily ever after?' },
 
   parts: [
     {
       number: 1, title: 'Alone', mood: 1,
       panels: [
-        { scene: AloneAtNightScene, caption: 'Gab lived alone. Games were how he made himself feel better.',
+        { scene: AloneAtNightScene, narration: '11:48 PM. Alone, as usual.',
           alt: 'Gab alone at night, playing a game' },
-        { scene: RoutineLoopScene, caption: 'Work. Play. Work out. Sleep. Repeat. Year after year.',
+        { scene: RoutineLoopScene, narration: 'Every. Single. Day.',
           alt: 'A loop: work, play, work out, sleep' },
-        { scene: SomethingMissingScene, caption: 'He did everything he knew to be happy. Still, something was missing.',
+        { scene: SomethingMissingScene, narration: 'And every night…',
           alt: 'Gab lying awake in bed, thinking something is missing' }
       ],
       fullText: [
@@ -39,13 +42,13 @@ const STORY = {
     {
       number: 2, title: 'Searching', mood: 1,
       panels: [
-        { scene: CommunityListScene, caption: 'So he tried something new, joining one online community after another, until he found the Pinoy gamers.',
+        { scene: CommunityListScene, narration: 'So he went looking.',
           alt: 'A list of online communities with Pinoy Gamers highlighted' },
-        { scene: WaitingRoomScene, caption: 'He made his own rooms, and waited for someone to join.',
+        { scene: WaitingRoomScene, narration: 'His own room. Waiting.',
           alt: "Gab's game room with three empty slots" },
-        { scene: FleetingChatsScene, caption: 'Sometimes someone did. A name, a few minutes, then they were gone.',
+        { scene: FleetingChatsScene, narration: 'Sometimes, someone came…',
           alt: 'Gab chatting with strangers who keep leaving' },
-        { scene: AnotherRoutineScene, caption: 'Even here, his life had become another routine.',
+        { scene: AnotherRoutineScene, narration: '…and the loop began again.',
           alt: 'Gab looking sad inside a loop: join, hi, bye, again' }
       ],
       fullText: [
@@ -58,13 +61,13 @@ const STORY = {
     {
       number: 3, title: 'Hannah', mood: 2,
       panels: [
-        { scene: HannahJoinsScene, caption: 'Then one day, a girl joined his room. Her name was Hannah.',
+        { scene: HannahJoinsScene, narration: 'Then, one night—',
           alt: 'Notification: Hannah joined the room' },
-        { scene: LaughingTogetherScene, caption: 'They barely knew each other, yet they laughed like old friends.',
+        { scene: LaughingTogetherScene, narration: 'Like they had known each other for years.',
           alt: 'Gab and Hannah laughing together over headsets' },
-        { scene: EndStreamScene, caption: 'But something came up, and he had to end the stream.',
+        { scene: EndStreamScene, narration: 'But then…',
           alt: 'Gab, sad, about to press End Stream' },
-        { scene: FriendRequestScene, caption: "Before he did, he added her, hoping they'd talk again someday.",
+        { scene: FriendRequestScene, narration: 'Before logging off…',
           alt: 'Gab smiling after sending Hannah a friend request' }
       ],
       fullText: [
@@ -77,15 +80,15 @@ const STORY = {
     {
       number: 4, title: 'Her Voice', mood: 3,
       panels: [
-        { scene: RequestAcceptedScene, caption: 'As luck would have it, she added him back.',
+        { scene: RequestAcceptedScene, narration: 'The next day.',
           alt: 'Gab overjoyed: Hannah accepted his friend request' },
-        { scene: AskInstagramScene, caption: 'Curious, he asked for her Instagram. She gave it without a second thought.',
+        { scene: AskInstagramScene, narration: 'Later, in chat.',
           alt: "Chat: Gab asks for Hannah's Instagram and she shares it" },
-        { scene: SongCoversScene, caption: 'That night, he looked through her page and found her song covers.',
+        { scene: SongCoversScene, narration: 'That night, on her page…',
           alt: "Phone showing Hannah's song covers at night" },
-        { scene: ListeningScene, caption: 'He played them again and again. Her voice calmed him like nothing else.',
+        { scene: ListeningScene, narration: 'On repeat.',
           alt: 'Gab with headphones, eyes closed, music notes around him' },
-        { scene: SingingDreamScene, caption: "It reminded him of a wish he'd kept to himself: to sing like that, too.",
+        { scene: SingingDreamScene, narration: 'A wish he never told anyone.',
           alt: 'Gab daydreaming of himself singing on a stage' }
       ],
       fullText: [
@@ -100,9 +103,9 @@ const STORY = {
     {
       number: 5, title: 'Calls', mood: 3,
       panels: [
-        { scene: IncomingCallScene, caption: 'Soon they were chatting every day. Then they started calling.',
+        { scene: IncomingCallScene, narration: 'Soon, every single day.',
           alt: 'Incoming call from Hannah; Gab surprised and blushing' },
-        { scene: SheTalksScene, caption: 'She loved to talk, and he loved to listen.',
+        { scene: SheTalksScene, narration: '3 hours later…',
           alt: 'Hannah talking a lot on the phone while Gab listens happily' }
       ],
       fullText: [

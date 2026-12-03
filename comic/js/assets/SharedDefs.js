@@ -17,6 +17,17 @@ class SharedDefs {
       <circle style="fill:var(--skin)" cx="50" cy="45" r="25"/>
       <path style="fill:var(--hairH)" d="M24 42 Q25 16 50 16 Q75 16 76 42 Q66 28 50 29 Q34 28 24 42 Z"/>
       <circle style="fill:var(--accent)" cx="70" cy="25" r="4.5"/>
+    </g>
+    <!-- Bodies only (shirt + neck), drawn under head-only avatar styles -->
+    <g id="torso-gab">
+      <path style="fill:var(--shirt)" d="M12 120 Q14 82 50 80 Q86 82 88 120 Z"/>
+      <path d="M40 81 L50 92 L60 81" fill="none" stroke="#00000033" stroke-width="2"/>
+      <rect style="fill:var(--skin)" x="43" y="60" width="14" height="22" rx="3"/>
+    </g>
+    <g id="torso-hannah">
+      <path style="fill:var(--her)" d="M14 120 Q16 84 50 82 Q84 84 86 120 Z"/>
+      <path d="M40 83 Q50 94 60 83" fill="none" stroke="#00000033" stroke-width="2"/>
+      <rect style="fill:var(--skin)" x="44" y="60" width="12" height="24" rx="3"/>
     </g>`;
 
   static FACES = `

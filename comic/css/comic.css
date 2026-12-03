@@ -48,8 +48,9 @@ section.part { background: var(--page); color: var(--text); padding: 56px 20px 6
 
 figure.panel { margin: 0; background: #111; border: 4px solid #111; border-radius: 6px; overflow: hidden;
                box-shadow: 6px 6px 0 rgba(0,0,0,.35); display: flex; flex-direction: column; }
-figure.panel figcaption { background: var(--cap); color: #1b1b1b; font-family: var(--comic); font-weight: 700; font-size: 17px;
-                          line-height: 1.35; padding: 10px 14px; border-bottom: 3px solid #111; flex: 1; }
+/* Narration box: short scene-setting line, like a comic caption box */
+figure.panel figcaption { background: var(--cap); color: #1b1b1b; font-family: var(--comic); font-weight: 700; font-size: 15px;
+                          font-style: italic; letter-spacing: .3px; line-height: 1.3; padding: 7px 12px; border-bottom: 3px solid #111; flex: 1; }
 figure.panel .art { position: relative; }
 figure.panel svg { display: block; width: 100%; height: auto; }
 /* Printed-comic halftone dots over the art */
@@ -67,11 +68,8 @@ footer.end p { margin: 0; font-size: 18px; letter-spacing: 4px; text-transform: 
 footer.end h2 { font-family: var(--display); font-weight: 400; letter-spacing: 3px; font-size: clamp(48px, 9vw, 88px); margin: 12px 0 0; color: #ff6f61; text-shadow: 4px 4px 0 #3a2a24; }
 footer.end .credit { display: block; margin-top: 48px; font-size: 12px; opacity: .55; }
 
-/* ---------- Reveal on scroll ---------- */
-.js figure.panel { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
-.js figure.panel.show { opacity: 1; transform: none; }
+/* Panel reveal and all scene motion live in animations.css */
 @media (prefers-reduced-motion: reduce) {
-  .js figure.panel { opacity: 1; transform: none; transition: none; }
   header.title .scroll { animation: none; }
 }
 

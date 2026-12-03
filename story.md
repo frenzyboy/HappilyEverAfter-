@@ -1,4 +1,6 @@
-# Short Story (Working Draft)
+# Happily Ever After?
+
+*A short story about Gab and Hannah (working draft)*
 
 ## Part 1
 

@@ -3,6 +3,7 @@
 class AvatarLibrary {
   static VERSION = '9.4.3';
   static CDN = 'https://cdn.jsdelivr.net/npm/@dicebear';
+  static NS = 'http://www.w3.org/2000/svg';
 
   /** @param {AvatarStyle} style */
   constructor(style) {
@@ -30,24 +31,37 @@ class AvatarLibrary {
   #replace(person, createAvatar, styleModule) {
     const body = person.querySelector(':scope > .person-body');
     if (!body) return;
+    const style = this.style;
     const character = Character.get(person.dataset.who);
     const color = v => getComputedStyle(person).getPropertyValue(v).trim().replace('#', '');
+    const flags = { blush: person.dataset.blush === '1' };
 
     const markup = createAvatar(styleModule, {
       seed: character.id,
       randomizeIds: true,
-      ...this.style.options(character, person.dataset.face, color)
+      ...style.options(character, person.dataset.face, color, flags)
     }).toString();
 
     const art = document.importNode(new DOMParser().parseFromString(markup, 'image/svg+xml').documentElement, true);
-    const { x, y, size } = this.style.placement;
+    const { x, y, size } = style.placement;
     art.setAttribute('x', x);
     art.setAttribute('y', y);
     art.setAttribute('width', size);
     art.setAttribute('height', size);
-    body.replaceChildren(art);
+
+    const parts = [];
+    if (style.torso) {
+      const torso = document.createElementNS(AvatarLibrary.NS, 'use');
+      torso.setAttribute('href', `#torso-${character.id}`);
+      parts.push(torso);
+    }
+    parts.push(art);
+    body.replaceChildren(...parts);
 
     const extras = person.querySelector(':scope > .person-extras');
-    if (extras && this.style.extras) extras.setAttribute('transform', this.style.extras);
+    if (extras) {
+      if (style.nativeBlush) extras.querySelectorAll('use[href="#blush"]').forEach(u => u.remove());
+      if (style.extras) extras.setAttribute('transform', style.extras);
+    }
   }
 }
