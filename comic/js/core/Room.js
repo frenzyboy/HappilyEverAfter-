@@ -1,6 +1,7 @@
 /* The front page: Gab's room, four walls you turn between (a CSS 3D box, turned 90° at a time with
    ‹ › buttons, ← → keys, a swipe, or the compass dots). Plans: room-plan.md, room-renovation-plan.md.
    Walls are RoomWallScene subclasses (js/scenes/apology/room/), in the order front, left, back, right.
+   The round door button under › opens the kitchen door (CatFeeder), where you feed the cats.
    Things to click in the walls carry data-act, handled here: book (BookViewer), calendar (CalendarView),
    computer (Desktop), cat, door. The room slide is locked (data-lock): the only way on is opening a book.
    Mood: the room's colour mood and window view. Auto follows her progress (Room.progress: 0 not read yet,
@@ -69,6 +70,7 @@ class Room {
     this.viewer = new BookViewer(this.titled);
     this.calendar = new CalendarView(calendar);
     this.desktop = new Desktop(computer, this.titled);
+    this.feeder = pets.length ? new CatFeeder(pets) : null;   // the kitchen door, under the › button
     this.reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
@@ -109,10 +111,11 @@ class Room {
       <div class="room-box"><div class="room-turn">${walls}</div></div>
       <button class="room-turn-btn left" type="button" data-turn="1" aria-label="Turn left">‹</button>
       <button class="room-turn-btn right" type="button" data-turn="-1" aria-label="Turn right">›</button>
+      ${this.feeder ? `<button class="room-feed-btn" type="button" data-feed aria-label="Open the kitchen door and feed the cats" title="Feed the cats">${Room.DOOR_ICON}</button>` : ''}
       <nav class="room-compass" aria-label="Walls of the room">${dots}</nav>
       <p class="room-hint" aria-live="polite"></p>
     </div>
-    ${this.viewer.render()}${this.calendar.render()}${this.desktop.render()}`;
+    ${this.viewer.render()}${this.calendar.render()}${this.desktop.render()}${this.feeder?.render() || ''}`;
   }
 
   /** onRead(key): open a readable book (key: its `book`); sound: the reader's Sound; redraw(el): upgrade avatars in el; onSound: the mute changed. */
@@ -133,6 +136,8 @@ class Room {
       setMood: v => { Room.pref(Room.KEYS.mood, v); this.forceMood = 0; this.refresh(); },
       sound, redraw, onSound
     });
+    this.feeder?.bind(this.slide, { sound });
+    this.el.querySelector('[data-feed]')?.addEventListener('click', e => this.feeder.open(e.currentTarget, { mood: this.mood, night: this.night }));
     // every button drawn in the walls
     this.el.addEventListener('click', e => this.#act(e.target.closest('[data-act]')));
     this.el.addEventListener('keydown', e => {
@@ -156,7 +161,12 @@ class Room {
 
   /** Is the room the slide in view? */
   get active() { return document.body.classList.contains('reader-locked') && !document.querySelector('dialog[open]'); }
-  get overlayOpen() { return this.viewer.isOpen || this.calendar.isOpen || this.desktop.isOpen; }
+  get overlayOpen() { return this.viewer.isOpen || this.calendar.isOpen || this.desktop.isOpen || !!this.feeder?.isOpen; }
+
+  /** The kitchen door button's icon: a little door with a paw on it. */
+  static DOOR_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="3" width="18" height="27" rx="2" fill="#8a6a55" stroke="#3a2a24" stroke-width="2.4"/>'
+    + '<circle cx="21" cy="17" r="1.8" fill="#e0a400"/><g fill="#f4e4c1"><ellipse cx="15" cy="12" rx="3.4" ry="2.8"/><circle cx="11.6" cy="8.4" r="1.3"/><circle cx="14" cy="6.8" r="1.3"/><circle cx="16.6" cy="6.8" r="1.3"/><circle cx="18.8" cy="8.4" r="1.3"/></g>'
+    + '<rect x="11" y="22" width="9" height="6" rx="1.5" fill="#6b4f3e"/></svg>';
 
   /** Redraw the walls in the mood now (after Settings, or coming back after reading). */
   refresh() {

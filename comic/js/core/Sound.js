@@ -51,6 +51,8 @@ class Sound {
     // the room's cat: a rising-falling "mrrow", then a low rumbling purr
     meow: (s, t) => { s.tone(520, t, 0.42, 0.14, { type: 'triangle', from: 420, to: 380, attack: 0.05 }); s.tone(1040, t, 0.3, 0.03, { from: 840, to: 760, attack: 0.05 }); },
     purr: (s, t) => { for (let i = 0; i < 10; i++) s.noise(t + i * 0.07, 0.05, 0.18, { freq: 160, type: 'lowpass', attack: 0.015 }); },
+    // cat food shaken out of the bag: a quick rattle of dry kibble
+    kibble: (s, t) => { for (let i = 0; i < 14; i++) s.noise(t + i * 0.045 + (i % 3) * 0.01, 0.03, 0.22, { freq: 3200 - (i % 4) * 400, type: 'bandpass' }); },
     // a door swinging on old hinges
     creak: (s, t) => { s.tone(180, t, 0.55, 0.08, { type: 'sawtooth', from: 140, to: 260, attack: 0.08 }); s.noise(t + 0.45, 0.08, 0.2, { freq: 300 }); },
     none: () => {}
