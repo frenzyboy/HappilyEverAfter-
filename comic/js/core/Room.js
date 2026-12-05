@@ -6,7 +6,7 @@
    Mood: the room's colour mood and window view. Auto follows her progress (Room.progress: 0 not read yet,
    1 reached the ending, 2 opened the surprise), or it's set by hand in the computer's Settings. */
 class Room {
-  static KEYS = { mood: 'room-mood', progress: 'room-progress' };
+  static KEYS = { mood: 'room-mood', feeling: 'gab-mood', progress: 'room-progress' };
 
   /** Read or (with value) save a setting in localStorage; quietly does nothing if storage is blocked. */
   static pref(key, value) {
@@ -45,14 +45,16 @@ class Room {
    * @param {object} cfg.calendar   { dates: [{ month, day, note }] }
    * @param {object} cfg.computer   { owner, folders } (see Desktop)
    * @param {object} cfg.thoughts   what Gab thinks, by mood: { 1, 2, 3 }
+   * @param {string} cfg.feeling    Gab's own mood to start with: 'auto' (same as the room) | '1' sad | '2' hopeful | '3' happy
    */
-  constructor({ walls = [], start = 0, label = '', hint = '', mood = 1, books = [], pets = [], calendar = {}, computer = {}, thoughts = {} }) {
+  constructor({ walls = [], start = 0, label = '', hint = '', mood = 1, books = [], pets = [], calendar = {}, computer = {}, thoughts = {}, feeling = 'auto' }) {
     // test hook for screenshots: index.html?wall=2&mood=3&hour=22 (nothing is saved)
     const q = new URLSearchParams(location.search);
     if (q.has('wall')) start = +q.get('wall');
     this.forceMood = q.has('mood') ? +q.get('mood') : 0;
     this.forceHour = q.has('hour') ? +q.get('hour') : null;
     this.thoughts = thoughts;
+    this.baseFeeling = String(feeling);
     this.walls = walls;
     this.face = start;
     this.angle = -90 * start;
@@ -79,19 +81,28 @@ class Room {
     return s === 'auto' ? Math.min(3, this.baseMood + Room.progress) : +s;
   }
 
+  /** Gab's own mood setting: 'auto' | '1' | '2' | '3' (Settings, else room.feeling). */
+  get feelingSetting() { return Room.pref(Room.KEYS.feeling) || this.baseFeeling; }
+
+  /** Gab's mood now: his face, thought and words (the computer's texts, the calendar note). */
+  get feeling() {
+    const s = this.feelingSetting;
+    return s === 'auto' ? this.mood : +s;
+  }
+
   /** Is it night now (the window shows the night version of the mood's view)? */
   get night() { return Room.isNight(this.forceHour ?? new Date().getHours()); }
 
   #wallArt(W) {
-    const m = this.mood;
-    const scene = new W({ mood: m, night: this.night, books: this.books, label: this.label, pets: this.pets, dates: this.dates,
-      today: new Date(), thought: Room.pick(this.thoughts, m) });
+    const m = this.mood, f = this.feeling;
+    const scene = new W({ mood: m, feeling: f, night: this.night, books: this.books, label: this.label, pets: this.pets, dates: this.dates,
+      today: new Date(), thought: Room.pick(this.thoughts, f) });
     return scene.render(W.alt).replace('role="img"', 'role="group"');
   }
 
   render() {
     const esc = Svg.esc;
-    this.drawn = `${this.mood}-${this.night}`;
+    this.drawn = `${this.mood}-${this.feeling}-${this.night}`;
     const walls = this.walls.map((W, k) => `<div class="room-wall" data-k="${k}" style="--k:${k}" aria-hidden="${k !== this.face}"><div class="room-art">${this.#wallArt(W)}</div></div>`).join('');
     const dots = this.walls.map((W, k) => `<button type="button" data-face="${k}" aria-label="Face the ${esc(W.label.toLowerCase())}"><i></i><span>${esc(W.label)}</span></button>`).join('');
     return `<div class="room">
@@ -116,7 +127,9 @@ class Room {
     this.desktop.bind(this.slide, {
       openBook: (k, from) => this.viewer.open(k, from),
       mood: () => this.moodSetting,
-      moodNow: () => this.mood,
+      moodNow: () => this.feeling,   // the computer's words are his
+      feeling: () => this.feelingSetting,
+      setFeeling: v => { Room.pref(Room.KEYS.feeling, v); this.refresh(); },
       setMood: v => { Room.pref(Room.KEYS.mood, v); this.forceMood = 0; this.refresh(); },
       sound, redraw, onSound
     });
@@ -147,7 +160,7 @@ class Room {
 
   /** Redraw the walls in the mood now (after Settings, or coming back after reading). */
   refresh() {
-    const m = this.mood, key = `${m}-${this.night}`;
+    const m = this.mood, key = `${m}-${this.feeling}-${this.night}`;
     if (this.drawn === key) return;
     this.drawn = key;
     this.slide.classList.remove('mood-1', 'mood-2', 'mood-3');
@@ -257,7 +270,7 @@ class Room {
     if (!el || this.swiped) return;
     const act = el.dataset.act;
     if (act === 'book') this.viewer.open(+el.dataset.book, el);
-    else if (act === 'calendar') { this.calendar.open(el, this.mood); this.sound?.play('swipe'); }
+    else if (act === 'calendar') { this.calendar.open(el, this.feeling); this.sound?.play('swipe'); }
     else if (act === 'computer') this.desktop.open(el);
     else if (act === 'cat') this.#pet(el);
     else if (act === 'door') {

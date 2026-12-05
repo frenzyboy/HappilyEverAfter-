@@ -338,6 +338,20 @@ class Scene {
 
   /* ---------- Props ---------- */
 
+  /** One white lily: six pointed petals with a blush stripe, stamens, at (x, y); it pops open after `delay` and sways
+      (the surprise bouquet, and the vase in Gab's room). */
+  lily(x, y, { scale = 1, rotate = 0, delay = 0 } = {}) {
+    const petal = (a, len) => `<g transform="rotate(${a})">`
+      + `<path d="M0 0 C10 -10 9 -${len - 10} 0 -${len} C-9 -${len - 10} -10 -10 0 0Z" fill="#fffaf5" stroke="#d9a7b4" stroke-width="1.2"/>`
+      + `<path d="M0 -4 Q2 -${len / 2} 0 -${len - 8}" fill="none" stroke="#f2a7bb" stroke-width="3" stroke-linecap="round" opacity=".8"/></g>`;
+    const back = [30, 90, 150, 210, 270, 330].map(a => petal(a, 34)).join('');
+    const front = [0, 60, 120, 180, 240, 300].map(a => petal(a, 38)).join('');
+    const stamens = [-40, -15, 15, 40].map(a => `<g transform="rotate(${a})"><line x1="0" y1="0" x2="0" y2="-18" stroke="#9bbf6a" stroke-width="1.4"/><ellipse cx="0" cy="-19" rx="2" ry="3.4" fill="#e07a2e"/></g>`).join('');
+    const bloom = this.anim('pop', back + front + stamens + '<circle r="4" fill="#c7dd8c"/>', { delay, once: true });
+    return `<g transform="translate(${x} ${y}) rotate(${rotate}) scale(${scale})">${this.anim('sway', bloom, { dur: 4, delay: delay + 0.6 })}</g>`;
+  }
+
+
   /** Any shared drawing from SharedDefs by id (note, spark, heart, arrow, cursor…). */
   use(id, t = {}) {
     return `<use href="#${id}" transform="${Svg.transform(t)}"/>`;

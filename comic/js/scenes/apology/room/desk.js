@@ -1,6 +1,6 @@
 /* The desk wall (front, where you start): Gab at his computer, writing to Hannah. The clock on the wall tells
    the real time, the calendar is on this month (both buttons or live, see RoomWallScene), and clicking the
-   monitor opens his desktop (Desktop, js/core/Desktop.js). His thought (args.thought) comes from room.thoughts. Mood: 1 sad at 3 am among cans and old drafts;
+   monitor opens his desktop (Desktop, js/core/Desktop.js). Gab's face, thought, heart and screen follow his own mood (args.feeling); the room around him follows the room's. Mood: 1 sad at 3 am among cans and old drafts;
    2 calmer, tidier; 3 smiling, the cat on the desk, lilies on the shelf. */
 class DeskWallScene extends RoomWallScene {
   static label = 'Desk';
@@ -8,11 +8,11 @@ class DeskWallScene extends RoomWallScene {
   static alt = 'Gab sits at his desk, typing to Hannah on his computer, thinking of her. A clock and a calendar hang on the wall.';
 
   #monitor() {
-    const m = this.mood, x = 650, y = 250, w = 180, h = 116;
+    const m = this.feeling, x = 650, y = 250, w = 180, h = 116;   // his screen shows how he feels
     const screen = { 1: '#1a1f2e', 2: '#26304a', 3: '#ffe6ef' }[m];
     let face;
     if (m === 3) {
-      face = this.use('heart', { x: x + w / 2, y: y + 44, scale: 2.6 })
+      face = `<g class="mood-3">${this.use('heart', { x: x + w / 2, y: y + 44, scale: 2.6 })}</g>`
         + this.text(x + w / 2, y + 96, 'for Hannah', { size: 13, italic: true, weight: 700, fill: '#a3304b', anchor: 'middle' });
     } else {
       // a document, its words typed one by one, the caret blinking after them
@@ -36,7 +36,9 @@ class DeskWallScene extends RoomWallScene {
   draw() {
     const m = this.mood;
     const sticky = (x, y, r, fill, mark = '') => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-17" y="-17" width="34" height="34" fill="${fill}" stroke="#00000030"/>${mark}</g>`;
-    const face = { 1: 'sad', 2: 'calm', 3: 'smile' }[m], motion = { 1: 'sigh', 2: 'breathe', 3: 'bob' }[m];
+    const f = this.feeling;   // Gab's mood: his face, motion, thought and heart
+    const long = (this.args.thought || '').length > 26;
+    const face = { 1: 'sad', 2: 'calm', 3: 'smile' }[f], motion = { 1: 'sigh', 2: 'breathe', 3: 'bob' }[f];
     return [
       this.shell(),
       '<ellipse cx="560" cy="566" rx="320" ry="40" fill="#5d5270" opacity=".45"/>',
@@ -54,16 +56,17 @@ class DeskWallScene extends RoomWallScene {
       '<rect x="910" y="226" width="160" height="10" fill="#8a6a55" stroke="#111" stroke-width="1.6"/>',
       '<rect x="924" y="178" width="34" height="48" rx="4" fill="#2f323d" stroke="#111" stroke-width="1.6"/><circle cx="941" cy="196" r="9" fill="#555"/><circle cx="941" cy="215" r="5" fill="#555"/>',
       '<path d="M1040 226 v-12 h-14 v12 M1033 214 v-20" stroke="#111" stroke-width="2" fill="#c22a20"/><circle cx="1033" cy="188" r="8" fill="#e0a400" stroke="#111" stroke-width="1.6"/>',
-      m === 3 ? '<path d="M980 226 h26 l-4 -30 h-18z" fill="#c8e6ff" stroke="#111" stroke-width="1.6" opacity=".9"/>'
-        + '<path d="M993 196 q-10 -24 -20 -34 M993 196 q0 -30 2 -42 M993 196 q12 -24 22 -30" stroke="#4d6b45" stroke-width="2.4" fill="none"/>'
-        + [[973, 160], [995, 150], [1015, 164]].map(([x, y]) => `<path d="M${x} ${y} l-8 -8 l8 2 l2 -9 l4 8 l8 -3 l-5 8 l8 4 z" fill="#fff" stroke="#bbb" stroke-width="1"/>`).join('') : '',
+      m === 3 ? '<path d="M993 196 Q982 170 964 152 M993 196 Q994 160 996 132 M993 196 Q1006 172 1026 156" stroke="#5f9a52" stroke-width="3" fill="none" stroke-linecap="round"/>'
+        + '<path d="M988 182 q-16 -4 -20 -16 q14 2 20 16z M1000 180 q14 -8 24 -2 q-12 8 -24 2z" fill="#7fb36d" stroke="#4f7f44" stroke-width="1"/>'
+        + this.lily(964, 152, { scale: 0.5, rotate: -22, delay: 0.3 }) + this.lily(996, 132, { scale: 0.55, delay: 0.5 }) + this.lily(1026, 156, { scale: 0.5, rotate: 20, delay: 0.7 })
+        + '<path d="M978 226 h30 l-4 -34 h-22z" fill="#c8e6ff" stroke="#111" stroke-width="1.6" opacity=".92"/><path d="M984 200 v20" stroke="#fff" stroke-width="2" opacity=".7"/>' : '',
       // lamp light over the desk (not by day) and the screen's cool glow
       m < 3 || this.night ? this.softGlow(360, 330, 200, 'lamp', { opacity: m === 1 ? 0.55 : 0.4 }) : '',
       m < 3 ? this.#screenGlow() : '',
       // his chair, behind him
       '<rect x="472" y="292" width="156" height="130" rx="18" fill="#3e4250" stroke="#111" stroke-width="2"/>',
       // Gab
-      this.person('gab', { x: 470, y: 214, scale: 1.6, rotate: m === 1 ? 3 : 0, face, anim: motion }),
+      this.person('gab', { x: 470, y: 214, scale: 1.6, rotate: f === 1 ? 3 : 0, face, anim: motion }),
       // the desk
       '<rect x="300" y="384" width="580" height="20" rx="3" fill="#8a6a55" stroke="#111" stroke-width="2"/>',
       '<rect x="310" y="404" width="560" height="10" fill="#6b4f3e"/>',
@@ -97,10 +100,13 @@ class DeskWallScene extends RoomWallScene {
         + '<path d="M1000 520 Q1040 500 1080 520 Q1096 552 1064 566 Q1032 548 1008 566 Q984 548 1000 520Z" style="fill:var(--shirt)" stroke="#111" stroke-width="1.6"/>' : '',
       m === 2 ? this.paperBall(860, 590) : '',
       // thinking of her: her face in full colour, and what he wants to say
-      this.thought(600, 14, 260, 168, '', { fromX: 560, fromY: 220, delay: 0.3 }),
-      this.pop(`<g class="mood-3">${this.person('hannah', { x: 697, y: 24, scale: 0.66, face: m === 3 ? 'love' : 'smile' })}</g>`, 0.9),
-      this.anim('fade', this.text(730, 158, this.args.thought || '', { size: (this.args.thought || '').length > 26 ? 16 : 19, weight: 700, italic: true, fill: '#3a2a24', anchor: 'middle' }), { delay: 1.6, once: true }),
-      this.anim('float', m === 1 ? this.mendedHeart(830, 44, 1.5) : this.use('heart', { x: 836, y: 56, scale: 1.6 }), { dur: 3 })
+      // (a long thought wraps onto two lines, in a slightly bigger bubble)
+      this.thought(long ? 580 : 600, 10, long ? 300 : 260, long ? 180 : 168, '', { fromX: 560, fromY: 220, delay: 0.3 }),
+      this.pop(`<g class="mood-3">${this.person('hannah', { x: 697, y: 20, scale: 0.66, face: f === 3 ? 'love' : 'smile' })}</g>`, 0.9),
+      this.anim('fade', long
+        ? this.lines(730, 134, Svg.wrap(this.args.thought, 20), { size: 17, weight: 700, italic: true, fill: '#3a2a24' })
+        : this.text(730, 158, this.args.thought || '', { size: 19, weight: 700, italic: true, fill: '#3a2a24', anchor: 'middle' }), { delay: 1.6, once: true }),
+      this.anim('float', f === 1 ? this.mendedHeart(830, 44, 1.5) : `<g class="mood-3">${this.use('heart', { x: 848, y: 52, scale: 1.6 })}</g>`, { dur: 3 })
     ].join('');
   }
 }

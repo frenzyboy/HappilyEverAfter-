@@ -12,6 +12,12 @@ class Desktop extends RoomOverlay {
     { value: '2', name: 'After the rain', note: 'Warmer: dawn, or a clear night' },
     { value: '3', name: 'Full colour', note: 'Sunny, or stars and fairy lights' }
   ];
+  static FEELINGS = [
+    { value: 'auto', icon: '🔁', name: 'Same as the room', note: 'Follows the room background' },
+    { value: '1', icon: '😢', name: 'Sad', note: "I'm sorry…" },
+    { value: '2', icon: '🙂', name: 'Hopeful', note: 'Maybe she can forgive me' },
+    { value: '3', icon: '😊', name: 'Happy', note: 'She read it all!' }
+  ];
   static WALLPAPERS = [{ value: 'night', name: 'Night sky' }, { value: 'hearts', name: 'Hearts' }, { value: 'sunset', name: 'Sunset' }];
 
   /** computer: { owner, folders }; books: the titled books (for "Our Story"). */
@@ -149,7 +155,11 @@ class Desktop extends RoomOverlay {
   folder_settings() {
     const esc = Svg.esc, mood = this.hooks.mood(), wp = Room.pref('desk-wallpaper') || 'night', h24 = Room.pref('clock-24h') === '1';
     const radio = (name, value, label, checked, extra = '') => `<label class="pc-radio"><input type="radio" name="${name}" value="${esc(value)}"${checked ? ' checked' : ''}>${extra}<span>${label}</span></label>`;
-    return `<fieldset class="pc-set"><legend>Room background</legend>
+    const feeling = this.hooks.feeling();
+    return `<fieldset class="pc-set"><legend>My mood</legend>
+        <div class="pc-moods">${Desktop.FEELINGS.map(m => radio('gab-mood', m.value, `<b>${esc(m.name)}</b><small>${esc(m.note)}</small>`, feeling === m.value, `<i class="swatch emoji" aria-hidden="true">${m.icon}</i>`)).join('')}</div>
+      </fieldset>
+      <fieldset class="pc-set"><legend>Room background</legend>
         <div class="pc-moods">${Desktop.MOODS.map(m => radio('room-mood', m.value, `<b>${esc(m.name)}</b><small>${esc(m.note)}</small>`, mood === m.value, `<i class="swatch sw-${m.value}" aria-hidden="true"></i>`)).join('')}</div>
       </fieldset>
       <fieldset class="pc-set"><legend>Desktop wallpaper</legend>
@@ -209,7 +219,10 @@ class Desktop extends RoomOverlay {
 
   #onChange(e) {
     const { name, value } = e.target;
-    if (name === 'room-mood') {
+    if (name === 'gab-mood') {
+      this.hooks.setFeeling(value);
+      this.toast(`My mood: ${Desktop.FEELINGS.find(m => m.value === value).name} ${Desktop.FEELINGS.find(m => m.value === value).icon}`);
+    } else if (name === 'room-mood') {
       this.hooks.setMood(value);
       this.toast(`Room background: ${Desktop.MOODS.find(m => m.value === value).name} ✓`);
     } else if (name === 'wallpaper') {

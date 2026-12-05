@@ -1,7 +1,7 @@
 /* Gab's room, the front page: four walls you turn between (Room, js/core/Room.js). Plan: room-renovation-plan.md.
    RoomWallScene is the base of every wall: the endless wall and floor, and the props more than one wall uses
    (the cat, posters, the live clock, the wall calendar). Each wall is one 1100×620 drawing.
-   args: { mood, night, books, label, pets, dates, today, thought } from Room. mood 1 grey (rainy night), 2 warming (dawn), 3 full colour.
+   args: { mood, feeling, night, books, label, pets, dates, today, thought } from Room. mood 1 grey (rainy night), 2 warming (dawn), 3 full colour.
    Things you can click are buttons: <g data-act="…" role="button" tabindex="0">; Room handles them all. */
 class RoomWallScene extends ApologyScene {
   static size = [1100, 620];
@@ -11,6 +11,8 @@ class RoomWallScene extends ApologyScene {
   static alt = '';
 
   get mood() { return this.args.mood || 1; }
+  /** Gab's own mood (his face, his thought, his screen), set apart from the room's in Settings: 1 sad, 2 hopeful, 3 happy. */
+  get feeling() { return this.args.feeling || this.mood; }
   get today() { return this.args.today || new Date(); }
   /** Night by the real clock (6 pm – 6 am): the window shows the night version of the mood. */
   get night() { return !!this.args.night; }

@@ -205,6 +205,13 @@ The folders, my choice for now ✱ (all can be renamed, removed or filled later)
 - **Max** (orange tabby, amber eyes): asleep in the cat bed by the door (1), curled on the beanbag (2), sitting on the bed (3). Clicking him wakes him like Molly ("mrrp ♥").
 - The cat bed's label reads "MOLLY & MAX". Config: `room.pets: [{ name, coat }]`, coats in `RoomWallScene.COATS`.
 
+## Sixth round (from the user)
+
+> Add a setting where I can adjust my mood, and set the current mood to happy.
+
+- Settings → **My mood** (first section): Same as the room / 😢 Sad / 🙂 Hopeful / 😊 Happy. It sets Gab's own mood apart from the room background: his face and motion, his thought and its heart, his screen, and the wording everywhere (calendar note, photo captions, music, drafts, games message). Saved in `localStorage` (`gab-mood`).
+- **Starts on Happy** (`room.feeling: '3'`): Gab smiles and thinks "She read it all! ♥ Thank you, Hannah" even while the room is still grey and rainy, until the setting changes. A long thought wraps onto two lines.
+
 ## Status
 
 - [x] Built (2026-12-05) with the defaults: four walls you turn between, cat "Mochi" (placeholder), Dec 24 "Date with Hannah ♥", mood 3 = sunny day, mood set by her progress (Auto) or by hand in Settings, gym = a peek through the open door, the window's sky follows the mood (not the clock), paper mess kept only as old drafts in mood 1.

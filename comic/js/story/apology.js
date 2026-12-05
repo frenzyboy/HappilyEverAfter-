@@ -32,6 +32,7 @@ const APOLOGY = {
     walls: [DeskWallScene, ShelfWallScene, DoorWallScene, WindowWallScene],   // front, left, back, right
     start: 0,
     pets: [{ name: 'Molly', coat: 'grey' }, { name: 'Max', coat: 'orange' }],
+    feeling: '3',   // Gab's own mood to start with: happy (changed in the computer's Settings → My mood)
     // Text in { 1, 2, 3 } changes with the room's mood (1 grey, 2 after the rain, 3 happy); items with moods: [..] show
     // only then. ✱ all wording below is a draft by Claude, to be replaced with Gab's own.
     thoughts: { 1: "I'm sorry, Hannah…", 2: 'Maybe she can forgive me…', 3: 'She read it all! ♥ Thank you, Hannah' },
