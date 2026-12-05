@@ -186,6 +186,17 @@ The folders, my choice for now ✱ (all can be renamed, removed or filled later)
 8. **Computer folders:** keep my folders (Our Story, Photos, Drafts, Music, Games, Recycle Bin, Settings), or change them? What should the drafts say: my wording, or yours?
 9. **Clock:** should the window's sky also follow the real time (dark at night, light by day)?
 
+## Fourth round (from the user)
+
+> Keep Mochi and the gym peek. The window follows the mood and the real time. The thoughts, Dec 24 note, music, photo captions and drafts depend on the mood: when the mood is happy, change what he thinks.
+
+- **Day and night** (6 pm – 6 am by the real clock), a version of each mood's window: 1 a grey rainy day / a rainy night; 2 dawn / a clear night with a full moon; 3 a sunny day / a starry night with **fairy lights** on the curtain rod. Lamps are lit at night. The room checks every minute and redraws at nightfall and daybreak.
+- **Words by mood** (✱ all drafts by Claude, to be replaced with Gab's own):
+  - Gab's thought: "I'm sorry, Hannah…" → "Maybe she can forgive me…" → "She read it all! ♥ Thank you, Hannah".
+  - Dec 24: "Date with Hannah ♥ (if she still wants to)" → "… I hope…" → "… Can't wait!".
+  - Photo captions wistful → as they were → happy (♥); music "3 AM rain" → "After the rain" → "Sunny day", with notes to match; the sent draft ends "(This is the one I sent.)" → "(Sent. She read it.)" → "(Sent. She read it, and she smiled ♥)"; mood 3 adds **thank_you.txt**; the Games message turns into "Maybe later… I want to talk to her first ♥".
+- Settings' names follow: Rainy / After the rain / Full colour.
+
 ## Status
 
 - [x] Built (2026-12-05) with the defaults: four walls you turn between, cat "Mochi" (placeholder), Dec 24 "Date with Hannah ♥", mood 3 = sunny day, mood set by her progress (Auto) or by hand in Settings, gym = a peek through the open door, the window's sky follows the mood (not the clock), paper mess kept only as old drafts in mood 1.

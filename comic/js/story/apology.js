@@ -31,30 +31,38 @@ const APOLOGY = {
     label: 'Love story: in progress', hint: 'Pick a book ✨', mood: 1,
     walls: [DeskWallScene, ShelfWallScene, DoorWallScene, WindowWallScene],   // front, left, back, right
     start: 0,
-    pet: { name: 'Mochi' },   // ✱ placeholder name
-    calendar: { dates: [{ month: 12, day: 24, note: 'Date with Hannah ♥' }] },
+    pet: { name: 'Mochi' },
+    // Text in { 1, 2, 3 } changes with the room's mood (1 grey, 2 after the rain, 3 happy); items with moods: [..] show
+    // only then. ✱ all wording below is a draft by Claude, to be replaced with Gab's own.
+    thoughts: { 1: "I'm sorry, Hannah…", 2: 'Maybe she can forgive me…', 3: 'She read it all! ♥ Thank you, Hannah' },
+    calendar: { dates: [{ month: 12, day: 24, note: {
+      1: 'Date with Hannah ♥ (if she still wants to)', 2: 'Date with Hannah ♥ I hope…', 3: "Date with Hannah ♥ Can't wait!" } }] },
     computer: {
       owner: "Gab's PC",
       folders: [
         { id: 'story', icon: '📖', name: 'Our Story', kind: 'books' },
-        { id: 'photos', icon: '🖼️', name: 'Photos', kind: 'photos', items: [   // ✱ captions
-          { scene: FacepalmLaughScene, mood: 2, caption: 'The night she made me laugh' },
-          { scene: WarmGrinScene, mood: 3, caption: 'When time started flying' },
-          { scene: ClickAddScene, mood: 3, caption: 'Add friend' },
-          { scene: ShySplitScene, mood: 3, caption: 'Talking got easier' }
+        { id: 'photos', icon: '🖼️', name: 'Photos', kind: 'photos', items: [
+          { scene: FacepalmLaughScene, mood: 2, caption: { 1: 'The night she made me laugh (I miss it)', 2: 'The night she made me laugh', 3: 'The night she made me laugh ♥' } },
+          { scene: WarmGrinScene, mood: 3, caption: { 1: 'When time used to fly', 2: 'When time started flying', 3: 'Time flies again ♥' } },
+          { scene: ClickAddScene, mood: 3, caption: { 1: 'Add friend (best click ever)', 2: 'Add friend', 3: 'Add friend: best click ever ♥' } },
+          { scene: ShySplitScene, mood: 3, caption: { 1: 'When talking was easy', 2: 'Talking got easier', 3: 'Talking is easy again ♥' } }
         ] },
-        { id: 'drafts', icon: '📝', name: 'Drafts', kind: 'files', items: [   // ✱ wording
+        { id: 'drafts', icon: '📝', name: 'Drafts', kind: 'files', items: [
           { name: 'sorry_v1.txt', crossed: true, text: ['Hannah, about what I said…', "I didn't mean it. Okay, I did, but I was wrong."] },
           { name: 'sorry_v2.txt', crossed: true, text: ['Dear Hannah,', "I'm sorry. Please don't hate me.", 'You probably hate me.'] },
           { name: 'sorry_v2_final.txt', crossed: true, text: ["I'm sorry.", "That's it. That's the whole letter."] },
-          { name: 'sorry_v2_final_REAL.txt', text: ["I'm sorry.", "You don't have to forgive me.", 'I just wanted you to know.', '', '(This is the one I sent.)'] }
+          { name: 'sorry_v2_final_REAL.txt', text: { 1: ["I'm sorry.", "You don't have to forgive me.", 'I just wanted you to know.', '', '(This is the one I sent.)'],
+            2: ["I'm sorry.", "You don't have to forgive me.", 'I just wanted you to know.', '', '(Sent. She read it.)'],
+            3: ["I'm sorry.", "You don't have to forgive me.", 'I just wanted you to know.', '', '(Sent. She read it, and she smiled ♥)'] } },
+          { name: 'thank_you.txt', moods: [3], text: ['Hannah,', 'Thank you for reading every page.', "That's all I wanted. ♥"] }
         ] },
-        { id: 'music', icon: '🎵', name: 'Music', kind: 'music', items: [   // ✱ titles
-          { title: 'Her song', note: 'on repeat' },
-          { title: '3 AM rain', note: 'for writing' },
-          { title: 'Lilies', note: 'for later' }
+        { id: 'music', icon: '🎵', name: 'Music', kind: 'music', items: [
+          { title: 'Her song', note: { 1: 'on repeat', 2: 'on repeat', 3: 'singing along' } },
+          { title: { 1: '3 AM rain', 2: 'After the rain', 3: 'Sunny day' }, note: { 1: 'for writing', 2: 'for waiting', 3: 'volume up!' } },
+          { title: 'Lilies', note: { 1: 'for later', 2: 'for soon', 3: 'for her ♥' } }
         ] },
-        { id: 'games', icon: '🎮', name: 'Games', kind: 'games', message: 'Not now. I have something more important to finish.',
+        { id: 'games', icon: '🎮', name: 'Games', kind: 'games',
+          message: { 1: 'Not now. I have something more important to finish.', 2: 'Not now. I have something more important to finish.', 3: 'Maybe later… I want to talk to her first ♥' },
           items: [{ name: 'Dota 2', icon: '🛡️' }, { name: 'Monster Hunter', icon: '🐉' }] },
         { id: 'bin', icon: '🗑️', name: 'Recycle Bin', kind: 'bin', items: [
           { name: 'crumpled_1.txt', crossed: true, text: 'Hey.' },

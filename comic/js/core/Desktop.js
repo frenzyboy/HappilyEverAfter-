@@ -3,13 +3,14 @@
    (room.computer in the story), so they're easy to rename, fill or remove. Used by Room.
    Folder kinds: books (the shelf's titled books), photos ({ scene, args?, mood, caption }), files
    ({ name, text: string or [lines], crossed? }), music ({ title, note? }), games ({ name, icon }, message), bin (files; can be
-   emptied), settings. */
+   emptied), settings. Any text can be { 1, 2, 3 } by the room's mood (Room.pick), and an item with
+   moods: [n…] shows only in those moods: the computer gets happier with the room. */
 class Desktop extends RoomOverlay {
   static MOODS = [
     { value: 'auto', name: 'Auto', note: 'Follows how far she has read' },
-    { value: '1', name: 'Rainy night', note: 'Grey, 3 am, rain on the glass' },
-    { value: '2', name: 'Dawn', note: 'The rain stops, the sky warms' },
-    { value: '3', name: 'Full colour', note: 'A clear, sunny day' }
+    { value: '1', name: 'Rainy', note: 'Grey, rain on the glass' },
+    { value: '2', name: 'After the rain', note: 'Warmer: dawn, or a clear night' },
+    { value: '3', name: 'Full colour', note: 'Sunny, or stars and fairy lights' }
   ];
   static WALLPAPERS = [{ value: 'night', name: 'Night sky' }, { value: 'hearts', name: 'Hearts' }, { value: 'sunset', name: 'Sunset' }];
 
@@ -67,6 +68,17 @@ class Desktop extends RoomOverlay {
     this.el.querySelector('.pc-icon')?.focus({ preventScroll: true });
   }
 
+  /* ---------- Mood ---------- */
+
+  /** A text in the room's mood now. */
+  t(value) { return Room.pick(value, this.hooks.moodNow()); }
+
+  /** A folder's items that show in this mood. */
+  items(f) {
+    const m = this.hooks.moodNow();
+    return (f.items || []).filter(x => !x.moods || x.moods.includes(m));
+  }
+
   /* ---------- Windows ---------- */
 
   openFolder(id, sub) {
@@ -105,24 +117,28 @@ class Desktop extends RoomOverlay {
   }
 
   folder_photos(f) {
-    return `<div class="pc-photos">${(f.items || []).map((p, i) => {
+    return `<div class="pc-photos">${this.items(f).map((p, i) => {
       let art = '';
-      try { art = new p.scene(p.args || {}).render(p.caption || ''); } catch { return ''; }
-      return `<button type="button" class="pc-photo mood-${p.mood || 3}" data-photo="${i}"><span class="pc-thumb">${art}</span><span>${Svg.esc(p.caption || '')}</span></button>`;
+      const caption = this.t(p.caption) || '';
+      try { art = new p.scene(p.args || {}).render(caption); } catch { return ''; }
+      return `<button type="button" class="pc-photo mood-${p.mood || 3}" data-photo="${i}"><span class="pc-thumb">${art}</span><span>${Svg.esc(caption)}</span></button>`;
     }).join('')}</div>`;
   }
 
   folder_files(f) {
-    return `<ul class="pc-files">${(f.items || []).map((x, i) => `<li><button type="button" data-file="${i}"><span class="ico">📄</span><span>${Svg.esc(x.name)}</span></button></li>`).join('')}</ul>`;
+    return `<ul class="pc-files">${this.items(f).map((x, i) => `<li><button type="button" data-file="${i}"><span class="ico">📄</span><span>${Svg.esc(x.name)}</span></button></li>`).join('')}</ul>`;
   }
 
   folder_music(f) {
-    return `<ul class="pc-tracks">${(f.items || []).map((t, i) => `<li><button type="button" data-track="${i}" aria-label="Play ${Svg.esc(t.title)}">▶</button>`
-      + `<span>${Svg.esc(t.title)}${t.note ? `<small>${Svg.esc(t.note)}</small>` : ''}</span></li>`).join('')}</ul>`;
+    return `<ul class="pc-tracks">${this.items(f).map((x, i) => {
+      const title = this.t(x.title), note = this.t(x.note);
+      return `<li><button type="button" data-track="${i}" aria-label="Play ${Svg.esc(title)}">▶</button>`
+        + `<span>${Svg.esc(title)}${note ? `<small>${Svg.esc(note)}</small>` : ''}</span></li>`;
+    }).join('')}</ul>`;
   }
 
   folder_games(f) {
-    return `<div class="pc-games">${(f.items || []).map((g, i) => `<button type="button" data-game="${i}"><span class="ico">${g.icon || '🎮'}</span><span>${Svg.esc(g.name)}</span></button>`).join('')}</div>`;
+    return `<div class="pc-games">${this.items(f).map((g, i) => `<button type="button" data-game="${i}"><span class="ico">${g.icon || '🎮'}</span><span>${Svg.esc(g.name)}</span></button>`).join('')}</div>`;
   }
 
   folder_bin(f) {
@@ -159,8 +175,8 @@ class Desktop extends RoomOverlay {
     } else if (d.photo !== undefined) {
       this.#photo(+d.photo);
     } else if (d.file !== undefined) {
-      const x = f.items[+d.file];
-      this.#sub(`📄 ${x.name}`, `<article class="pc-doc${x.crossed ? ' crossed' : ''}">${[].concat(x.text).map(l => `<p>${esc(l)}</p>`).join('')}</article>`);
+      const x = this.items(f)[+d.file];
+      this.#sub(`📄 ${x.name}`, `<article class="pc-doc${x.crossed ? ' crossed' : ''}">${[].concat(this.t(x.text)).map(l => `<p>${esc(l)}</p>`).join('')}</article>`);
       this.hooks.sound?.play('click');
     } else if (d.track !== undefined) {
       this.body.querySelectorAll('.playing').forEach(el => el.classList.remove('playing'));
@@ -169,7 +185,7 @@ class Desktop extends RoomOverlay {
       setTimeout(() => b.parentElement.classList.remove('playing'), 1400);
     } else if (d.game !== undefined) {
       this.hooks.sound?.play('game');
-      this.toast(f.message || 'Not now.');
+      this.toast(this.t(f.message) || 'Not now.');
     } else if (d.empty !== undefined) {
       this.bin.set(f.id, true);
       this.hooks.sound?.play('poof');
@@ -182,12 +198,12 @@ class Desktop extends RoomOverlay {
   }
 
   #photo(i) {
-    const items = this.folder.items, p = items[i];
+    const items = this.items(this.folder), p = items[i], caption = this.t(p.caption) || '';
     let art = '';
-    try { art = new p.scene(p.args || {}).render(p.caption || ''); } catch { art = ''; }
+    try { art = new p.scene(p.args || {}).render(caption); } catch { art = ''; }
     const nav = items.length > 1
       ? `<button type="button" class="pc-prev" data-photo="${(i - 1 + items.length) % items.length}" aria-label="Previous photo">‹</button><button type="button" class="pc-next" data-photo="${(i + 1) % items.length}" aria-label="Next photo">›</button>` : '';
-    this.#sub(`🖼️ ${p.caption || 'Photo'}`, `<figure class="pc-big mood-${p.mood || 3}">${art}<figcaption>${Svg.esc(p.caption || '')}</figcaption>${nav}</figure>`);
+    this.#sub(`🖼️ ${caption || 'Photo'}`, `<figure class="pc-big mood-${p.mood || 3}">${art}<figcaption>${Svg.esc(caption)}</figcaption>${nav}</figure>`);
     this.hooks.redraw?.(this.body);
   }
 

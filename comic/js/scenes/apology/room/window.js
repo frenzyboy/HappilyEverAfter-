@@ -1,37 +1,60 @@
 /* The window wall (right of the desk): the bed under a big window. The view out of the window is the room's
-   mood: 1 a rainy night, 2 dawn after the rain, 3 a clear sunny day. A Monster Hunter poster over the
+   mood, by day or by night (the real clock, 6 pm – 6 am): 1 rain (a grey day / a rainy night), 2 after the
+   rain (dawn / a clear night with a full moon), 3 full colour (a sunny day / stars, with fairy lights on the rod). A Monster Hunter poster over the
    nightstand. The cat sleeps on the bed (mood 1) or sits on the windowsill watching out (mood 2). */
 class WindowWallScene extends RoomWallScene {
   static label = 'Window';
   static focus = [280, 1030];
   static alt = 'The bed under a big window, a game poster over the nightstand. The view outside changes with the mood.';
 
-  /** The view inside the glass (x, y, w, h), by mood. */
+  /** The view inside the glass (x, y, w, h): the mood's, in its day or night version (by the real clock). */
   #view(x, y, w, h) {
-    const m = this.mood, sky = this.uid('sky');
+    const m = this.mood, night = this.night;
+    const sky = (stops) => {
+      const id = this.uid('sky');
+      return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient></defs>`
+        + `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`;
+    };
     const town = (fill, lit) => {
       const blocks = [[0, 70, 60], [64, 110, 50], [118, 54, 70], [192, 130, 44], [240, 84, 64], [308, 120, 72]];
       return blocks.map(([bx, bh, bw]) => `<rect x="${x + bx}" y="${y + h - bh}" width="${bw}" height="${bh}" fill="${fill}"/>`
         + (lit ? [0, 1, 2].map(i => `<rect x="${x + bx + 10 + i * 14}" y="${y + h - bh + 16 + (i % 2) * 22}" width="7" height="9" fill="${lit}"/>`).join('') : '')).join('');
     };
-    if (m === 1) return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#1d2340"/>`
-      + this.stars([[x + 40, y + 30, 1.4], [x + 120, y + 50, 1], [x + 300, y + 26, 1.2]], 0.6)
-      + `<circle cx="${x + w - 70}" cy="${y + 52}" r="22" fill="#f4f1ec"/><circle cx="${x + w - 60}" cy="${y + 44}" r="20" fill="#1d2340"/>`
-      + town('#11152a', '#e6c66a')
-      + Array.from({ length: 14 }, (_, i) => this.anim('rain', `<line x1="${x + 14 + i * 27}" y1="${y + 20 + (i % 4) * 46}" x2="${x + 8 + i * 27}" y2="${y + 44 + (i % 4) * 46}" stroke="#8e9ac0" stroke-width="2.4" stroke-linecap="round"/>`, { delay: i * 0.13, dur: 0.9 })).join('');
-    if (m === 2) return `<defs><linearGradient id="${sky}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f8fc4"/><stop offset=".55" stop-color="#f6a98a"/><stop offset="1" stop-color="#ffd9a0"/></linearGradient></defs>`
-      + `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${sky})"/>`
+    const moon = (r = 22, crescent = true, bg = '#1d2340') => `<circle cx="${x + w - 70}" cy="${y + 52}" r="${r}" fill="#f4f1ec"/>`
+      + (crescent ? `<circle cx="${x + w - 60}" cy="${y + 44}" r="${r - 2}" fill="${bg}"/>` : `<circle cx="${x + w - 78}" cy="${y + 46}" r="4" fill="#ddd8cc"/><circle cx="${x + w - 64}" cy="${y + 60}" r="3" fill="#ddd8cc"/>`);
+    const starField = (n, op) => this.stars(Array.from({ length: n }, (_, i) => [x + 20 + (i * 67) % (w - 40), y + 14 + (i * 41) % (h * 0.5), 1 + (i % 3) * 0.5]), op);
+    const rain = (color) => Array.from({ length: 14 }, (_, i) => this.anim('rain', `<line x1="${x + 14 + i * 27}" y1="${y + 20 + (i % 4) * 46}" x2="${x + 8 + i * 27}" y2="${y + 44 + (i % 4) * 46}" stroke="${color}" stroke-width="2.4" stroke-linecap="round"/>`, { delay: i * 0.13, dur: 0.9 })).join('');
+    const drops = (c) => [[x + 40, y + 120], [x + 260, y + 90], [x + 330, y + 150], [x + 120, y + 40]].map(([dx, dy]) => `<ellipse cx="${dx}" cy="${dy}" rx="3" ry="5" fill="${c}"/>`).join('');
+    const cloud = (cx, cy, s, fill, i) => this.anim('bob', `<g transform="translate(${cx} ${cy}) scale(${s})"><ellipse rx="40" ry="14" fill="${fill}"/><circle cx="-14" cy="-10" r="14" fill="${fill}"/><circle cx="10" cy="-14" r="18" fill="${fill}"/></g>`, { delay: i, dur: 5 });
+    const hill = (fill) => `<path d="M${x} ${y + h - 20} Q${x + w / 2} ${y + h - 46} ${x + w} ${y + h - 20} V${y + h} H${x}Z" fill="${fill}"/>`;
+
+    if (m === 1 && night) return sky([[0, '#1d2340'], [1, '#262c4c']]) + starField(3, 0.6) + moon() + town('#11152a', '#e6c66a') + rain('#8e9ac0');
+    if (m === 1) return sky([[0, '#8a92a3'], [1, '#bfc4cd']]) + cloud(x + 90, y + 40, 1.3, '#6b7282', 0) + cloud(x + 290, y + 60, 1.1, '#767d8c', 1)
+      + town('#5d6473', '#7d8494') + rain('#e8ecf3');
+    if (m === 2 && night) return sky([[0, '#1f2a55'], [1, '#3b4a7a']]) + starField(9, 0.85) + moon(24, false) + town('#1d2440', '#ffd9a0') + drops('#ffffff50');
+    if (m === 2) return sky([[0, '#7f8fc4'], [0.55, '#f6a98a'], [1, '#ffd9a0']])
       + this.anim('glow', `<circle cx="${x + w * 0.62}" cy="${y + h - 50}" r="38" fill="#fff0c0"/>`, { dur: 4 })
       + town('#5d4a6e', '#ffd9a0')
       + [[x + 80, y + 50], [x + 112, y + 66], [x + 140, y + 44]].map(([bx, by], i) => this.anim('bob', `<path d="M${bx - 8} ${by} q4 -6 8 0 q4 -6 8 0" stroke="#3a2a40" stroke-width="2" fill="none"/>`, { delay: i * 0.4 })).join('')
-      + [[x + 40, y + 120], [x + 260, y + 90], [x + 330, y + 150]].map(([dx, dy]) => `<ellipse cx="${dx}" cy="${dy}" rx="3" ry="5" fill="#ffffff70"/>`).join('');
-    return `<defs><linearGradient id="${sky}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb6f0"/><stop offset="1" stop-color="#bfe6ff"/></linearGradient></defs>`
-      + `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${sky})"/>`
+      + drops('#ffffff70');
+    if (night) return sky([[0, '#14183a'], [1, '#2b2f6a']]) + starField(16, 1) + moon(28, false) + town('#1a1d3a', '#ffcf6a') + hill('#1f3326');
+    return sky([[0, '#5fb6f0'], [1, '#bfe6ff']])
       + this.anim('spin', `<g>${Array.from({ length: 8 }, (_, i) => `<line x1="${x + 80}" y1="${y + 56}" x2="${x + 80 + 44 * Math.cos(i * Math.PI / 4)}" y2="${y + 56 + 44 * Math.sin(i * Math.PI / 4)}" stroke="#ffe27a" stroke-width="4" stroke-linecap="round"/>`).join('')}</g>`, { dur: 24 })
       + `<circle cx="${x + 80}" cy="${y + 56}" r="26" fill="#ffd34e"/>`
-      + [[x + 220, y + 50, 1], [x + 320, y + 96, 0.8]].map(([cx, cy, s], i) => this.anim('bob', `<g transform="translate(${cx} ${cy}) scale(${s})"><ellipse rx="40" ry="14" fill="#fff"/><circle cx="-14" cy="-10" r="14" fill="#fff"/><circle cx="10" cy="-14" r="18" fill="#fff"/></g>`, { delay: i, dur: 5 })).join('')
-      + town('#7fb37a', '#ffffffa0')
-      + `<path d="M${x} ${y + h - 20} Q${x + w / 2} ${y + h - 46} ${x + w} ${y + h - 20} V${y + h} H${x}Z" fill="#5f9a52"/>`;
+      + cloud(x + 220, y + 50, 1, '#fff', 0) + cloud(x + 320, y + 96, 0.8, '#fff', 1)
+      + town('#7fb37a', '#ffffffa0') + hill('#5f9a52');
+  }
+
+  /** Fairy lights along the curtain rod, twinkling (full colour, at night). */
+  #fairyLights(x0, x1, y) {
+    const colors = ['#ffd34e', '#ff6f8f', '#7cd3ff', '#9cff9a'];
+    let wire = `M${x0} ${y}`, bulbs = '';
+    for (let i = 0, n = 16; i <= n; i++) {
+      const bx = x0 + (x1 - x0) * i / n, by = y + 14 * Math.sin(Math.PI * ((i % 4) / 4));
+      wire += ` L${bx.toFixed(1)} ${by.toFixed(1)}`;
+      bulbs += this.anim('twinkle', `<circle cx="${bx.toFixed(1)}" cy="${(by + 5).toFixed(1)}" r="4.5" fill="${colors[i % 4]}"/>`, { delay: (i % 5) * 0.3, dur: 1.6 });
+    }
+    return `<path d="${wire}" stroke="#333" stroke-width="1.4" fill="none"/>${bulbs}`;
   }
 
   draw() {
@@ -65,7 +88,8 @@ class WindowWallScene extends RoomWallScene {
       '<rect x="860" y="400" width="110" height="74" rx="4" fill="#8a6a55" stroke="#111" stroke-width="2"/><path d="M866 436 h98" stroke="#6b4f3e" stroke-width="2"/><circle cx="915" cy="420" r="3" fill="#3a2a24"/><circle cx="915" cy="456" r="3" fill="#3a2a24"/>',
       '<rect x="934" y="392" width="28" height="8" rx="2" fill="#16181d"/>',
       '<path d="M884 400 v-40 M870 360 h28 l-6 -26 h-16z" stroke="#333" stroke-width="3" fill="#f4e4c1"/>',
-      m === 1 ? this.softGlow(884, 350, 70, 'nightlamp', { opacity: 0.45 }) : '',
+      m === 1 || this.night ? this.softGlow(884, 350, 70, 'nightlamp', { opacity: 0.45 }) : '',
+      m === 3 && this.night ? this.#fairyLights(x - 40, x + w + 40, y - 22) : '',
       // the cat: asleep on the bed at night, watching out of the window at dawn
       m === 1 ? this.cat(600, 402, { pose: 'sleep', name: pet.name }) : '',
       m === 2 ? this.cat(470, y + h + 4, { pose: 'sit', scale: 0.95, name: pet.name }) : '',

@@ -1,6 +1,6 @@
 /* The calendar on Gab's desk wall, zoomed up: a month on the real date (today marked), ‹ › to flip months,
    and the special dates circled with their note and a countdown ("19 days to go"). Used by Room.
-   dates: [{ month: 12, day: 24, note: 'Date with Hannah ♥' }] (month 1–12, every year). */
+   dates: [{ month: 12, day: 24, note: 'Date with Hannah ♥' }] (month 1–12, every year); a note can be { 1, 2, 3 } by mood. */
 class CalendarView extends RoomOverlay {
   static DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -31,8 +31,9 @@ class CalendarView extends RoomOverlay {
     this.el.querySelector('.cal-next').addEventListener('click', () => this.flip(1));
   }
 
-  /** Open on this month; from: the calendar on the wall. */
-  open(from) {
+  /** Open on this month; from: the calendar on the wall; mood: the room's (picks each note's wording). */
+  open(from, mood = 1) {
+    this.mood = mood;
     const t = new Date();
     this.year = t.getFullYear();
     this.month = t.getMonth();
@@ -76,7 +77,7 @@ class CalendarView extends RoomOverlay {
       const today = d === t.getDate() && this.month === t.getMonth() && this.year === t.getFullYear();
       const mark = this.dates.find(x => x.month === this.month + 1 && x.day === d);
       const label = new Date(this.year, this.month, d).toLocaleDateString('en', { weekday: 'long', month: 'long', day: 'numeric' })
-        + (today ? ', today' : '') + (mark ? `: ${mark.note}` : '');
+        + (today ? ', today' : '') + (mark ? `: ${Room.pick(mark.note, this.mood)}` : '');
       cells += `<span class="cal-day${today ? ' today' : ''}${mark ? ' marked' : ''}" role="gridcell" aria-label="${esc(label)}">${d}`
         + (mark ? `<em>${esc(mark.short || '♥')}</em>` : '') + '</span>';
     }
@@ -85,7 +86,7 @@ class CalendarView extends RoomOverlay {
     this.el.querySelector('.cal-notes').innerHTML = this.dates.map(x => {
       const when = CalendarView.next(x);
       const date = when.toLocaleDateString('en', { month: 'short', day: 'numeric' });
-      return `<p class="cal-note"><b>${esc(date)}</b> ${esc(x.note)} <span>${esc(CalendarView.countdown(CalendarView.daysUntil(when)))}</span></p>`;
+      return `<p class="cal-note"><b>${esc(date)}</b> ${esc(Room.pick(x.note, this.mood))} <span>${esc(CalendarView.countdown(CalendarView.daysUntil(when)))}</span></p>`;
     }).join('');
   }
 }

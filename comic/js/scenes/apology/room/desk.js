@@ -1,14 +1,11 @@
 /* The desk wall (front, where you start): Gab at his computer, writing to Hannah. The clock on the wall tells
    the real time, the calendar is on this month (both buttons or live, see RoomWallScene), and clicking the
-   monitor opens his desktop (Desktop, js/core/Desktop.js). Mood: 1 sad at 3 am among cans and old drafts;
+   monitor opens his desktop (Desktop, js/core/Desktop.js). His thought (args.thought) comes from room.thoughts. Mood: 1 sad at 3 am among cans and old drafts;
    2 calmer, tidier; 3 smiling, the cat on the desk, lilies on the shelf. */
 class DeskWallScene extends RoomWallScene {
   static label = 'Desk';
   static focus = [140, 900];
   static alt = 'Gab sits at his desk, typing to Hannah on his computer, thinking of her. A clock and a calendar hang on the wall.';
-
-  /** What he thinks, by mood (✱ wording for moods 2 and 3 is a draft). */
-  static THOUGHTS = { 1: "I'm sorry, Hannah…", 2: 'I hope she can forgive me…', 3: 'I hope she likes the lilies ♥' };
 
   #monitor() {
     const m = this.mood, x = 650, y = 250, w = 180, h = 116;
@@ -61,7 +58,7 @@ class DeskWallScene extends RoomWallScene {
         + '<path d="M993 196 q-10 -24 -20 -34 M993 196 q0 -30 2 -42 M993 196 q12 -24 22 -30" stroke="#4d6b45" stroke-width="2.4" fill="none"/>'
         + [[973, 160], [995, 150], [1015, 164]].map(([x, y]) => `<path d="M${x} ${y} l-8 -8 l8 2 l2 -9 l4 8 l8 -3 l-5 8 l8 4 z" fill="#fff" stroke="#bbb" stroke-width="1"/>`).join('') : '',
       // lamp light over the desk (not by day) and the screen's cool glow
-      m < 3 ? this.softGlow(360, 330, 200, 'lamp', { opacity: m === 1 ? 0.55 : 0.4 }) : '',
+      m < 3 || this.night ? this.softGlow(360, 330, 200, 'lamp', { opacity: m === 1 ? 0.55 : 0.4 }) : '',
       m < 3 ? this.#screenGlow() : '',
       // his chair, behind him
       '<rect x="472" y="292" width="156" height="130" rx="18" fill="#3e4250" stroke="#111" stroke-width="2"/>',
@@ -102,7 +99,7 @@ class DeskWallScene extends RoomWallScene {
       // thinking of her: her face in full colour, and what he wants to say
       this.thought(600, 14, 260, 168, '', { fromX: 560, fromY: 220, delay: 0.3 }),
       this.pop(`<g class="mood-3">${this.person('hannah', { x: 697, y: 24, scale: 0.66, face: m === 3 ? 'love' : 'smile' })}</g>`, 0.9),
-      this.anim('fade', this.text(730, 158, DeskWallScene.THOUGHTS[m], { size: 19, weight: 700, italic: true, fill: '#3a2a24', anchor: 'middle' }), { delay: 1.6, once: true }),
+      this.anim('fade', this.text(730, 158, this.args.thought || '', { size: (this.args.thought || '').length > 26 ? 16 : 19, weight: 700, italic: true, fill: '#3a2a24', anchor: 'middle' }), { delay: 1.6, once: true }),
       this.anim('float', m === 1 ? this.mendedHeart(830, 44, 1.5) : this.use('heart', { x: 836, y: 56, scale: 1.6 }), { dur: 3 })
     ].join('');
   }

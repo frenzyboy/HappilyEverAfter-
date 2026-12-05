@@ -17,6 +17,15 @@ class Room {
     return value ?? null;
   }
 
+  /** Text (or anything) that can change with the mood: { 1: …, 2: …, 3: … } picks the mood's, a plain value is used as is. */
+  static pick(value, mood) {
+    return value && typeof value === 'object' && !Array.isArray(value) && (1 in value || 2 in value || 3 in value)
+      ? value[mood] ?? value[1] : value;
+  }
+
+  /** Night: 6 pm to 6 am, by the real clock. */
+  static isNight(hour) { return hour >= 18 || hour < 6; }
+
   static get progress() { return +(Room.pref(Room.KEYS.progress) || 0); }
 
   /** Remember how far she has got (never goes back). */
@@ -35,12 +44,15 @@ class Room {
    * @param {object} cfg.pet        { name }
    * @param {object} cfg.calendar   { dates: [{ month, day, note }] }
    * @param {object} cfg.computer   { owner, folders } (see Desktop)
+   * @param {object} cfg.thoughts   what Gab thinks, by mood: { 1, 2, 3 }
    */
-  constructor({ walls = [], start = 0, label = '', hint = '', mood = 1, books = [], pet = {}, calendar = {}, computer = {} }) {
-    // test hook for screenshots: index.html?wall=2&mood=3 (the mood isn't saved)
+  constructor({ walls = [], start = 0, label = '', hint = '', mood = 1, books = [], pet = {}, calendar = {}, computer = {}, thoughts = {} }) {
+    // test hook for screenshots: index.html?wall=2&mood=3&hour=22 (nothing is saved)
     const q = new URLSearchParams(location.search);
     if (q.has('wall')) start = +q.get('wall');
     this.forceMood = q.has('mood') ? +q.get('mood') : 0;
+    this.forceHour = q.has('hour') ? +q.get('hour') : null;
+    this.thoughts = thoughts;
     this.walls = walls;
     this.face = start;
     this.angle = -90 * start;
@@ -67,14 +79,19 @@ class Room {
     return s === 'auto' ? Math.min(3, this.baseMood + Room.progress) : +s;
   }
 
+  /** Is it night now (the window shows the night version of the mood's view)? */
+  get night() { return Room.isNight(this.forceHour ?? new Date().getHours()); }
+
   #wallArt(W) {
-    const scene = new W({ mood: this.mood, books: this.books, label: this.label, pet: this.pet, dates: this.dates, today: new Date() });
+    const m = this.mood;
+    const scene = new W({ mood: m, night: this.night, books: this.books, label: this.label, pet: this.pet, dates: this.dates,
+      today: new Date(), thought: Room.pick(this.thoughts, m) });
     return scene.render(W.alt).replace('role="img"', 'role="group"');
   }
 
   render() {
     const esc = Svg.esc;
-    this.drawnMood = this.mood;
+    this.drawn = `${this.mood}-${this.night}`;
     const walls = this.walls.map((W, k) => `<div class="room-wall" data-k="${k}" style="--k:${k}" aria-hidden="${k !== this.face}"><div class="room-art">${this.#wallArt(W)}</div></div>`).join('');
     const dots = this.walls.map((W, k) => `<button type="button" data-face="${k}" aria-label="Face the ${esc(W.label.toLowerCase())}"><i></i><span>${esc(W.label)}</span></button>`).join('');
     return `<div class="room">
@@ -99,6 +116,7 @@ class Room {
     this.desktop.bind(this.slide, {
       openBook: (k, from) => this.viewer.open(k, from),
       mood: () => this.moodSetting,
+      moodNow: () => this.mood,
       setMood: v => { Room.pref(Room.KEYS.mood, v); this.forceMood = 0; this.refresh(); },
       sound, redraw, onSound
     });
@@ -129,9 +147,9 @@ class Room {
 
   /** Redraw the walls in the mood now (after Settings, or coming back after reading). */
   refresh() {
-    const m = this.mood;
-    if (this.drawnMood === m) return;
-    this.drawnMood = m;
+    const m = this.mood, key = `${m}-${this.night}`;
+    if (this.drawn === key) return;
+    this.drawn = key;
     this.slide.classList.remove('mood-1', 'mood-2', 'mood-3');
     this.slide.classList.add(`mood-${m}`);
     this.el.querySelectorAll('.room-wall').forEach(wall => {
@@ -223,7 +241,7 @@ class Room {
     if (!el || this.swiped) return;
     const act = el.dataset.act;
     if (act === 'book') this.viewer.open(+el.dataset.book, el);
-    else if (act === 'calendar') { this.calendar.open(el); this.sound?.play('swipe'); }
+    else if (act === 'calendar') { this.calendar.open(el, this.mood); this.sound?.play('swipe'); }
     else if (act === 'computer') this.desktop.open(el);
     else if (act === 'cat') this.#pet(el);
     else if (act === 'door') {
@@ -250,8 +268,9 @@ class Room {
     this.el.querySelectorAll('.clock-hand').forEach(g => {
       g.setAttribute('transform', `rotate(${deg[g.dataset.hand].toFixed(1)} ${g.dataset.cx} ${g.dataset.cy})`);
     });
-    // a new day: the calendar moves on
-    if (this.day !== undefined && this.day !== t.getDate()) { this.drawnMood = 0; this.refresh(); }
+    // a new day (the calendar moves on) or nightfall / daybreak (the window changes)
+    if (this.day !== undefined && this.day !== t.getDate()) this.drawn = '';
     this.day = t.getDate();
+    if (t.getSeconds() === 0) this.refresh();
   }
 }
