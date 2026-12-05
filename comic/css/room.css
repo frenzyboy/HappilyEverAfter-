@@ -17,6 +17,10 @@
              transform: translateZ(calc(var(--rw) / 2)) rotateY(calc(var(--a, 0) * 1deg));
              transition: transform .9s cubic-bezier(.6, 0, .3, 1); }
 .room-turn.no-anim { transition: none; }
+/* at rest the room lies flat (Room adds .settled): the wall faced has no 3D transform, so clicks reach what's drawn on it */
+.room.settled .room-box { perspective: none; }
+.room.settled .room-turn { transform: none; transition: none; transform-style: flat; }
+.room.settled .room-wall.facing { transform: none; }
 .room-wall { position: absolute; left: 0; top: -100%; width: 100%; height: 300%; overflow: hidden; background: var(--wall);
              backface-visibility: hidden; visibility: hidden;
              transform: rotateY(calc(var(--k) * 90deg)) translateZ(calc(var(--rw) / -2)); }

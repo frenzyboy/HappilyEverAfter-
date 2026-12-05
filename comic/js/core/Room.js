@@ -41,12 +41,12 @@ class Room {
    * @param {string} cfg.hint       the line shown facing the shelf
    * @param {number} cfg.mood       the starting mood (Auto adds her progress to it)
    * @param {Array} cfg.books       [{ title?, subtitle?, color, art?, open?, locked?, note?, h?, w? }]
-   * @param {object} cfg.pet        { name }
+   * @param {Array} cfg.pets        [{ name, coat }] (coats: RoomWallScene.COATS)
    * @param {object} cfg.calendar   { dates: [{ month, day, note }] }
    * @param {object} cfg.computer   { owner, folders } (see Desktop)
    * @param {object} cfg.thoughts   what Gab thinks, by mood: { 1, 2, 3 }
    */
-  constructor({ walls = [], start = 0, label = '', hint = '', mood = 1, books = [], pet = {}, calendar = {}, computer = {}, thoughts = {} }) {
+  constructor({ walls = [], start = 0, label = '', hint = '', mood = 1, books = [], pets = [], calendar = {}, computer = {}, thoughts = {} }) {
     // test hook for screenshots: index.html?wall=2&mood=3&hour=22 (nothing is saved)
     const q = new URLSearchParams(location.search);
     if (q.has('wall')) start = +q.get('wall');
@@ -60,7 +60,7 @@ class Room {
     this.hint = hint;
     this.baseMood = mood;
     this.books = books;
-    this.pet = pet;
+    this.pets = pets;
     this.dates = calendar.dates || [];
     this.titled = books.filter(b => b.title);   // the ones you can pick, in shelf order
     this.shelfWall = walls.findIndex(W => W.shelf);
@@ -84,7 +84,7 @@ class Room {
 
   #wallArt(W) {
     const m = this.mood;
-    const scene = new W({ mood: m, night: this.night, books: this.books, label: this.label, pet: this.pet, dates: this.dates,
+    const scene = new W({ mood: m, night: this.night, books: this.books, label: this.label, pets: this.pets, dates: this.dates,
       today: new Date(), thought: Room.pick(this.thoughts, m) });
     return scene.render(W.alt).replace('role="img"', 'role="group"');
   }
@@ -181,17 +181,33 @@ class Room {
       w.classList.toggle('facing', on);
       w.setAttribute('aria-hidden', String(!on));
     });
-    this.turnEl.classList.toggle('no-anim', !animate || this.reduce);
-    this.turnEl.style.setProperty('--a', this.angle);
-    if (!animate || this.reduce) this.#settle();
-    else this.sound?.play('swipe');
+    if (!animate || this.reduce) {
+      this.turnEl.style.setProperty('--a', this.angle);
+      this.#settle();
+    } else {
+      // back into 3D at the angle we stand at, then turn (the flat wall and the 3D one look the same)
+      if (this.el.classList.contains('settled')) {
+        this.turnEl.classList.add('no-anim');
+        this.el.classList.remove('settled');
+        void this.turnEl.offsetWidth;
+        this.turnEl.classList.remove('no-anim');
+      }
+      this.turnEl.style.setProperty('--a', this.angle);
+      this.sound?.play('swipe');
+      clearTimeout(this.settleTimer);   // in case transitionend never comes (a hidden tab)
+      this.settleTimer = setTimeout(() => this.#settle(), 1000);
+    }
     this.el.querySelectorAll('[data-face]').forEach(b => b.setAttribute('aria-current', String(+b.dataset.face === this.face)));
     this.#hint();
   }
 
-  /** After a turn: only the wall faced stays drawn (the others are behind or beside you). */
+  /** After a turn: only the wall faced stays drawn (the others are behind or beside you), and it lies flat
+      (no 3D transform): browsers don't reliably hit-test inside a 3D box, so its books, cats and buttons
+      could not be clicked. */
   #settle() {
+    clearTimeout(this.settleTimer);
     this.el.querySelectorAll('.room-wall').forEach(w => w.classList.toggle('seen', +w.dataset.k === this.face));
+    this.el.classList.add('settled');
   }
 
   #hint() {

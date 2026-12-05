@@ -62,7 +62,9 @@ class ShelfWallScene extends RoomWallScene {
       '<path d="M830 556 Q800 480 870 446 Q940 420 990 470 Q1024 512 1004 556Z" fill="#4767a0" stroke="#111" stroke-width="2"/>',
       '<path d="M860 470 q40 -20 90 6" stroke="#00000030" stroke-width="4" fill="none"/>',
       '<path d="M890 470 q-10 -2 -12 10 q0 10 10 8 l8 -4 h20 l8 4 q10 2 10 -8 q-2 -12 -12 -10z" fill="#2f323d" stroke="#111" stroke-width="1.4"/>',
-      '<circle cx="922" cy="472" r="2.5" fill="#e0566f"/><circle cx="928" cy="476" r="2.5" fill="#5f9a52"/>'
+      '<circle cx="922" cy="472" r="2.5" fill="#e0566f"/><circle cx="928" cy="476" r="2.5" fill="#5f9a52"/>',
+      // Max curled on the beanbag at dawn
+      this.mood === 2 ? this.pet(1, 960, 462, { pose: 'loaf', scale: 0.9 }) : ''
     ].join('');
   }
 }

@@ -1,7 +1,7 @@
 /* The window wall (right of the desk): the bed under a big window. The view out of the window is the room's
    mood, by day or by night (the real clock, 6 pm – 6 am): 1 rain (a grey day / a rainy night), 2 after the
    rain (dawn / a clear night with a full moon), 3 full colour (a sunny day / stars, with fairy lights on the rod). A Monster Hunter poster over the
-   nightstand. The cat sleeps on the bed (mood 1) or sits on the windowsill watching out (mood 2). */
+   nightstand. Molly sleeps on the bed (mood 1) or sits on the windowsill watching out (mood 2); Max sits on the bed in mood 3. */
 class WindowWallScene extends RoomWallScene {
   static label = 'Window';
   static focus = [280, 1030];
@@ -58,7 +58,7 @@ class WindowWallScene extends RoomWallScene {
   }
 
   draw() {
-    const m = this.mood, pet = this.args.pet || {};
+    const m = this.mood;
     const x = 360, y = 60, w = 380, h = 250, clip = this.uid('glass');
     // a curtain hanging from the rod at its outer edge ex; side -1 left, 1 right; open: gathered back
     const curtain = (ex, side, open) => {
@@ -91,8 +91,9 @@ class WindowWallScene extends RoomWallScene {
       m === 1 || this.night ? this.softGlow(884, 350, 70, 'nightlamp', { opacity: 0.45 }) : '',
       m === 3 && this.night ? this.#fairyLights(x - 40, x + w + 40, y - 22) : '',
       // the cat: asleep on the bed at night, watching out of the window at dawn
-      m === 1 ? this.cat(600, 402, { pose: 'sleep', name: pet.name }) : '',
-      m === 2 ? this.cat(470, y + h + 4, { pose: 'sit', scale: 0.95, name: pet.name }) : '',
+      m === 1 ? this.pet(0, 600, 402, { pose: 'sleep' }) : '',
+      m === 2 ? this.pet(0, 470, y + h + 4, { pose: 'sit', scale: 0.95 }) : '',
+      m === 3 ? this.pet(1, 640, 404, { pose: 'sit' }) : '',
       // slippers
       '<ellipse cx="560" cy="560" rx="26" ry="10" fill="#e0566f" stroke="#111" stroke-width="1.4"/><ellipse cx="610" cy="566" rx="26" ry="10" fill="#e0566f" stroke="#111" stroke-width="1.4"/>'
     ].join('');

@@ -1,7 +1,7 @@
 /* Gab's room, the front page: four walls you turn between (Room, js/core/Room.js). Plan: room-renovation-plan.md.
    RoomWallScene is the base of every wall: the endless wall and floor, and the props more than one wall uses
    (the cat, posters, the live clock, the wall calendar). Each wall is one 1100×620 drawing.
-   args: { mood, night, books, label, pet, dates, today, thought } from Room. mood 1 grey (rainy night), 2 warming (dawn), 3 full colour.
+   args: { mood, night, books, label, pets, dates, today, thought } from Room. mood 1 grey (rainy night), 2 warming (dawn), 3 full colour.
    Things you can click are buttons: <g data-act="…" role="button" tabindex="0">; Room handles them all. */
 class RoomWallScene extends ApologyScene {
   static size = [1100, 620];
@@ -49,15 +49,27 @@ class RoomWallScene extends ApologyScene {
 
   /* ---------- The cat ---------- */
 
-  /** The pet cat at (x, y) = the middle of where it sits; pose: sleep | sit | loaf. A button: clicking it wakes it
-      ("mrrp ♥"). It keeps its own colours (grey and white) in every mood. */
-  cat(x, y, { pose = 'sit', scale = 1, name = 'the cat' } = {}) {
-    const fur = '#9aa0a8', dark = '#6f757e', white = '#f4f1ec', line = 'stroke="#111" stroke-width="1.8" stroke-linejoin="round"';
+  /** Cat coats: fur, stripes, white patches, eyes. A cat keeps its own colours in every mood. */
+  static COATS = {
+    grey: { fur: '#9aa0a8', dark: '#6f757e', white: '#f4f1ec', eyes: '#3b4a2a' },
+    orange: { fur: '#e8913a', dark: '#b8621c', white: '#fbe9d0', eyes: '#7a5a10' }
+  };
+
+  /** Pet number i of args.pets ({ name, coat }) at (x, y), if there is one. */
+  pet(i, x, y, opts = {}) {
+    const p = (this.args.pets || [])[i];
+    return p ? this.cat(x, y, { ...opts, name: p.name, coat: p.coat }) : '';
+  }
+
+  /** A cat at (x, y) = the middle of where it sits; pose: sleep | sit | loaf; coat: a COATS key. A button: clicking it
+      wakes it ("mrrp ♥"). */
+  cat(x, y, { pose = 'sit', scale = 1, name = 'the cat', coat = 'grey' } = {}) {
+    const { fur, dark, white, eyes } = RoomWallScene.COATS[coat] || RoomWallScene.COATS.grey, line = 'stroke="#111" stroke-width="1.8" stroke-linejoin="round"';
     const ear = (ex, ey, flip = 1) => `<path d="M${ex - 9 * flip} ${ey + 4} L${ex - 4 * flip} ${ey - 14} L${ex + 6 * flip} ${ey}Z" fill="${fur}" ${line}/>`
       + `<path d="M${ex - 6 * flip} ${ey + 1} L${ex - 4 * flip} ${ey - 8} L${ex + 2 * flip} ${ey}Z" fill="#e8a6b2"/>`;
     const whiskers = (wx, wy) => `<path d="M${wx - 6} ${wy} h-16 M${wx - 6} ${wy + 4} l-15 4 M${wx + 6} ${wy} h16 M${wx + 6} ${wy + 4} l15 4" stroke="#333" stroke-width="1"/>`;
     const eyesShut = (ex, ey) => `<path d="M${ex - 10} ${ey} q4 4 8 0 M${ex + 2} ${ey} q4 4 8 0" fill="none" stroke="#222" stroke-width="1.8" stroke-linecap="round"/>`;
-    const eyesOpen = (ex, ey) => this.anim('blink', `<ellipse cx="${ex - 6}" cy="${ey}" rx="3" ry="4" fill="#3b4a2a"/><ellipse cx="${ex + 6}" cy="${ey}" rx="3" ry="4" fill="#3b4a2a"/>`, { dur: 5 });
+    const eyesOpen = (ex, ey) => this.anim('blink', `<ellipse cx="${ex - 6}" cy="${ey}" rx="3" ry="4" fill="${eyes}"/><ellipse cx="${ex + 6}" cy="${ey}" rx="3" ry="4" fill="${eyes}"/>`, { dur: 5 });
     const nose = (nx, ny) => `<path d="M${nx - 3} ${ny} h6 l-3 3z" fill="#e0566f"/>`;
     let body;
     if (pose === 'sleep') {

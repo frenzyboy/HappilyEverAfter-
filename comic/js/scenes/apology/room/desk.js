@@ -34,7 +34,7 @@ class DeskWallScene extends RoomWallScene {
   }
 
   draw() {
-    const m = this.mood, pet = this.args.pet || {};
+    const m = this.mood;
     const sticky = (x, y, r, fill, mark = '') => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-17" y="-17" width="34" height="34" fill="${fill}" stroke="#00000030"/>${mark}</g>`;
     const face = { 1: 'sad', 2: 'calm', 3: 'smile' }[m], motion = { 1: 'sigh', 2: 'breathe', 3: 'bob' }[m];
     return [
@@ -89,7 +89,7 @@ class DeskWallScene extends RoomWallScene {
       // the mess: cans and old drafts at night, fewer at dawn, gone by day (when the cat sleeps on the desk)
       m === 1 ? this.can(420, 384) + this.can(444, 384, { color: '#3a6fd0' }) + this.can(400, 384, { down: true }) : '',
       m === 2 ? this.can(430, 384) : '',
-      m === 3 ? this.cat(420, 384, { pose: 'loaf', scale: 0.9, name: pet.name }) : '',
+      m === 3 ? this.pet(0, 420, 384, { pose: 'loaf', scale: 0.9 }) : '',
       // the bin and the floor
       '<path d="M920 476 L964 476 L956 544 L928 544Z" fill="#6b7080" stroke="#111" stroke-width="1.8"/>',
       m < 3 ? this.paperBall(932, 470) + this.paperBall(952, 466, 10) : '',

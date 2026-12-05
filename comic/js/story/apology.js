@@ -31,7 +31,7 @@ const APOLOGY = {
     label: 'Love story: in progress', hint: 'Pick a book ✨', mood: 1,
     walls: [DeskWallScene, ShelfWallScene, DoorWallScene, WindowWallScene],   // front, left, back, right
     start: 0,
-    pet: { name: 'Mochi' },
+    pets: [{ name: 'Molly', coat: 'grey' }, { name: 'Max', coat: 'orange' }],
     // Text in { 1, 2, 3 } changes with the room's mood (1 grey, 2 after the rain, 3 happy); items with moods: [..] show
     // only then. ✱ all wording below is a draft by Claude, to be replaced with Gab's own.
     thoughts: { 1: "I'm sorry, Hannah…", 2: 'Maybe she can forgive me…', 3: 'She read it all! ♥ Thank you, Hannah' },

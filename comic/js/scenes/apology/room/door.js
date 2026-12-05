@@ -61,11 +61,12 @@ class DoorWallScene extends RoomWallScene {
       '<g transform="translate(436 240) rotate(6)"><rect width="44" height="44" fill="#fff27a"/><path d="M8 14 h28 M8 24 h20" stroke="#b9a640" stroke-width="2"/></g>',
       // the gym door
       this.#gymDoor(),
-      // the cat's corner: its bed (empty: it's elsewhere) and bowls
+      // the cats' corner: their bed (Max sleeps in it in mood 1) and bowls
       '<ellipse cx="990" cy="520" rx="70" ry="26" fill="#a3304b" stroke="#111" stroke-width="2"/><ellipse cx="990" cy="514" rx="52" ry="16" fill="#f4c4cc"/>',
       '<path d="M920 572 h36 l-4 -14 h-28z" fill="#4767a0" stroke="#111" stroke-width="1.6"/><path d="M966 576 h36 l-4 -14 h-28z" fill="#e0a400" stroke="#111" stroke-width="1.6"/>',
       '<circle cx="932" cy="556" r="3" fill="#8a5a3a"/><circle cx="942" cy="555" r="3" fill="#8a5a3a"/>',
-      this.text(990, 600, (this.args.pet || {}).name || '', { size: 15, display: true, fill: '#f4e4c1', anchor: 'middle', spacing: 1 }),
+      m === 1 ? this.pet(1, 990, 526, { pose: 'sleep', scale: 0.9 }) : '',
+      this.text(990, 600, (this.args.pets || []).map(p => p.name).join(' & '), { size: 15, display: true, fill: '#f4e4c1', anchor: 'middle', spacing: 1 }),
       m === 1 ? this.paperBall(640, 590) : ''
     ].join('');
   }

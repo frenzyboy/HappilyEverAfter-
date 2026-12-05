@@ -197,6 +197,14 @@ The folders, my choice for now ✱ (all can be renamed, removed or filled later)
   - Photo captions wistful → as they were → happy (♥); music "3 AM rain" → "After the rain" → "Sunny day", with notes to match; the sent draft ends "(This is the one I sent.)" → "(Sent. She read it.)" → "(Sent. She read it, and she smiled ♥)"; mood 3 adds **thank_you.txt**; the Games message turns into "Maybe later… I want to talk to her first ♥".
 - Settings' names follow: Rainy / After the rain / Full colour.
 
+## Fifth round (from the user)
+
+> Name the cat Molly and add a new orange cat named Max.
+
+- **Molly** (grey and white, was "Mochi"): asleep on the bed (mood 1), on the windowsill (2), on Gab's desk (3).
+- **Max** (orange tabby, amber eyes): asleep in the cat bed by the door (1), curled on the beanbag (2), sitting on the bed (3). Clicking him wakes him like Molly ("mrrp ♥").
+- The cat bed's label reads "MOLLY & MAX". Config: `room.pets: [{ name, coat }]`, coats in `RoomWallScene.COATS`.
+
 ## Status
 
 - [x] Built (2026-12-05) with the defaults: four walls you turn between, cat "Mochi" (placeholder), Dec 24 "Date with Hannah ♥", mood 3 = sunny day, mood set by her progress (Auto) or by hand in Settings, gym = a peek through the open door, the window's sky follows the mood (not the clock), paper mess kept only as old drafts in mood 1.
