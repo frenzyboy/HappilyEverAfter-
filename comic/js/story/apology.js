@@ -37,7 +37,9 @@ const APOLOGY = {
     // only then. ✱ all wording below is a draft by Claude, to be replaced with Gab's own.
     thoughts: { 1: "I'm sorry, Hannah…", 2: 'Maybe she can forgive me…', 3: 'She read it all! ♥ Thank you, Hannah' },
     calendar: { dates: [{ month: 12, day: 24, note: {
-      1: 'Date with Hannah ♥ (if she still wants to)', 2: 'Date with Hannah ♥ I hope…', 3: "Date with Hannah ♥ Can't wait!" } }] },
+      1: 'Date with Hannah ♥ (if she still wants to)', 2: 'Date with Hannah ♥ I hope…', 3: "Date with Hannah ♥ Can't wait!" } },
+      { month: 4, day: 9, note: {
+      1: "Hannah's birthday 🎂 (I hope I can still wish her a happy one)", 2: "Hannah's birthday 🎂 Plan something special!", 3: "Hannah's birthday 🎂♥ Her day!" } }] },
     computer: {
       owner: "Gab's PC",
       folders: [
