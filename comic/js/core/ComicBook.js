@@ -33,7 +33,9 @@ class ComicBook {
   /** The current book's slides: cover, its pages, the ending. */
   #bookSlides() {
     let page = 1;
+    this.starts = [];   // each part's first page number
     const pages = this.parts.map(part => {
+      this.starts.push(page);
       const html = part.render(page);
       page += part.pages.length;
       return html;
@@ -63,9 +65,20 @@ class ComicBook {
 
   #bindBook() {
     this.cover.bind(this.root, () => this.reader.goTo('page-1'));
+    this.reader.setContents(this.#contents());
     this.#bindProse();
     this.#bindSurprise();
     this.#bindActions();
+  }
+
+  /** The list behind the reader's "Parts" button (story.contents: true): cover, every part, the ending. */
+  #contents() {
+    if (!this.story.contents) return [];
+    return [
+      { id: 'cover', label: 'Cover', title: this.story.title },
+      ...this.parts.map((p, i) => ({ id: `page-${this.starts[i]}`, label: p.label, title: p.title })),
+      { id: 'end', label: 'The end', title: this.story.ending.kicker }
+    ];
   }
 
   /** Open a book from the room: key names one in the library (none: the home book). Lands on its closed cover. */

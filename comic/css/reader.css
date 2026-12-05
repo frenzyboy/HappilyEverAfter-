@@ -55,6 +55,25 @@ figure.panel.burst svg { overflow: visible; }
 .reader-nav .nav-sound[aria-pressed="true"] { background: #55556a; }
 .nav-label { min-width: 118px; text-align: center; color: #eee; font: 600 13px var(--ui-font); letter-spacing: 1px; }
 
+/* the "Parts" button (☰) and its list, popping up over the nav: jump straight to any part */
+.reader-nav .nav-parts { background: #3a3a46; font-size: 20px; padding: 0; }
+.reader-nav .nav-parts[aria-expanded="true"] { background: #fff27a; color: #3a2a24; }
+body.reader-locked .reader-parts { display: none; }
+.reader-parts { position: fixed; left: 50%; bottom: 72px; transform: translateX(-50%); z-index: 6; width: min(340px, calc(100vw - 24px));
+                max-height: calc(100svh - 110px); overflow: auto; padding: 10px; border-radius: 16px;
+                background: #fffaf2; color: #3a2a24; box-shadow: 0 16px 40px rgba(0,0,0,.5); border: 3px solid #111; }
+.reader-parts[hidden] { display: none; }
+.reader-parts p { margin: 2px 8px 8px; font: 400 22px var(--display); letter-spacing: 2px; }
+.reader-parts ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.reader-parts button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; padding: 8px 12px; border: 0;
+                       border-radius: 10px; cursor: pointer; background: transparent; color: inherit; text-align: left; }
+.reader-parts button small { font: 700 11px var(--ui-font); letter-spacing: 2px; text-transform: uppercase; opacity: .6; }
+.reader-parts button span { font: 700 17px/1.2 var(--comic); }
+.reader-parts button:hover { background: #ffe9d6; }
+.reader-parts button.here { background: #ff6f61; color: #fff; }
+.reader-parts button.here small { opacity: .85; }
+.reader-parts button:focus-visible { outline: 3px solid #4767a0; outline-offset: 1px; }
+
 /* ---------- Full prose dialog ---------- */
 dialog.prose { max-width: min(640px, 92vw); max-height: 80vh; border: 0; border-radius: 14px; padding: 8px 26px 22px;
                background: #fffaf2; color: #3a2a24; box-shadow: 0 24px 60px rgba(0,0,0,.5); }

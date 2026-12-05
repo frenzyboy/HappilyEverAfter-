@@ -24,5 +24,6 @@ const STORY = {
     art: CoverScene
   },
   ending: { kicker: 'To be continued…', line: 'Happily ever after?' },
+  contents: true,   // the reader's "Parts" button: jump straight to any part
   parts: []   // filled by story/part1.js, part2.js, …
 };
