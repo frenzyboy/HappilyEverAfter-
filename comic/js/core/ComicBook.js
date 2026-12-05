@@ -1,12 +1,26 @@
 /* The whole comic as a row of slides: (room,) book cover, every page of every part, the ending.
-   Reader turns the pages; the full prose of each part opens in a dialog. */
+   Reader turns the pages; the full prose of each part opens in a dialog.
+   With a room, several books share the reader: the room stays the first slide, and picking a book on the shelf
+   (room book { open: true, book: key }) swaps in that book's cover, pages and ending (openBook). */
 class ComicBook {
-  /** options.credit: library attribution shown on the ending; avatars: the AvatarLibrary (to redraw the room's people). */
-  constructor(story, root, { credit = '', avatars = null } = {}) {
-    this.story = story;
+  /**
+   * story: the home book (the one with the room, shown first).
+   * options.credit: library attribution shown on the ending; avatars: the AvatarLibrary (to redraw people);
+   * library: { key: book } for the room's other books (e.g. { story: STORY }).
+   */
+  constructor(story, root, { credit = '', avatars = null, library = {} } = {}) {
+    this.home = story;
+    this.library = library;
     this.root = root;
     this.credit = credit;
     this.avatars = avatars;
+    this.room = story.room ? new Room(story.room) : null;   // optional front page before the cover
+    this.#use(story);
+  }
+
+  /** Make `story` the book on the slides after the room. */
+  #use(story) {
+    this.story = story;
     this.parts = story.parts.map(p => new Part(p));
     this.cover = new BookCover({
       title: story.title,
@@ -14,38 +28,59 @@ class ComicBook {
       firstPart: story.parts[0]?.title,
       ...story.cover   // may override firstPart / insideKicker (e.g. the apology book)
     });
-    this.room = story.room ? new Room(story.room) : null;   // optional front page before the cover
   }
 
-  render() {
-    SharedDefs.install();
+  /** The current book's slides: cover, its pages, the ending. */
+  #bookSlides() {
     let page = 1;
     const pages = this.parts.map(part => {
       const html = part.render(page);
       page += part.pages.length;
       return html;
     }).join('');
+    return `<section class="slide cover-slide" id="cover" data-label="Cover">${this.cover.render()}</section>` + pages + this.#ending();
+  }
+
+  render() {
+    SharedDefs.install();
     this.root.classList.add('reader');
     const room = this.room ? `<section class="slide room-slide mood-${this.room.mood}" id="room" data-label="Gab's room" data-lock>${this.room.render()}</section>` : '';
-    this.root.innerHTML = room
-      + `<section class="slide cover-slide" id="cover" data-label="Cover">${this.cover.render()}</section>`
-      + pages + this.#ending();
+    this.root.innerHTML = room + this.#bookSlides();
     this.reader = new Reader(this.root);
     this.room?.bind(this.root, {
-      onRead: () => this.reader.goTo('cover', false),
+      onRead: key => this.openBook(key),
       sound: this.reader.sound,
       redraw: el => this.avatars?.upgrade(el),
       onSound: () => this.reader.showSound()
     });
-    // the room remembers how far she got: reaching the ending (and opening the surprise) warms it up
+    // the room remembers how far she got in the apology book: reaching its ending (and opening the surprise) warms it up
     this.root.addEventListener('slidechange', e => {
-      if (e.detail.id === 'end') Room.advance(1);
+      if (e.detail.id === 'end' && this.story === this.home) Room.advance(1);
       if (e.detail.id === 'room') this.room?.refresh();
     });
+    this.#bindBook();
+  }
+
+  #bindBook() {
     this.cover.bind(this.root, () => this.reader.goTo('page-1'));
     this.#bindProse();
     this.#bindSurprise();
     this.#bindActions();
+  }
+
+  /** Open a book from the room: key names one in the library (none: the home book). Lands on its closed cover. */
+  openBook(key) {
+    const story = (key && this.library[key]) || this.home;
+    if (story !== this.story) {
+      this.#use(story);
+      this.root.querySelectorAll('.slide:not(#room)').forEach(s => s.remove());
+      this.root.insertAdjacentHTML('beforeend', this.#bookSlides());
+      this.reader.reload();
+      this.#bindBook();
+      this.avatars?.upgrade(this.root);
+    }
+    this.cover.close();
+    this.reader.goTo('cover', false);
   }
 
   #ending() {
@@ -55,9 +90,9 @@ class ComicBook {
       + `<footer class="end">${this.#surprise()}<p>${Svg.esc(kicker)}</p><h2>${Svg.esc(line)}</h2>${this.#actions()}${credit}</footer></section>`;
   }
 
-  /** story.ending.actions: buttons to read again from the cover, or go back to the room. */
+  /** Buttons to read again from the cover, or go back to the room (story.ending.actions, or always with a room). */
   #actions() {
-    if (!this.story.ending.actions) return '';
+    if (!this.story.ending.actions && !this.room) return '';
     const room = this.room ? '<button type="button" data-go="room">Back to the room</button>' : '';
     return `<nav class="end-actions" aria-label="What next"><button type="button" class="primary" data-go="cover">Read from the start</button>${room}</nav>`;
   }
@@ -99,11 +134,14 @@ class ComicBook {
   }
 
   #bindProse() {
-    document.body.insertAdjacentHTML('beforeend',
-      '<dialog class="prose"><form method="dialog"><button class="prose-close" aria-label="Close">✕</button></form><div class="prose-body"></div></dialog>');
-    const dialog = document.querySelector('dialog.prose');
+    let dialog = document.querySelector('dialog.prose');
+    if (!dialog) {   // made once; the buttons are bound for each book
+      document.body.insertAdjacentHTML('beforeend',
+        '<dialog class="prose"><form method="dialog"><button class="prose-close" aria-label="Close">✕</button></form><div class="prose-body"></div></dialog>');
+      dialog = document.querySelector('dialog.prose');
+      dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+    }
     const body = dialog.querySelector('.prose-body');
-    dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
     this.root.querySelectorAll('.prose-btn').forEach(btn => btn.addEventListener('click', () => {
       body.innerHTML = this.parts.find(p => p.number === +btn.dataset.part).proseHtml();
       dialog.showModal();

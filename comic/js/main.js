@@ -7,7 +7,9 @@
   document.title = BOOK.title;
   const style = new AdventurerStyle();
   const avatars = new AvatarLibrary(style);
-  const book = new ComicBook(BOOK, document.getElementById('comic'), { credit: style.credit, avatars });
+  // from Gab's room both books can be opened: the apology book (home) and the story
+  const library = SHOW_APOLOGY ? { story: STORY } : {};
+  const book = new ComicBook(BOOK, document.getElementById('comic'), { credit: style.credit, avatars, library });
   book.render();
   avatars.upgrade(document);
 }

@@ -35,6 +35,12 @@ class Reader {
     if (i >= 0) this.go(i, smooth);
   }
 
+  /** The slides changed (another book was swapped in after the room): count them again. */
+  reload() {
+    this.slides = [...this.root.querySelectorAll('.slide')];
+    this.index = Math.min(this.index, this.count - 1);
+  }
+
   next() { this.go(this.index + 1); }
   prev() { this.go(this.index - 1); }
 

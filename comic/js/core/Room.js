@@ -115,7 +115,7 @@ class Room {
     ${this.viewer.render()}${this.calendar.render()}${this.desktop.render()}`;
   }
 
-  /** onRead: open the readable book; sound: the reader's Sound; redraw(el): upgrade avatars in el; onSound: the mute changed. */
+  /** onRead(key): open a readable book (key: its `book`); sound: the reader's Sound; redraw(el): upgrade avatars in el; onSound: the mute changed. */
   bind(root, { onRead, sound, redraw, onSound } = {}) {
     this.slide = root.querySelector('#room');
     this.el = this.slide.querySelector('.room');

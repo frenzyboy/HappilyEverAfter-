@@ -14,7 +14,7 @@ class BookViewer extends RoomOverlay {
     const items = this.books.map((b, k) => {
       const art = b.art ? `<div class="vbook-art">${new b.art().render(`Cover of ${b.title}`)}</div>` : '';
       const action = b.open
-        ? '<button class="v-read" type="button">Open this book →</button>'
+        ? `<button class="v-read" type="button" data-book="${esc(b.book || '')}">Open this book →</button>`
         : `<p class="v-locked">${esc(b.lockedLine || 'Not ready to read yet.')}</p>`;
       return `<figure class="v-item" data-i="${k}" hidden>
         <div class="vbook${b.locked ? ' blurred' : ''}" style="--c:${b.color}">
@@ -32,14 +32,14 @@ class BookViewer extends RoomOverlay {
     </div>`;
   }
 
-  /** onRead: open the readable book (turn to its cover). */
+  /** onRead(key): open a readable book (its room book's `book` key: which book to show) and turn to its cover. */
   bind(root, onRead) {
     this.attach(root.querySelector('.viewer'), { ArrowLeft: () => this.flip(-1), ArrowRight: () => this.flip(1) });
     this.items = [...this.el.querySelectorAll('.v-item')];
     this.el.querySelector('.v-prev')?.addEventListener('click', () => this.flip(-1));
     this.el.querySelector('.v-next')?.addEventListener('click', () => this.flip(1));
     this.el.querySelectorAll('.v-read').forEach(btn => btn.addEventListener('click', () => {
-      onRead();
+      onRead(btn.dataset.book);
       setTimeout(() => this.close(false), 600);   // tidy the room once it's off screen
     }));
   }

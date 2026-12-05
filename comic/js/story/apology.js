@@ -76,8 +76,7 @@ const APOLOGY = {
     books: [
       { color: '#a3304b', h: 78, w: 24 },
       { title: 'Happily Ever After?', subtitle: 'A short comic', color: '#b83a55', h: 96, w: 38, art: CoverScene,
-        locked: true, shelfNote: 'still writing…',
-        note: "This story is still a blur. It can't be read with eyes… yet.", lockedLine: '🔒 Still being written' },
+        open: true, book: 'story' },   // opens the story comic (STORY), swapped in by ComicBook.openBook
       { color: '#e0a400', h: 70, w: 22 },
       { title: "Chapter Zero: I'm Sorry", subtitle: 'A book that only says sorry', color: '#56649f', h: 100, w: 46,
         art: ApologyCoverScene, open: true },
