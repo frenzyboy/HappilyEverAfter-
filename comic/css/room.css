@@ -68,6 +68,18 @@
 .door-leaf { transform-box: fill-box; transform-origin: 0 50%; transition: transform .7s cubic-bezier(.5, 0, .3, 1.2), filter .2s; }
 .svg-door.open .door-leaf { transform: scaleX(.14) skewY(-6deg); }
 .svg-door:not(.open) .a-sway { animation-play-state: paused; }
+/* the bedroom window: its panes swing out on their outer hinges, and the curtains blow in while it's open */
+.svg-window .pane { transform-box: fill-box; transition: transform .7s cubic-bezier(.5, 0, .3, 1.2), filter .2s; }
+.svg-window .pane.left { transform-origin: 0 50%; } .svg-window .pane.right { transform-origin: 100% 50%; }
+.svg-window.open .pane.left { transform: scaleX(.16) skewY(-8deg); }
+.svg-window.open .pane.right { transform: scaleX(.16) skewY(8deg); }
+.svg-window:hover .pane { filter: drop-shadow(0 0 10px rgba(255, 242, 122, .8)); }
+.svg-window .curtain { transform-box: fill-box; }
+.svg-window .curtain.left { transform-origin: 0 0; } .svg-window .curtain.right { transform-origin: 100% 0; }
+.svg-window.open .curtain.left { animation: curtain-blow 2.6s ease-in-out infinite; }
+.svg-window.open .curtain.right { animation: curtain-blow 2.6s ease-in-out -1.1s infinite reverse; }
+@keyframes curtain-blow { 0%, 100% { transform: none; } 40% { transform: skewX(-7deg) scaleX(1.06); } 70% { transform: skewX(3deg); } }
+.room-wall:not(.facing) .svg-window .curtain { animation-play-state: paused; }
 /* posters and the view out of the window lose their colour in the grey mood */
 .mood-1 .poster { filter: grayscale(.85) brightness(.8); }
 
@@ -198,8 +210,8 @@
   .cal-note span { float: none; display: block; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .door-leaf, .feed-door, .feed-cat, .feeding .feed-cat, .feed-full { transition: none !important; }
-  .feeding .feed-bag, .feeding .feed-drop, .eating .feed-nom, .eating .feed-say, .feeding .feed-cat .cat-body { animation: none; }
+  .svg-window .pane, .door-leaf, .feed-door, .feed-cat, .feeding .feed-cat, .feed-full { transition: none !important; }
+  .svg-window.open .curtain, .feeding .feed-bag, .feeding .feed-drop, .eating .feed-nom, .eating .feed-say, .feeding .feed-cat .cat-body { animation: none; }
   .svg-cat.awake .cat-body { animation: none; }
   .svg-book.pick { animation: none; filter: drop-shadow(0 0 8px rgba(255, 211, 110, .9)); }
 }

@@ -1,7 +1,8 @@
 /* The window wall (right of the desk): the bed under a big window. The view out of the window is the room's
    mood, by day or by night (the real clock, 6 pm – 6 am): 1 rain (a grey day / a rainy night), 2 after the
    rain (dawn / a clear night with a full moon), 3 full colour (a sunny day / stars, with fairy lights on the rod). A Monster Hunter poster over the
-   nightstand. Molly sleeps on the bed (mood 1) or sits on the windowsill watching out (mood 2); Max sits on the bed in mood 3. */
+   nightstand. The window is a button (data-act="window"): Room toggles .open, its two panes swing out on their
+   hinges and the curtains blow in the breeze. Molly sleeps on the bed (mood 1) or sits on the windowsill watching out (mood 2); Max sits on the bed in mood 3. */
 class WindowWallScene extends RoomWallScene {
   static label = 'Window';
   static focus = [280, 1030];
@@ -45,6 +46,16 @@ class WindowWallScene extends RoomWallScene {
       + town('#7fb37a', '#ffffffa0') + hill('#5f9a52');
   }
 
+  /** One of the window's two panes (x, y, w, h): a frame with a cross bar and a glint on the glass. It swings out
+      on its outer hinge (CSS on .pane, while the window is .open); side: 'left' | 'right'. */
+  #pane(x, y, w, h, side) {
+    return `<g class="pane ${side}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#dff0ff" fill-opacity=".1"/>`
+      + `<path d="M${x + 22} ${y + 34} l34 -20 M${x + 22} ${y + 60} l56 -34 M${x + w - 70} ${y + h - 24} l40 -24" stroke="#fff" stroke-opacity=".35" stroke-width="5" stroke-linecap="round"/>`
+      + `<rect x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${h - 8}" fill="none" stroke="#e9e4dc" stroke-width="8"/>`
+      + `<path d="M${x} ${y + h / 2} H${x + w}" stroke="#e9e4dc" stroke-width="8"/>`
+      + `<circle cx="${side === 'left' ? x + w - 14 : x + 14}" cy="${y + h / 2}" r="5" fill="#b8b0a4" stroke="#111" stroke-width="1.2"/></g>`;
+  }
+
   /** Fairy lights along the curtain rod, twinkling (full colour, at night). */
   #fairyLights(x0, x1, y) {
     const colors = ['#ffd34e', '#ff6f8f', '#7cd3ff', '#9cff9a'];
@@ -70,12 +81,14 @@ class WindowWallScene extends RoomWallScene {
       this.shell(),
       // the window and its view
       `<defs><clipPath id="${clip}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath></defs>`,
-      `<g class="window-view" clip-path="url(#${clip})">${this.#view(x, y, w, h)}</g>`,
-      `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#e9e4dc" stroke-width="12"/>`,
-      `<path d="M${x + w / 2} ${y} V${y + h} M${x} ${y + h / 2} H${x + w}" stroke="#e9e4dc" stroke-width="8"/>`,
-      `<rect x="${x - 16}" y="${y + h + 2}" width="${w + 32}" height="14" rx="3" fill="#d8d2c8" stroke="#111" stroke-width="1.6"/>`,
-      `<rect x="${x - 40}" y="${y - 30}" width="${w + 80}" height="8" rx="4" fill="#6b4f3e"/>`,
-      curtain(x - 40, -1, m > 1), curtain(x + w + 40, 1, m > 1),
+      this.button('window', 'Open the window', [
+        `<g class="window-view" clip-path="url(#${clip})">${this.#view(x, y, w, h)}</g>`,
+        this.#pane(x, y, w / 2, h, 'left'), this.#pane(x + w / 2, y, w / 2, h, 'right'),
+        `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#e9e4dc" stroke-width="12"/>`,
+        `<rect x="${x - 16}" y="${y + h + 2}" width="${w + 32}" height="14" rx="3" fill="#d8d2c8" stroke="#111" stroke-width="1.6"/>`,
+        `<rect x="${x - 40}" y="${y - 30}" width="${w + 80}" height="8" rx="4" fill="#6b4f3e"/>`,
+        `<g class="curtain left">${curtain(x - 40, -1, m > 1)}</g>`, `<g class="curtain right">${curtain(x + w + 40, 1, m > 1)}</g>`
+      ].join(''), { cls: 'svg-window' }),
       // the bed under it, unmade at night, made by day
       '<rect x="300" y="380" width="520" height="116" rx="12" fill="#4a4f66" stroke="#111" stroke-width="2"/>',
       '<rect x="286" y="320" width="26" height="196" rx="6" fill="#6b4f3e" stroke="#111" stroke-width="2"/>',

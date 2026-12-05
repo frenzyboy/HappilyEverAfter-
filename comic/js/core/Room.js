@@ -2,7 +2,7 @@
    ‹ › buttons, ← → keys, a swipe, or the compass dots). Plans: room-plan.md, room-renovation-plan.md.
    Walls are RoomWallScene subclasses (js/scenes/apology/room/), in the order front, left, back, right.
    The round door button under › opens the kitchen door (CatFeeder), where you feed the cats.
-   Things to click in the walls carry data-act, handled here: book (BookViewer), calendar (CalendarView),
+   Things to click in the walls carry data-act, handled here: book (BookViewer), calendar (CalendarView), window (opens/closes),
    computer (Desktop), cat, door. The room slide is locked (data-lock): the only way on is opening a book.
    Mood: the room's colour mood and window view. Auto follows her progress (Room.progress: 0 not read yet,
    1 reached the ending, 2 opened the surprise), or it's set by hand in the computer's Settings. */
@@ -287,6 +287,11 @@ class Room {
       const open = el.classList.toggle('open');
       el.setAttribute('aria-label', open ? 'Close the door to the gym' : 'Open the door to the gym');
       this.sound?.play('creak');
+    }
+    else if (act === 'window') {
+      const open = el.classList.toggle('open');
+      el.setAttribute('aria-label', open ? 'Close the window' : 'Open the window');
+      this.sound?.play(open ? 'breeze' : 'latch');
     }
   }
 

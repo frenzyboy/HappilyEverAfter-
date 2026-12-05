@@ -81,7 +81,7 @@ Faces: `neutral`, `smile`, `laugh`, `sad`, `calm` (eyes closed), `wow`, `love`. 
   - `poof`: someone leaving. `off`: a screen going dark. `hum`: empty, lonely rooms. `sad`: a falling two-note sigh.
   - `laugh`. `heart`: a heartbeat for nerves and shyness. `music`: songs.
   - `sparkle`: Hannah, the sound version of her gold. Give her moments this sound.
-  - Gab's room: `meow` and `purr` (the cat), `creak` (the gym door and the kitchen door), `kibble` (cat food shaken into the bowls), `swipe` (turning round), `click` (the computer).
+  - Gab's room: `meow` and `purr` (the cat), `creak` (the gym door and the kitchen door), `kibble` (cat food shaken into the bowls), `breeze`/`latch` (the bedroom window opening/closing), `swipe` (turning round), `click` (the computer).
 - Inside a panel, things happen in reading order: captions fade in, then balloons pop about 1 s apart (`pop` delays such as 0.3 → 1.4 → 2.4), and SFX hit with the action.
 - Characters keep a small looping motion that fits the mood (`bob` content, `sigh` sad, `laugh`, `talk`, `jump` for surprise or joy, `breathe` for stillness).
 - One-shot moves tell beats: `drop` (a notification lands), `slidein` (a name arrives), `lower` (a fist drops), `out` / `fade` (a smile fades, a light goes out).

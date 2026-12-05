@@ -53,6 +53,9 @@ class Sound {
     purr: (s, t) => { for (let i = 0; i < 10; i++) s.noise(t + i * 0.07, 0.05, 0.18, { freq: 160, type: 'lowpass', attack: 0.015 }); },
     // cat food shaken out of the bag: a quick rattle of dry kibble
     kibble: (s, t) => { for (let i = 0; i < 14; i++) s.noise(t + i * 0.045 + (i % 3) * 0.01, 0.03, 0.22, { freq: 3200 - (i % 4) * 400, type: 'bandpass' }); },
+    // the window: a latch, then the air outside rushing in (open) / just the latch shutting (close)
+    latch: (s, t) => { s.noise(t, 0.04, 0.4, { freq: 2400, type: 'bandpass' }); s.tone(900, t + 0.03, 0.06, 0.08, { type: 'square', to: 600 }); },
+    breeze: (s, t) => { s.noise(t, 0.04, 0.35, { freq: 2400, type: 'bandpass' }); s.noise(t + 0.08, 1.1, 0.16, { freq: 500, to: 1400, type: 'lowpass', attack: 0.3 }); },
     // a door swinging on old hinges
     creak: (s, t) => { s.tone(180, t, 0.55, 0.08, { type: 'sawtooth', from: 140, to: 260, attack: 0.08 }); s.noise(t + 0.45, 0.08, 0.2, { freq: 300 }); },
     none: () => {}
