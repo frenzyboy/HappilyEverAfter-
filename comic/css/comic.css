@@ -4,21 +4,23 @@
 
 :root { --comic: "Comic Neue", "Comic Sans MS", "Chalkboard SE", cursive;
         --display: "Bangers", "Comic Neue", "Comic Sans MS", cursive;
-        --ui-font: "Segoe UI", system-ui, sans-serif; }
+        --ui-font: "Segoe UI", system-ui, sans-serif;
+        --gold: #ffc94d; /* Hannah's colour, the same in every mood */ }
 * { box-sizing: border-box; }
-/* overflow-x: clip — panels waiting to slide in sit off to the side and must not widen the page */
-body { margin: 0; font-family: var(--ui-font); background: #1c1e24; color: #eee; overflow-x: clip; }
+/* overflow: hidden: the reader (reader.css) does all the scrolling, sideways */
+body { margin: 0; font-family: var(--ui-font); background: #1c1e24; color: #eee; overflow: hidden; }
 
-/* ---------- Mood palettes ---------- */
+/* ---------- Mood palettes ----------
+   --paper: the comic page; --glow: screen light, the only colour in Gab's grey nights. */
 .mood-1 { --wall:#3a3f4b; --wall2:#444a57; --floor:#2c3039; --skin:#bfc3c9; --hair:#22252b; --shirt:#5d6675;
           --her:#8b919c; --hairH:#2f3238; --screen:#a9bccd; --accent:#8e99a8; --blush:transparent; --ui:#dfe3e8; --chip:#4b5262;
-          --page:#23262d; --text:#d5d8de; --cap:#e4e4e4; }
+          --page:#1d1f25; --paper:#cfd0cd; --text:#d5d8de; --cap:#e6e3d3; --glow:#7fb2ff; --night:#1a1d25; }
 .mood-2 { --wall:#4a4f66; --wall2:#5d5270; --floor:#383c50; --skin:#e3bfa0; --hair:#231c18; --shirt:#4767a0;
           --her:#e48aa3; --hairH:#4a3022; --screen:#ffd98a; --accent:#ff9a6b; --blush:#ff8fa3; --ui:#f1ede8; --chip:#5c5f7a;
-          --page:#2d2a38; --text:#ece6f0; --cap:#fff1c9; }
+          --page:#2a2735; --paper:#ece4dc; --text:#ece6f0; --cap:#fff1c9; --glow:#ffd36e; --night:#262338; }
 .mood-3 { --wall:#ffe6d5; --wall2:#ffd9e2; --floor:#f2b99c; --skin:#f2c9a6; --hair:#2a1d17; --shirt:#3d6bb3;
           --her:#ff6f96; --hairH:#5b3826; --screen:#fff1c2; --accent:#ff6f61; --blush:#ff8fa3; --ui:#fffaf5; --chip:#ff9f7a;
-          --page:#fff5ec; --text:#3a2a24; --cap:#fff4c2; }
+          --page:#3a2a33; --paper:#fffaf2; --text:#3a2a24; --cap:#fff4c2; --glow:#ffc94d; --night:#3b2c45; }
 
 /* Paint classes used inside scene SVGs */
 .wall{fill:var(--wall)} .wall2{fill:var(--wall2)} .floor{fill:var(--floor)} .screen{fill:var(--screen)}
@@ -29,40 +31,61 @@ svg text.display { font-family: var(--display); font-weight: 400; letter-spacing
 
 /* The first page (book cover) is styled in cover.css */
 
-/* ---------- Parts and panels ---------- */
-section.part { background: var(--page); color: var(--text); padding: 56px 20px 64px; }
-.part h2 { font-family: var(--display); font-weight: 400; letter-spacing: 2px; text-align: center; font-size: clamp(34px, 6vw, 50px); margin: 0 0 8px; }
-.part h2 small { display: block; font-size: 15px; font-family: var(--ui-font); letter-spacing: 3px; text-transform: uppercase; opacity: .7; margin-bottom: 4px; }
-
-.grid { max-width: 900px; margin: 28px auto 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
-@media (min-width: 700px) {
-  .grid { grid-template-columns: 1fr 1fr; }
-  .grid > figure:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 10px); }
-}
-
-figure.panel { margin: 0; background: #111; border: 4px solid #111; border-radius: 6px; overflow: hidden;
-               box-shadow: 6px 6px 0 rgba(0,0,0,.35); display: flex; flex-direction: column; }
-/* Narration box: short scene-setting line, like a comic caption box */
-figure.panel figcaption { background: var(--cap); color: #1b1b1b; font-family: var(--comic); font-weight: 700; font-size: 15px;
-                          font-style: italic; letter-spacing: .3px; line-height: 1.3; padding: 7px 12px; border-bottom: 3px solid #111; flex: 1; }
-figure.panel .art { position: relative; }
-figure.panel svg { display: block; width: 100%; height: auto; }
+/* ---------- Panels (pages and the reader are in reader.css) ---------- */
+figure.panel { margin: 0; background: #111; outline: 3px solid #111; }
+figure.panel .art { position: relative; height: 100%; transform: rotate(var(--tilt, 0deg)); }
+figure.panel svg { display: block; width: 100%; height: 100%; }
 /* Printed-comic halftone dots over the art */
-figure.panel .art::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+figure.panel .art-split { position: relative; }
+figure.panel .art::after, figure.panel .art-split::after { content: ""; position: absolute; inset: 0; pointer-events: none;
                            background: radial-gradient(circle, rgba(0,0,0,.10) 1px, transparent 1.4px) 0 0 / 6px 6px;
                            mix-blend-mode: multiply; }
-
-details.full { max-width: 720px; margin: 32px auto 0; border: 2px solid currentColor; border-radius: 10px; padding: 0 18px; opacity: .9; }
-details.full summary { cursor: pointer; padding: 12px 0; font-weight: 600; }
-details.full p { line-height: 1.7; margin: 0 0 14px; }
+svg text.caption { font-family: var(--comic); }
 
 /* ---------- Ending ---------- */
-footer.end { background: linear-gradient(#fff5ec, #ffd9e2); color: #3a2a24; text-align: center; padding: 90px 20px 110px; }
+footer.end { background: linear-gradient(#fff5ec, #ffd9e2); color: #3a2a24; text-align: center; padding: 60px 20px 90px;
+              min-height: 100%; display: flex; flex-direction: column; justify-content: center; justify-content: safe center; }
 footer.end p { margin: 0; font-size: 18px; letter-spacing: 4px; text-transform: uppercase; opacity: .7; }
 footer.end h2 { font-family: var(--display); font-weight: 400; letter-spacing: 3px; font-size: clamp(48px, 9vw, 88px); margin: 12px 0 0; color: #ff6f61; text-shadow: 4px 4px 0 #3a2a24; }
 footer.end .credit { display: block; margin-top: 48px; font-size: 12px; opacity: .55; }
 
-/* Panel reveal and all scene motion live in animations.css */
+/* The ending's surprise: a gift that opens on a note and a bouquet (story.ending.surprise) */
+.surprise { margin: 0 auto 34px; }
+.gift-btn { display: inline-flex; align-items: center; gap: 12px; padding: 14px 28px; cursor: pointer;
+            border: 3px solid #3a2a24; border-radius: 999px; background: #ff6f61; color: #fff;
+            font-family: var(--display); font-size: 24px; letter-spacing: 2px; box-shadow: 4px 4px 0 #3a2a24;
+            animation: gift-wiggle 2.4s ease-in-out infinite; }
+.gift-btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #3a2a24; }
+.gift-btn[hidden] { display: none; }
+.gift-btn:focus-visible { outline: 3px solid #fff27a; outline-offset: 3px; }
+.gift-btn .box { font-size: 30px; line-height: 1; }
+@keyframes gift-wiggle { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-6deg); } 90% { transform: rotate(6deg); } 95% { transform: rotate(-3deg); } }
+.gift-open { display: flex; flex-direction: column; align-items: center; animation: gift-in .8s ease both; }
+.gift-open[hidden] { display: none; }
+/* the bouquet and its note share one box, sized to the screen's height so everything fits above the nav */
+.gift-art { position: relative; }
+.gift-art svg { display: block; height: min(38vh, 330px); width: auto; max-width: 80vw; --accent: #ff9f7a; }   /* sparks' colour (no mood class here) */
+.gift-note { position: absolute; right: 78%; top: 4%; width: 140px; z-index: 1;
+             padding: 18px 10px 12px; background: #fff27a; color: #3a2a24; transform: rotate(-7deg);
+             font-family: "Caveat", "Comic Neue", cursive; font-size: 24px; line-height: 1.05; box-shadow: 0 8px 14px rgba(0,0,0,.25);
+             animation: note-in .7s 1s cubic-bezier(.2, 1.4, .4, 1) both; }
+.gift-note::before { content: ""; position: absolute; top: -9px; left: 50%; width: 60px; height: 20px; margin-left: -30px;
+                     background: rgba(255,255,255,.6); transform: rotate(4deg); }
+footer.end .gift-message { margin: 4px 0 0; opacity: 1; text-transform: none; font-family: var(--display);
+                           font-size: clamp(22px, 3.6vw, 34px); letter-spacing: 2px; color: #a3304b; animation: gift-in .8s 3.2s ease both; }
+/* the handwritten wish under the message, last to appear */
+footer.end .gift-wish { margin: 6px 0 0; opacity: 1; text-transform: none; letter-spacing: 0;
+                        font-family: "Caveat", "Comic Neue", cursive; font-size: clamp(20px, 2.6vw, 27px); line-height: 1.15; color: #5a3a34;
+                        animation: gift-in .9s 4.2s ease both; }
+/* once it's open, the closing words step back so the gift stays the star */
+footer.end:has(.gift-open:not([hidden])) { padding-top: 24px; }
+footer.end:has(.gift-open:not([hidden])) .surprise { margin-bottom: 18px; }
+footer.end:has(.gift-open:not([hidden])) h2 { font-size: clamp(34px, 6vw, 60px); margin-top: 6px; }
+@keyframes gift-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes note-in { from { opacity: 0; transform: rotate(-30deg) scale(.4); } to { opacity: 1; transform: rotate(-7deg); } }
+@media (max-width: 600px) { .gift-note { position: relative; right: auto; top: auto; margin: 0 auto -6px; } }
+@media (prefers-reduced-motion: reduce) { .gift-btn, .gift-open, .gift-note, .gift-message, .gift-wish { animation: none; } }
 
+/* Panel reveal and all scene motion live in animations.css */
 
 .noscript { padding: 40px 20px; text-align: center; }

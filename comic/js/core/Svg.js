@@ -15,8 +15,22 @@ class Svg {
     return t;
   }
 
-  /** A paint value is either a colour ('#fff', 'rgb(..)') or one of the mood classes in comic.css ('wall', 'accent'…). */
+  /** Break text into lines of at most `max` characters, at spaces. */
+  static wrap(str, max) {
+    const lines = [];
+    let line = '';
+    for (const word of String(str).split(/\s+/)) {
+      if (line && (line + ' ' + word).length > max) { lines.push(line); line = word; }
+      else line = line ? `${line} ${word}` : word;
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  /** A paint value is a colour ('#fff', 'rgb(..)'), a mood variable ('var(--glow)')
+      or one of the mood classes in comic.css ('wall', 'accent'…). */
   static paint(value) {
+    if (value.startsWith('var(')) return `style="fill:${value}"`;
     return /^(#|rgb|none)/.test(value) ? `fill="${value}"` : `class="${value}"`;
   }
 }

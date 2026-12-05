@@ -11,6 +11,9 @@
 <link rel="stylesheet" href="css/comic.css">
 <link rel="stylesheet" href="css/animations.css">
 <link rel="stylesheet" href="css/cover.css">
+<link rel="stylesheet" href="css/reader.css">
+<link rel="stylesheet" href="css/room.css">
+<link rel="stylesheet" href="css/desktop.css">
 </head>
 <body>
 <script>document.documentElement.classList.add('js');</script>
@@ -22,9 +25,17 @@
 <script src="js/core/Scene.js"></script>
 <script src="js/core/Character.js"></script>
 <script src="js/core/Panel.js"></script>
+<script src="js/core/Page.js"></script>
 <script src="js/core/Part.js"></script>
+<script src="js/core/Sound.js"></script>
+<script src="js/core/Reader.js"></script>
 <script src="js/core/ComicBook.js"></script>
 <script src="js/core/BookCover.js"></script>
+<script src="js/core/RoomOverlay.js"></script>
+<script src="js/core/BookViewer.js"></script>
+<script src="js/core/CalendarView.js"></script>
+<script src="js/core/Desktop.js"></script>
+<script src="js/core/Room.js"></script>
 <script src="js/core/AvatarLibrary.js"></script>
 <script src="js/avatars/AvatarStyle.js"></script>
 <script src="js/avatars/OpenPeepsStyle.js"></script>
@@ -32,12 +43,48 @@
 <script src="js/avatars/AdventurerStyle.js"></script>
 <script src="js/assets/SharedDefs.js"></script>
 <script src="js/scenes/cover.js"></script>
-<script src="js/scenes/part1.js"></script>
-<script src="js/scenes/part2.js"></script>
-<script src="js/scenes/part3.js"></script>
-<script src="js/scenes/part4.js"></script>
-<script src="js/scenes/part5.js"></script>
-<script src="js/story.js"></script>
+<!-- Scenes: one file per comic page for rebuilt parts (scenes/partN/pageNN.js), one per part for older ones -->
+<script src="js/scenes/part1/page01.js"></script>
+<script src="js/scenes/part1/page02.js"></script>
+<script src="js/scenes/part1/page03.js"></script>
+<script src="js/scenes/part1/page04.js"></script>
+<script src="js/scenes/part1/page05.js"></script>
+<script src="js/scenes/part2/page06.js"></script>
+<script src="js/scenes/part2/page07.js"></script>
+<script src="js/scenes/part2/page08.js"></script>
+<script src="js/scenes/part2/page09.js"></script>
+<script src="js/scenes/part2/page10.js"></script>
+<script src="js/scenes/part3/page11.js"></script>
+<script src="js/scenes/part3/page12.js"></script>
+<script src="js/scenes/part3/page13.js"></script>
+<script src="js/scenes/part3/page14.js"></script>
+<script src="js/scenes/part3/page15.js"></script>
+<script src="js/scenes/part4/page16.js"></script>
+<script src="js/scenes/part4/page17.js"></script>
+<script src="js/scenes/part4/page18.js"></script>
+<script src="js/scenes/part4/page19.js"></script>
+<script src="js/scenes/part4/page20.js"></script>
+<script src="js/scenes/part5/page21.js"></script>
+<script src="js/scenes/part5/page22.js"></script>
+<script src="js/scenes/part5/page23.js"></script>
+<script src="js/scenes/part6.js"></script>
+<script src="js/scenes/apology/cover.js"></script>
+<script src="js/scenes/apology/pages.js"></script>
+<script src="js/scenes/apology/room/base.js"></script>
+<script src="js/scenes/apology/room/desk.js"></script>
+<script src="js/scenes/apology/room/shelf.js"></script>
+<script src="js/scenes/apology/room/door.js"></script>
+<script src="js/scenes/apology/room/window.js"></script>
+<!-- Story data: the frame, then one file per part -->
+<script src="js/story/story.js"></script>
+<script src="js/story/part1.js"></script>
+<script src="js/story/part2.js"></script>
+<script src="js/story/part3.js"></script>
+<script src="js/story/part4.js"></script>
+<script src="js/story/part5.js"></script>
+<script src="js/story/part6.js"></script>
+<!-- The apology book (apology-plan.md). SHOW_APOLOGY in it hides the story pages above without deleting them. -->
+<script src="js/story/apology.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

@@ -40,7 +40,7 @@ class AdventurerStyle extends AvatarStyle {
       mouth: [f.mouth],
       features: ['blush'],
       featuresProbability: withBlush ? 100 : 0,
-      glassesProbability: 0,
+      ...(look.glasses ? { glasses: [look.glasses], glassesProbability: 100 } : { glassesProbability: 0 }),
       earringsProbability: 0
     };
   }

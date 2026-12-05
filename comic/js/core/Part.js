@@ -1,26 +1,30 @@
-/* One part of the story: heading, panel grid, and the full prose in a <details>. */
+/* One part of the story: its pages (each one a slide) and its full prose,
+   which opens in a dialog from the button under the part's last page. */
 class Part {
-  constructor({ number, title, mood, panels, fullText }) {
+  /** cfg.pages: page configs (see Page). Older parts may give cfg.panels instead: one page, two panels a row. */
+  /** cfg.label: how the part is named ("Part 3" by default; the apology book uses "Chapter 0").
+      cfg.readLabel: text of the button that opens fullText (no button when fullText is empty).
+      cfg.proseLabel / cfg.proseTitle: the heading of that text, if not the part's own. */
+  constructor({ number, title, mood = 1, pages, panels, fullText = [], label, readLabel, proseLabel, proseTitle }) {
     this.number = number;
+    this.label = label ?? `Part ${number}`;
+    this.readLabel = readLabel ?? `Read ${this.label} in full`;
+    this.proseLabel = proseLabel ?? this.label;
+    this.proseTitle = proseTitle ?? title;
     this.title = title;
     this.mood = mood;
-    this.panels = panels.map(p => new Panel(p));
+    this.pages = (pages || [{ panels }]).map(p => new Page({ mood, ...p }));
     this.fullText = fullText;
   }
 
-  /** Panels slide in from alternating sides; a lone last panel zooms in. */
-  static enterFor(i, count) {
-    if (i === count - 1 && count % 2 === 1) return 'zoom';
-    return i % 2 === 0 ? 'left' : 'right';
+  /** Slides for every page, numbered from `first`. */
+  render(first) {
+    return this.pages.map((page, i) =>
+      page.render({ number: first + i, part: this, proseButton: this.fullText.length > 0 && i === this.pages.length - 1 })).join('');
   }
 
-  render() {
-    const esc = Svg.esc;
-    return `<section class="part mood-${this.mood}" id="part-${this.number}">`
-      + `<h2><small>Part ${this.number}</small>${esc(this.title)}</h2>`
-      + `<div class="grid">${this.panels.map((p, i) => p.render(Part.enterFor(i, this.panels.length))).join('')}</div>`
-      + `<details class="full"><summary>Read Part ${this.number} in full</summary>`
-      + this.fullText.map(t => `<p>${esc(t)}</p>`).join('')
-      + '</details></section>';
+  proseHtml() {
+    return `<h2><small>${Svg.esc(this.proseLabel)}</small>${Svg.esc(this.proseTitle)}</h2>`
+      + this.fullText.map(t => `<p>${Svg.esc(t)}</p>`).join('');
   }
 }

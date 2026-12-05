@@ -1,0 +1,257 @@
+/* The front page: Gab's room, four walls you turn between (a CSS 3D box, turned 90° at a time with
+   ‹ › buttons, ← → keys, a swipe, or the compass dots). Plans: room-plan.md, room-renovation-plan.md.
+   Walls are RoomWallScene subclasses (js/scenes/apology/room/), in the order front, left, back, right.
+   Things to click in the walls carry data-act, handled here: book (BookViewer), calendar (CalendarView),
+   computer (Desktop), cat, door. The room slide is locked (data-lock): the only way on is opening a book.
+   Mood: the room's colour mood and window view. Auto follows her progress (Room.progress: 0 not read yet,
+   1 reached the ending, 2 opened the surprise), or it's set by hand in the computer's Settings. */
+class Room {
+  static KEYS = { mood: 'room-mood', progress: 'room-progress' };
+
+  /** Read or (with value) save a setting in localStorage; quietly does nothing if storage is blocked. */
+  static pref(key, value) {
+    try {
+      if (value === undefined) return localStorage.getItem(key);
+      localStorage.setItem(key, value);
+    } catch { /* private mode: settings just aren't kept */ }
+    return value ?? null;
+  }
+
+  static get progress() { return +(Room.pref(Room.KEYS.progress) || 0); }
+
+  /** Remember how far she has got (never goes back). */
+  static advance(step) {
+    if (step > Room.progress) Room.pref(Room.KEYS.progress, String(step));
+  }
+
+  /**
+   * @param {object} cfg
+   * @param {Function[]} cfg.walls  wall scenes: front, left, back, right
+   * @param {number} cfg.start      the wall you face first
+   * @param {string} cfg.label      the shelf's label plate
+   * @param {string} cfg.hint       the line shown facing the shelf
+   * @param {number} cfg.mood       the starting mood (Auto adds her progress to it)
+   * @param {Array} cfg.books       [{ title?, subtitle?, color, art?, open?, locked?, note?, h?, w? }]
+   * @param {object} cfg.pet        { name }
+   * @param {object} cfg.calendar   { dates: [{ month, day, note }] }
+   * @param {object} cfg.computer   { owner, folders } (see Desktop)
+   */
+  constructor({ walls = [], start = 0, label = '', hint = '', mood = 1, books = [], pet = {}, calendar = {}, computer = {} }) {
+    // test hook for screenshots: index.html?wall=2&mood=3 (the mood isn't saved)
+    const q = new URLSearchParams(location.search);
+    if (q.has('wall')) start = +q.get('wall');
+    this.forceMood = q.has('mood') ? +q.get('mood') : 0;
+    this.walls = walls;
+    this.face = start;
+    this.angle = -90 * start;
+    this.label = label;
+    this.hint = hint;
+    this.baseMood = mood;
+    this.books = books;
+    this.pet = pet;
+    this.dates = calendar.dates || [];
+    this.titled = books.filter(b => b.title);   // the ones you can pick, in shelf order
+    this.shelfWall = walls.findIndex(W => W.shelf);
+    this.viewer = new BookViewer(this.titled);
+    this.calendar = new CalendarView(calendar);
+    this.desktop = new Desktop(computer, this.titled);
+    this.reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  /** 'auto' | '1' | '2' | '3' */
+  get moodSetting() { return Room.pref(Room.KEYS.mood) || 'auto'; }
+
+  get mood() {
+    if (this.forceMood) return this.forceMood;
+    const s = this.moodSetting;
+    return s === 'auto' ? Math.min(3, this.baseMood + Room.progress) : +s;
+  }
+
+  #wallArt(W) {
+    const scene = new W({ mood: this.mood, books: this.books, label: this.label, pet: this.pet, dates: this.dates, today: new Date() });
+    return scene.render(W.alt).replace('role="img"', 'role="group"');
+  }
+
+  render() {
+    const esc = Svg.esc;
+    this.drawnMood = this.mood;
+    const walls = this.walls.map((W, k) => `<div class="room-wall" data-k="${k}" style="--k:${k}" aria-hidden="${k !== this.face}"><div class="room-art">${this.#wallArt(W)}</div></div>`).join('');
+    const dots = this.walls.map((W, k) => `<button type="button" data-face="${k}" aria-label="Face the ${esc(W.label.toLowerCase())}"><i></i><span>${esc(W.label)}</span></button>`).join('');
+    return `<div class="room">
+      <div class="room-box"><div class="room-turn">${walls}</div></div>
+      <button class="room-turn-btn left" type="button" data-turn="1" aria-label="Turn left">‹</button>
+      <button class="room-turn-btn right" type="button" data-turn="-1" aria-label="Turn right">›</button>
+      <nav class="room-compass" aria-label="Walls of the room">${dots}</nav>
+      <p class="room-hint" aria-live="polite"></p>
+    </div>
+    ${this.viewer.render()}${this.calendar.render()}${this.desktop.render()}`;
+  }
+
+  /** onRead: open the readable book; sound: the reader's Sound; redraw(el): upgrade avatars in el; onSound: the mute changed. */
+  bind(root, { onRead, sound, redraw, onSound } = {}) {
+    this.slide = root.querySelector('#room');
+    this.el = this.slide.querySelector('.room');
+    this.turnEl = this.el.querySelector('.room-turn');
+    this.sound = sound;
+    this.redraw = redraw;
+    this.viewer.bind(this.slide, onRead);
+    this.calendar.bind(this.slide);
+    this.desktop.bind(this.slide, {
+      openBook: (k, from) => this.viewer.open(k, from),
+      mood: () => this.moodSetting,
+      setMood: v => { Room.pref(Room.KEYS.mood, v); this.forceMood = 0; this.refresh(); },
+      sound, redraw, onSound
+    });
+    // every button drawn in the walls
+    this.el.addEventListener('click', e => this.#act(e.target.closest('[data-act]')));
+    this.el.addEventListener('keydown', e => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-act]')) { e.preventDefault(); this.#act(e.target); }
+    });
+    this.el.querySelectorAll('[data-turn]').forEach(b => b.addEventListener('click', () => this.turn(+b.dataset.turn)));
+    this.el.querySelectorAll('[data-face]').forEach(b => b.addEventListener('click', () => this.turnTo(+b.dataset.face)));
+    document.addEventListener('keydown', e => {
+      if (!this.active || this.overlayOpen || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); this.turn(1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); this.turn(-1); }
+    });
+    this.#swipe();
+    this.turnEl.addEventListener('transitionend', e => { if (e.target === this.turnEl) this.#settle(); });
+    addEventListener('resize', () => this.#size());
+    this.#size();
+    this.refresh();
+    this.#place(false);
+    this.timer = setInterval(() => this.#tick(), 1000);
+  }
+
+  /** Is the room the slide in view? */
+  get active() { return document.body.classList.contains('reader-locked') && !document.querySelector('dialog[open]'); }
+  get overlayOpen() { return this.viewer.isOpen || this.calendar.isOpen || this.desktop.isOpen; }
+
+  /** Redraw the walls in the mood now (after Settings, or coming back after reading). */
+  refresh() {
+    const m = this.mood;
+    if (this.drawnMood === m) return;
+    this.drawnMood = m;
+    this.slide.classList.remove('mood-1', 'mood-2', 'mood-3');
+    this.slide.classList.add(`mood-${m}`);
+    this.el.querySelectorAll('.room-wall').forEach(wall => {
+      wall.querySelector('.room-art').innerHTML = this.#wallArt(this.walls[+wall.dataset.k]);
+    });
+    this.#fit();
+    this.redraw?.(this.el);
+  }
+
+  /* ---------- Turning ---------- */
+
+  /** dir 1: turn left (the wall on your left comes round), -1: turn right. */
+  turn(dir) {
+    this.face = (this.face + dir + 4 * this.walls.length) % this.walls.length;
+    this.angle -= 90 * dir;
+    this.#place(true);
+  }
+
+  turnTo(k) {
+    const n = this.walls.length, d = (k - this.face + n) % n;
+    if (d) this.turn(d === n - 1 ? -1 : d === 1 ? 1 : 2);
+  }
+
+  #place(animate) {
+    const walls = this.el.querySelectorAll('.room-wall');
+    walls.forEach(w => {
+      const on = +w.dataset.k === this.face;
+      if (on || animate) w.classList.add('seen');   // keep the one we leave on screen while it turns away
+      w.classList.toggle('facing', on);
+      w.setAttribute('aria-hidden', String(!on));
+    });
+    this.turnEl.classList.toggle('no-anim', !animate || this.reduce);
+    this.turnEl.style.setProperty('--a', this.angle);
+    if (!animate || this.reduce) this.#settle();
+    else this.sound?.play('swipe');
+    this.el.querySelectorAll('[data-face]').forEach(b => b.setAttribute('aria-current', String(+b.dataset.face === this.face)));
+    this.#hint();
+  }
+
+  /** After a turn: only the wall faced stays drawn (the others are behind or beside you). */
+  #settle() {
+    this.el.querySelectorAll('.room-wall').forEach(w => w.classList.toggle('seen', +w.dataset.k === this.face));
+  }
+
+  #hint() {
+    const el = this.el.querySelector('.room-hint');
+    if (this.face === this.shelfWall || this.shelfWall < 0) { el.textContent = this.hint; return; }
+    const d = (this.shelfWall - this.face + this.walls.length) % this.walls.length;
+    el.textContent = d === 1 ? '‹ The books are on the shelf, to your left' : d === this.walls.length - 1 ? 'The books are on the shelf, to your right ›' : 'The books are on the shelf behind you ‹ ›';
+  }
+
+  #swipe() {
+    const box = this.el.querySelector('.room-box');
+    let x0 = null, y0 = 0;
+    box.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; }, { passive: true });
+    box.addEventListener('pointerup', e => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0, dy = e.clientY - y0;
+      x0 = null;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        this.swiped = true;   // not a click on whatever was under the finger
+        setTimeout(() => { this.swiped = false; }, 50);
+        this.turn(dx > 0 ? 1 : -1);
+      }
+    });
+  }
+
+  /** The box's size, for its depth (half the screen width). */
+  #size() {
+    this.el.style.setProperty('--rw', `${this.el.clientWidth}px`);
+    this.#fit();
+  }
+
+  /** Each wall is shown whole (meet); on tall screens (phones) only its focus range, so things stay big enough to tap. */
+  #fit() {
+    const tall = innerWidth / innerHeight < 1.25;
+    this.el.querySelectorAll('.room-wall').forEach(wall => {
+      const svg = wall.querySelector('svg'), W = this.walls[+wall.dataset.k];
+      if (!svg) return;
+      const [w, h] = W.size, [x0, x1] = W.focus;
+      svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+      svg.setAttribute('viewBox', tall ? `${x0} 0 ${x1 - x0} ${h}` : `0 0 ${w} ${h}`);
+    });
+  }
+
+  /* ---------- Things to click ---------- */
+
+  #act(el) {
+    if (!el || this.swiped) return;
+    const act = el.dataset.act;
+    if (act === 'book') this.viewer.open(+el.dataset.book, el);
+    else if (act === 'calendar') { this.calendar.open(el); this.sound?.play('swipe'); }
+    else if (act === 'computer') this.desktop.open(el);
+    else if (act === 'cat') this.#pet(el);
+    else if (act === 'door') {
+      const open = el.classList.toggle('open');
+      el.setAttribute('aria-label', open ? 'Close the door to the gym' : 'Open the door to the gym');
+      this.sound?.play('creak');
+    }
+  }
+
+  /** The cat wakes for a moment: "mrrp ♥", a meow and a purr. */
+  #pet(el) {
+    if (el.classList.contains('awake')) return;
+    el.classList.add('awake');
+    this.sound?.play('meow');
+    setTimeout(() => this.sound?.play('purr'), 650);
+    setTimeout(() => el.classList.remove('awake'), 2200);
+  }
+
+  /* ---------- The clock ---------- */
+
+  #tick() {
+    const t = new Date();
+    const deg = { h: (t.getHours() % 12 + t.getMinutes() / 60) * 30, m: (t.getMinutes() + t.getSeconds() / 60) * 6, s: t.getSeconds() * 6 };
+    this.el.querySelectorAll('.clock-hand').forEach(g => {
+      g.setAttribute('transform', `rotate(${deg[g.dataset.hand].toFixed(1)} ${g.dataset.cx} ${g.dataset.cy})`);
+    });
+    // a new day: the calendar moves on
+    if (this.day !== undefined && this.day !== t.getDate()) { this.drawnMood = 0; this.refresh(); }
+    this.day = t.getDate();
+  }
+}

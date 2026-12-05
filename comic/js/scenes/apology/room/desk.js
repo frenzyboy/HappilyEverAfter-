@@ -1,0 +1,109 @@
+/* The desk wall (front, where you start): Gab at his computer, writing to Hannah. The clock on the wall tells
+   the real time, the calendar is on this month (both buttons or live, see RoomWallScene), and clicking the
+   monitor opens his desktop (Desktop, js/core/Desktop.js). Mood: 1 sad at 3 am among cans and old drafts;
+   2 calmer, tidier; 3 smiling, the cat on the desk, lilies on the shelf. */
+class DeskWallScene extends RoomWallScene {
+  static label = 'Desk';
+  static focus = [140, 900];
+  static alt = 'Gab sits at his desk, typing to Hannah on his computer, thinking of her. A clock and a calendar hang on the wall.';
+
+  /** What he thinks, by mood (✱ wording for moods 2 and 3 is a draft). */
+  static THOUGHTS = { 1: "I'm sorry, Hannah…", 2: 'I hope she can forgive me…', 3: 'I hope she likes the lilies ♥' };
+
+  #monitor() {
+    const m = this.mood, x = 650, y = 250, w = 180, h = 116;
+    const screen = { 1: '#1a1f2e', 2: '#26304a', 3: '#ffe6ef' }[m];
+    let face;
+    if (m === 3) {
+      face = this.use('heart', { x: x + w / 2, y: y + 44, scale: 2.6 })
+        + this.text(x + w / 2, y + 96, 'for Hannah', { size: 13, italic: true, weight: 700, fill: '#a3304b', anchor: 'middle' });
+    } else {
+      // a document, its words typed one by one, the caret blinking after them
+      face = `<rect x="${x + 22}" y="${y + 16}" width="${w - 44}" height="${h - 30}" fill="#f4f1ec"/>`
+        + this.anim('fade', this.text(x + 32, y + 36, 'Dear Hannah,', { size: 12, weight: 700, fill: '#333' }), { delay: 0.4, once: true })
+        + this.anim('fade', this.text(x + 32, y + 56, "I'm sorry", { size: 12, fill: '#333' }), { delay: 1.4, once: true })
+        + this.anim('fade', '<path d="M' + (x + 32) + ' ' + (y + 70) + ' h70 M' + (x + 32) + ' ' + (y + 82) + ' h52" stroke="#bbb" stroke-width="3"/>', { delay: 2.2, once: true })
+        + this.anim('blink', `<rect x="${x + 92}" y="${y + 46}" width="2" height="13" fill="#333"/>`, { dur: 1 });
+    }
+    const body = this.monitor({ x, y, w, h, pad: 8, screen, neck: [18, 12], base: 70 }) + face
+      + `<circle cx="${x + w - 12}" cy="${y + h - 5}" r="2" fill="${m === 1 ? '#5f9a52' : '#7cff9a'}"/>`;
+    return this.button('computer', 'Use the computer', body, { cls: 'svg-monitor' });
+  }
+
+  #screenGlow() {
+    const id = this.uid('screenglow');
+    return `<defs><radialGradient id="${id}"><stop offset="0" stop-color="#9ec5ff" stop-opacity=".35"/><stop offset="1" stop-color="#9ec5ff" stop-opacity="0"/></radialGradient></defs>`
+      + this.anim('glow', `<circle cx="720" cy="300" r="190" fill="url(#${id})"/>`, { dur: 3 });
+  }
+
+  draw() {
+    const m = this.mood, pet = this.args.pet || {};
+    const sticky = (x, y, r, fill, mark = '') => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-17" y="-17" width="34" height="34" fill="${fill}" stroke="#00000030"/>${mark}</g>`;
+    const face = { 1: 'sad', 2: 'calm', 3: 'smile' }[m], motion = { 1: 'sigh', 2: 'breathe', 3: 'bob' }[m];
+    return [
+      this.shell(),
+      '<ellipse cx="560" cy="566" rx="320" ry="40" fill="#5d5270" opacity=".45"/>',
+      // a tall plant in the corner
+      '<path d="M70 472 h50 l-6 -54 h-38z" fill="#c98a6b" stroke="#111" stroke-width="1.8"/>',
+      this.anim('sway', '<path d="M95 420 Q70 360 50 330 M95 420 Q100 340 92 300 M95 420 Q124 360 140 336" stroke="#4d6b45" stroke-width="5" fill="none"/>'
+        + '<ellipse cx="50" cy="330" rx="16" ry="9" fill="#7d8a76" transform="rotate(-30 50 330)"/><ellipse cx="92" cy="300" rx="9" ry="17" fill="#7d8a76"/><ellipse cx="140" cy="336" rx="16" ry="9" fill="#7d8a76" transform="rotate(30 140 336)"/>', { dur: 6 }),
+      // the calendar and sticky notes; the clock on the real time
+      this.wallCalendar(160, 104, { w: 104 }),
+      sticky(300, 150, -8, '#fff27a', '<path d="M-9 -4 h18 M-9 3 h13" stroke="#b9a640" stroke-width="1.6"/>'),
+      sticky(298, 206, 6, '#ffc4d0', '<g transform="translate(0 -6)"><use href="#heart"/></g>'),
+      sticky(200, 276, 4, '#c8e6ff', '<path d="M-9 -4 h18 M-9 3 h11" stroke="#7aa0c0" stroke-width="1.6"/>'),
+      this.liveClock(452, 82, 36),
+      // a wall shelf on the right: a figurine, a speaker, and (mood 3) the lilies
+      '<rect x="910" y="226" width="160" height="10" fill="#8a6a55" stroke="#111" stroke-width="1.6"/>',
+      '<rect x="924" y="178" width="34" height="48" rx="4" fill="#2f323d" stroke="#111" stroke-width="1.6"/><circle cx="941" cy="196" r="9" fill="#555"/><circle cx="941" cy="215" r="5" fill="#555"/>',
+      '<path d="M1040 226 v-12 h-14 v12 M1033 214 v-20" stroke="#111" stroke-width="2" fill="#c22a20"/><circle cx="1033" cy="188" r="8" fill="#e0a400" stroke="#111" stroke-width="1.6"/>',
+      m === 3 ? '<path d="M980 226 h26 l-4 -30 h-18z" fill="#c8e6ff" stroke="#111" stroke-width="1.6" opacity=".9"/>'
+        + '<path d="M993 196 q-10 -24 -20 -34 M993 196 q0 -30 2 -42 M993 196 q12 -24 22 -30" stroke="#4d6b45" stroke-width="2.4" fill="none"/>'
+        + [[973, 160], [995, 150], [1015, 164]].map(([x, y]) => `<path d="M${x} ${y} l-8 -8 l8 2 l2 -9 l4 8 l8 -3 l-5 8 l8 4 z" fill="#fff" stroke="#bbb" stroke-width="1"/>`).join('') : '',
+      // lamp light over the desk (not by day) and the screen's cool glow
+      m < 3 ? this.softGlow(360, 330, 200, 'lamp', { opacity: m === 1 ? 0.55 : 0.4 }) : '',
+      m < 3 ? this.#screenGlow() : '',
+      // his chair, behind him
+      '<rect x="472" y="292" width="156" height="130" rx="18" fill="#3e4250" stroke="#111" stroke-width="2"/>',
+      // Gab
+      this.person('gab', { x: 470, y: 214, scale: 1.6, rotate: m === 1 ? 3 : 0, face, anim: motion }),
+      // the desk
+      '<rect x="300" y="384" width="580" height="20" rx="3" fill="#8a6a55" stroke="#111" stroke-width="2"/>',
+      '<rect x="310" y="404" width="560" height="10" fill="#6b4f3e"/>',
+      '<path d="M318 414 V552 M862 414 V552" stroke="#6b4f3e" stroke-width="12" stroke-linecap="round"/>',
+      // under it: the PC tower, the chair, his legs and shoes
+      `<rect x="770" y="420" width="56" height="132" rx="4" fill="#22252b" stroke="#111" stroke-width="2"/>`
+        + this.anim('glow', `<rect x="778" y="430" width="6" height="110" rx="3" fill="${m === 1 ? '#6a7a9a' : '#ff6fd8'}"/>`, { dur: 3 }),
+      '<rect x="486" y="414" width="128" height="16" rx="4" fill="#2f323d" stroke="#111" stroke-width="1.4"/>',
+      '<path d="M500 430 V530 M600 430 V530" stroke="#2f323d" stroke-width="7" stroke-linecap="round"/>',
+      '<path d="M524 416 L518 522 M576 416 L582 522" stroke="#3d4a63" stroke-width="30" stroke-linecap="round"/>',
+      '<ellipse cx="512" cy="530" rx="22" ry="9" fill="#22252b"/><ellipse cx="588" cy="530" rx="22" ry="9" fill="#22252b"/>',
+      // the computer: monitor, keyboard (his hands on it), mouse
+      this.#monitor(),
+      '<path d="M494 386 L506 374 H610 L620 386Z" fill="#2f323d" stroke="#111" stroke-width="1.6"/>',
+      '<path d="M512 378 h92 M508 382 h100" stroke="#5d6675" stroke-width="2" stroke-dasharray="5 2"/>',
+      this.anim('talk', this.arm(492, 356, 528, 380, { width: 20 }) + this.arm(606, 356, 590, 380, { width: 20 }), { dur: 0.5 }),
+      '<ellipse cx="640" cy="382" rx="9" ry="5" fill="#2f323d" stroke="#111" stroke-width="1.4"/>',
+      // the lamp, the mug
+      '<path d="M330 384 V368 M330 368 L314 314 L356 288" fill="none" stroke="#333" stroke-width="6" stroke-linecap="round"/>',
+      '<path d="M336 274 L380 296 L356 322 Z" fill="#e0566f" stroke="#111" stroke-width="1.6"/>',
+      '<rect x="842" y="352" width="28" height="32" rx="4" fill="#f4f1ec" stroke="#111" stroke-width="1.6"/><path d="M870 360 q12 5 0 14" fill="none" stroke="#111" stroke-width="2"/>',
+      m < 3 ? '<path d="M850 346 q4 -10 0 -18 M862 346 q4 -10 0 -18" stroke="#c9cdd6" stroke-width="2" fill="none" opacity=".7"/>' : '',
+      // the mess: cans and old drafts at night, fewer at dawn, gone by day (when the cat sleeps on the desk)
+      m === 1 ? this.can(420, 384) + this.can(444, 384, { color: '#3a6fd0' }) + this.can(400, 384, { down: true }) : '',
+      m === 2 ? this.can(430, 384) : '',
+      m === 3 ? this.cat(420, 384, { pose: 'loaf', scale: 0.9, name: pet.name }) : '',
+      // the bin and the floor
+      '<path d="M920 476 L964 476 L956 544 L928 544Z" fill="#6b7080" stroke="#111" stroke-width="1.8"/>',
+      m < 3 ? this.paperBall(932, 470) + this.paperBall(952, 466, 10) : '',
+      m === 1 ? this.paperBall(860, 590) + this.paperBall(380, 600, 12) + this.paperBall(990, 560, 10) + this.can(680, 600, { down: true, color: '#3a6fd0' })
+        + '<path d="M1000 520 Q1040 500 1080 520 Q1096 552 1064 566 Q1032 548 1008 566 Q984 548 1000 520Z" style="fill:var(--shirt)" stroke="#111" stroke-width="1.6"/>' : '',
+      m === 2 ? this.paperBall(860, 590) : '',
+      // thinking of her: her face in full colour, and what he wants to say
+      this.thought(600, 14, 260, 168, '', { fromX: 560, fromY: 220, delay: 0.3 }),
+      this.pop(`<g class="mood-3">${this.person('hannah', { x: 697, y: 24, scale: 0.66, face: m === 3 ? 'love' : 'smile' })}</g>`, 0.9),
+      this.anim('fade', this.text(730, 158, DeskWallScene.THOUGHTS[m], { size: 19, weight: 700, italic: true, fill: '#3a2a24', anchor: 'middle' }), { delay: 1.6, once: true }),
+      this.anim('float', m === 1 ? this.mendedHeart(830, 44, 1.5) : this.use('heart', { x: 836, y: 56, scale: 1.6 }), { dur: 3 })
+    ].join('');
+  }
+}

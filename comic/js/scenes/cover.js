@@ -1,6 +1,7 @@
 /* Cover art: Gab and Hannah facing each other, a question hanging between them. */
 
 class CoverScene extends Scene {
+  static sound = 'none';
   draw() {
     return [
       this.person('gab', { x: 34, y: 96, scale: 1.3, face: 'smile', blush: true, anim: 'bob' }),

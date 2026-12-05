@@ -24,15 +24,19 @@ Even here, his life had become another routine.
 
 ## Part 3
 
-Then one day, a girl joined his room.
+Then one day, a girl joined his room. She didn't come to play. She only wanted to watch his stream.
 
-Somehow, she felt different from everyone who had joined before. They barely knew each other, yet they laughed together as if they had been friends for years. For the first time in a long while, the conversation didn't feel like part of a routine.
+Somehow, she felt different from everyone who had joined before. As always, Gab welcomed every newcomer and started asking his questions, and as always, most of them left before he could even finish. This time, though, someone was there to see it. She thought it was hilarious, and soon he was laughing too.
 
-But something came up, and he had to end the stream.
+Then she wanted to try. She took over his job, welcoming each newcomer and asking the questions herself, and somehow, it worked. People stayed.
 
-Before he did, he added her as a friend, quietly hoping they would talk again someday.
+They barely knew each other, yet they laughed together as if they had been friends for years. For the first time in a long while, the conversation didn't feel like part of a routine.
+
+But something came up, and he had to end the stream. Before he did, he added her as a friend. Then the screen went dark.
 
 ## Part 4
+
+He didn't know if she would accept. He just quietly hoped they would talk again someday.
 
 As luck would have it, she added him back.
 
@@ -48,6 +52,26 @@ Listening to her, he remembered something he had kept to himself for a long time
 
 ## Part 5
 
+The next morning, he realized his mistake. Somewhere between her covers, he had accidentally liked a photo she had posted two years ago.
+
+Before he could decide whether to unlike it, a message arrived: "Did you just like my post from 2022? Hahaha."
+
+He wanted to disappear. But there was no point pretending, so he told her the truth: he had found her song covers and listened to every one of them.
+
+For a while, she didn't reply. Then: "Wait, really? Nobody actually listens to those."
+
+"I do," he wrote. "Your voice is really calming."
+
+She sent back a row of shy emojis. And somehow, after that, talking to her felt even easier.
+
+## Part 6
+
 Soon they were chatting every day, and before long, they started calling each other.
 
-It never felt strange to him. If anything, it made him even happier, because she loved to talk. She told him stories and little bits of gossip about her past, including her past relationships. He listened to all of it, glad just to hear someone's voice on the other end.
+It never felt strange to him. If anything, it made him even happier, because she loved to talk. She told him about her day, the little things that made her laugh, and the songs she was practising. He listened to all of it, glad just to hear someone's voice on the other end.
+
+Little by little, they started sharing moments, too. One evening she sent him a photo of the sunset from her window, and he sent one back of the same sky from his. Some nights he played games while she hummed along on the call. Some nights they barely talked at all. They just stayed on the call, each doing their own thing, together.
+
+One night, she asked if she could sing him something. Just for him. She sang it live, and he forgot to breathe until the last note.
+
+For the first time in years, his days didn't feel like a loop. They felt like something to look forward to.

@@ -1,6 +1,7 @@
 /* Motion for the comic. Scenes wrap things in <g class="anim a-NAME"> via Scene.anim().
-   --d = delay, --t = duration. Looping motion runs only once its panel is on screen (.show);
-   one-shot entrances (.once) wait hidden until then, so bubbles pop in like a conversation.
+   --d = delay, --t = duration. Looping motion runs only while its panel is shown (.show, set by
+   Reader on the page in view); one-shot entrances (.once) wait hidden until then, so bubbles pop in
+   like a conversation. Leaving a page adds .reset, which rewinds everything for the next visit.
    Never put .anim on an element with its own transform attribute: CSS transform would replace it. */
 
 .anim {
@@ -14,6 +15,8 @@
 .anim.once { animation-iteration-count: 1; animation-fill-mode: both; animation-timing-function: cubic-bezier(.2, 1.4, .4, 1); }
 figure.panel:not(.show) .anim,
 figure.panel:not(.show) .ring.spin { animation-play-state: paused; }
+figure.panel.reset .anim,
+figure.panel.reset .ring.spin { animation: none; }
 
 /* ---------- Looping character motion ---------- */
 .a-bob     { animation-name: bob; --t: 2.6s; }
@@ -23,6 +26,7 @@ figure.panel:not(.show) .ring.spin { animation-play-state: paused; }
 .a-jump    { animation-name: jump; --t: 1.3s; transform-origin: 50% 100%; }
 .a-sigh    { animation-name: sigh; --t: 3.6s; transform-origin: 50% 100%; }
 .a-breathe { animation-name: breathe; --t: 4s; transform-origin: 50% 100%; }
+.a-tail    { animation-name: tail; --t: 2.4s; transform-origin: 0% 100%; }   /* a cat's tail flicking */
 @keyframes bob     { 50% { transform: translateY(-3px); } }
 @keyframes sway    { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
 @keyframes laugh   { 50% { transform: translateY(-4px) rotate(-2deg); } }
@@ -30,6 +34,7 @@ figure.panel:not(.show) .ring.spin { animation-play-state: paused; }
 @keyframes jump    { 0%, 55%, 100% { transform: translateY(0); } 25% { transform: translateY(-16px); } 40% { transform: translateY(2px) scaleY(.97); } }
 @keyframes sigh    { 50% { transform: translateY(4px) scaleY(.97); } }
 @keyframes breathe { 50% { transform: scaleY(1.05); } }
+@keyframes tail    { 40% { transform: rotate(-7deg); } 70% { transform: rotate(4deg); } }
 
 /* ---------- Looping prop motion ---------- */
 .a-float   { animation-name: float; --t: 3.2s; animation-timing-function: ease-out; }
@@ -43,6 +48,15 @@ figure.panel:not(.show) .ring.spin { animation-play-state: paused; }
 .a-scroll  { animation-name: scroll; --t: 2.2s; animation-timing-function: linear; }
 .a-progress{ animation-name: progress; --t: 6s; animation-timing-function: linear; transform-origin: 0 50%; }
 .a-spot    { animation-name: spot; --t: 3s; transform-origin: 50% 0; }
+.a-spin    { animation-name: spin; --t: 1s; animation-timing-function: linear; }
+.a-rain    { animation-name: rain; --t: .6s; animation-timing-function: linear; }
+.a-feed    { animation-name: feed; --t: 5s; animation-timing-function: linear; }
+.a-pullup  { animation-name: pullup; --t: 1.6s; }
+.a-tunnel  { animation-name: tunnel; --t: 3.5s; animation-timing-function: linear; }
+.a-flicker { animation-name: flicker; --t: .9s; animation-timing-function: steps(1); }
+.a-shake   { animation-name: buzz; --t: .12s; animation-timing-function: linear; }
+/* Her voice's ribbons: the dashes of a stroked path run along it (stroke-dashoffset is inherited) */
+.a-flow    { animation-name: flow; --t: 1.6s; animation-timing-function: linear; }
 @keyframes float    { 0% { transform: translateY(8px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-30px); opacity: 0; } }
 @keyframes twinkle  { 50% { transform: scale(.45) rotate(45deg); opacity: .5; } }
 @keyframes pulse    { 50% { transform: scale(1.14); } }
@@ -55,10 +69,17 @@ figure.panel:not(.show) .ring.spin { animation-play-state: paused; }
 @keyframes scroll   { from { transform: translateX(26px); } to { transform: translateX(-46px); } }
 @keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes spot     { 50% { transform: rotate(6deg); } }
+@keyframes spin     { to { transform: rotate(360deg); } }
+@keyframes rain     { from { transform: translate(4px, -26px); } to { transform: translate(-4px, 26px); } }
+@keyframes feed     { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+@keyframes pullup   { 0%, 100% { transform: translateY(14px); } 45%, 60% { transform: translateY(0); } }
+@keyframes tunnel   { from { transform: scale(1); opacity: 1; } to { transform: scale(.55); opacity: .2; } }
+@keyframes flicker  { 0%, 100% { opacity: .9; } 20% { opacity: .3; } 35% { opacity: 1; } 60% { opacity: .5; } 80% { opacity: .85; } }
 
 /* The routine ring's dashes run round the circle */
 .ring.spin { animation: dash 2.4s linear infinite; }
 @keyframes dash { to { stroke-dashoffset: -72; } }
+@keyframes flow { to { stroke-dashoffset: -88; } }
 
 /* ---------- One-shot entrances (add .once) ---------- */
 .a-pop    { animation-name: pop; --t: .45s; }
@@ -66,24 +87,37 @@ figure.panel:not(.show) .ring.spin { animation-play-state: paused; }
 .a-fade   { animation-name: fade; --t: .6s; }
 .a-flash  { animation-name: flash; --t: 1.1s; }
 .a-cursor { animation-name: cursor; --t: 1.8s; animation-timing-function: ease-in-out; }
+.a-out    { animation-name: out; --t: .8s; }
+.a-lower  { animation-name: lower; --t: 2.4s; animation-timing-function: ease-in-out; }
+.a-dim    { animation-name: dim; --t: 1.2s; }
+.a-slidein{ animation-name: slidein; --t: .9s; }
+.a-stem   { animation-name: stem; --t: 1.4s; }   /* a stroke drawing itself: give the path stroke-dasharray = --len */
+/* slow, even moves: no springy overshoot */
+.anim.once.a-lower, .anim.once.a-out, .anim.once.a-dim, .anim.once.a-stem { animation-timing-function: ease-in-out; }
 @keyframes pop    { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: scale(1); } }
 @keyframes drop   { 0% { opacity: 0; transform: translateY(-40px); } 70% { opacity: 1; transform: translateY(4px); } 100% { opacity: 1; transform: none; } }
 @keyframes fade   { from { opacity: 0; } to { opacity: 1; } }
 @keyframes flash  { 0% { opacity: 0; } 15%, 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes out     { from { opacity: 1; } to { opacity: 0; } }
+@keyframes lower   { to { transform: rotate(var(--rot, 90deg)); } }
+@keyframes dim     { from { opacity: 1; } to { opacity: var(--to, 0); } }
+@keyframes stem    { from { stroke-dashoffset: var(--len, 200); } to { stroke-dashoffset: 0; } }
+@keyframes slidein { from { opacity: 0; transform: translateX(var(--fx, 60px)); } to { opacity: 1; transform: none; } }
 @keyframes cursor { 0% { opacity: 0; transform: translate(var(--fx, -60px), var(--fy, -80px)); } 15% { opacity: 1; }
                     70% { transform: translate(0, 0); } 82% { transform: scale(.8); } 100% { opacity: 1; transform: none; } }
 
 /* Comic sound effects: display lettering with a white outline */
 svg text.sfx { paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
 
-/* ---------- Panel entrances (alternating, set by Part) ---------- */
-.js figure.panel { opacity: 0; transition: opacity .7s ease, transform .8s cubic-bezier(.2, 1.3, .4, 1); }
-.js figure.panel.enter-left  { transform: translateX(-60px) rotate(-2deg); }
-.js figure.panel.enter-right { transform: translateX(60px) rotate(2deg); }
-.js figure.panel.enter-zoom  { transform: scale(.85); }
-.js figure.panel.show { opacity: 1; transform: none; }
+/* ---------- Panel entrances: Reader adds .show to each panel and band in turn ---------- */
+.js .sheet > * { opacity: 0; transition: opacity 1s ease, transform 1.1s cubic-bezier(.2, 1.2, .4, 1); }
+.js .sheet > figure.panel.enter-left  { transform: translateX(-40px) rotate(-2deg); }
+.js .sheet > figure.panel.enter-right { transform: translateX(40px) rotate(2deg); }
+.js .sheet > figure.panel.enter-zoom  { transform: scale(.88); }
+.js .sheet > .show { opacity: 1; transform: none !important; }
+.js .sheet > .reset { transition: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .anim, .ring.spin { animation: none !important; opacity: 1 !important; transform: none !important; }
-  .js figure.panel { opacity: 1; transform: none !important; transition: none; }
+  .js .sheet > * { opacity: 1; transform: none !important; transition: none; }
 }

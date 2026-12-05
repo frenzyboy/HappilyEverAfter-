@@ -1,6 +1,7 @@
-/* Part 5 · Calls */
+/* Part 6 · The Calls — older one-page version; script.md pages 24–28 replace it. */
 
 class IncomingCallScene extends Scene {
+  static sound = 'ring';
   /** Little rotated handset on a call button. */
   callButton(cx, color, rotate) {
     return `<circle cx="${cx}" cy="212" r="15" fill="${color}"/>`
@@ -30,6 +31,7 @@ class IncomingCallScene extends Scene {
 }
 
 class SheTalksScene extends Scene {
+  static sound = 'sparkle';
   draw() {
     return [
       this.splitBg('wall2', 'wall'),
@@ -37,7 +39,7 @@ class SheTalksScene extends Scene {
       `<rect x="34" y="146" width="12" height="26" rx="3" fill="${Svg.BEZEL}"/>`,
       this.person('gab', { x: 260, y: 104, scale: 1.25, face: 'love', blush: true, anim: 'sway' }),
       `<rect x="270" y="146" width="12" height="26" rx="3" fill="${Svg.BEZEL}"/>`,
-      this.bubble(60, 14, 210, 34, '…and then my ex said—', { tail: [84, 48, 98, 48, 80, 62], pop: 0.3 }),
+      this.bubble(50, 14, 240, 34, '…and then the jeepney driver—', { tail: [84, 48, 98, 48, 80, 62], pop: 0.3 }),
       this.bubble(118, 56, 170, 32, "wait, there's more!", { pop: 1.2 }),
       this.bubble(150, 96, 72, 26, 'so—', { pop: 2.0 }),
       this.animated('heart', 'float', [{ x: 372, y: 96, scale: 1.6 }, { x: 346, y: 80 }, { x: 386, y: 130, scale: 0.8 }], { step: 0.9 })

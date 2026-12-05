@@ -54,7 +54,12 @@
 .cover-hint { color: #8a8296; font-size: 14px; margin: 12px 0 0; }
 
 @media (max-width: 720px) {
-  .sticky-note { position: relative; right: auto; top: auto; margin: -8px auto 0; transform: rotate(-3deg); }
+  /* book, note and button all fit above the page buttons (the reader's nav, fixed at the bottom) */
+  .cover-page { padding: 20px 16px 84px; }
+  .book { width: min(300px, 72vw, calc((100svh - 342px) * 3 / 4.1)); }
+  .sticky-note { position: relative; right: auto; top: auto; width: 156px; margin: 16px auto 0; padding: 16px 12px 12px;
+                 font-size: 20px; transform: rotate(-3deg); }
+  .open-book { margin-top: 18px; }
   .book-wrap:has(.book.open) .sticky-note { transform: rotate(-3deg); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -62,3 +67,7 @@
   .book:not(.open) .book-cover:hover { transform: none; }
   .book-pages span { animation: none; }
 }
+
+/* Apology book (theme: 'apology'): a quieter, dusk-blue cover */
+.cover-apology .book-cover { background: radial-gradient(circle at 70% 20%, #8395cf, #56649f 55%, #333f70); }
+.cover-apology .book-cover::before { border-color: rgba(230, 236, 255, .5); }

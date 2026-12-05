@@ -1,0 +1,225 @@
+/* Gab's computer, zoomed up from the monitor on his desk: a desktop with folders (one click opens one in a
+   window) and Settings, where the room's background (its mood) is picked by hand. The folders are data
+   (room.computer in the story), so they're easy to rename, fill or remove. Used by Room.
+   Folder kinds: books (the shelf's titled books), photos ({ scene, args?, mood, caption }), files
+   ({ name, text: string or [lines], crossed? }), music ({ title, note? }), games ({ name, icon }, message), bin (files; can be
+   emptied), settings. */
+class Desktop extends RoomOverlay {
+  static MOODS = [
+    { value: 'auto', name: 'Auto', note: 'Follows how far she has read' },
+    { value: '1', name: 'Rainy night', note: 'Grey, 3 am, rain on the glass' },
+    { value: '2', name: 'Dawn', note: 'The rain stops, the sky warms' },
+    { value: '3', name: 'Full colour', note: 'A clear, sunny day' }
+  ];
+  static WALLPAPERS = [{ value: 'night', name: 'Night sky' }, { value: 'hearts', name: 'Hearts' }, { value: 'sunset', name: 'Sunset' }];
+
+  /** computer: { owner, folders }; books: the titled books (for "Our Story"). */
+  constructor({ owner = 'My PC', folders = [] } = {}, books = []) {
+    super();
+    this.owner = owner;
+    this.folders = folders;
+    this.books = books;
+    this.bin = new Map();   // bin folders emptied this visit
+  }
+
+  render() {
+    const esc = Svg.esc;
+    const icons = this.folders.map(f => `<button class="pc-icon" type="button" data-folder="${esc(f.id)}"><span class="ico" aria-hidden="true">${f.icon || '📁'}</span><span>${esc(f.name)}</span></button>`).join('');
+    return `<div class="desktop room-overlay" role="dialog" aria-modal="true" aria-label="${esc(this.owner)}" hidden>
+      <div class="pc">
+        <div class="pc-screen">
+          <div class="pc-icons">${icons}</div>
+          <section class="pc-window" hidden aria-live="polite">
+            <header><button class="pc-back" type="button" hidden>‹</button><span class="pc-wtitle"></span><button class="pc-wclose" type="button" aria-label="Close the window">✕</button></header>
+            <div class="pc-wbody"></div>
+          </section>
+          <p class="pc-toast" role="status" hidden></p>
+          <footer class="pc-taskbar"><span class="pc-start">♥ ${esc(this.owner)}</span><span class="pc-task"></span><time class="pc-clock"></time></footer>
+        </div>
+        <div class="pc-stand" aria-hidden="true"></div>
+      </div>
+      <button class="pc-off" type="button" data-close>✕ Step away from the desk</button>
+    </div>`;
+  }
+
+  /** hooks: { openBook(k, fromEl), mood(), setMood(value), sound, redraw(el) } from Room. */
+  bind(root, hooks) {
+    this.hooks = hooks;
+    this.attach(root.querySelector('.desktop'));
+    this.screen = this.el.querySelector('.pc-screen');
+    this.win = this.el.querySelector('.pc-window');
+    this.body = this.win.querySelector('.pc-wbody');
+    this.el.querySelectorAll('.pc-icon').forEach(b => b.addEventListener('click', () => this.openFolder(b.dataset.folder)));
+    this.win.querySelector('.pc-wclose').addEventListener('click', () => this.closeWindow());
+    this.win.querySelector('.pc-back').addEventListener('click', () => this.back?.());
+    this.body.addEventListener('click', e => this.#onClick(e));
+    this.body.addEventListener('change', e => this.#onChange(e));
+    this.onClose = () => clearInterval(this.timer);
+    this.#wallpaper(Room.pref('desk-wallpaper') || 'night');
+  }
+
+  open(from) {
+    this.closeWindow();
+    this.reveal(from, this.el.querySelector('.pc'));
+    this.#tick();
+    this.timer = setInterval(() => this.#tick(), 1000);
+    this.hooks.sound?.play('click');
+    this.el.querySelector('.pc-icon')?.focus({ preventScroll: true });
+  }
+
+  /* ---------- Windows ---------- */
+
+  openFolder(id, sub) {
+    const f = this.folders.find(x => x.id === id);
+    if (!f) return;
+    this.folder = f;
+    this.back = null;
+    this.win.querySelector('.pc-back').hidden = true;
+    this.win.querySelector('.pc-wtitle').textContent = `${f.icon || '📁'} ${f.name}`;
+    this.el.querySelector('.pc-task').textContent = f.name;
+    this.body.className = `pc-wbody kind-${f.kind}`;
+    this.body.innerHTML = this[`folder_${f.kind}`]?.(f) ?? '';
+    this.win.hidden = false;
+    if (f.kind === 'photos') this.hooks.redraw?.(this.body);
+    if (!sub) this.hooks.sound?.play('click');
+  }
+
+  closeWindow() {
+    this.win.hidden = true;
+    this.el.querySelector('.pc-task').textContent = '';
+  }
+
+  /** A view inside the folder (a file, a big photo), with ‹ back to the folder. */
+  #sub(title, html) {
+    this.win.querySelector('.pc-wtitle').textContent = title;
+    this.body.innerHTML = html;
+    const back = this.win.querySelector('.pc-back');
+    back.hidden = false;
+    back.setAttribute('aria-label', `Back to ${this.folder.name}`);
+    this.back = () => this.openFolder(this.folder.id, true);
+  }
+
+  folder_books() {
+    return `<ul class="pc-files">${this.books.map((b, k) => `<li><button type="button" data-book="${k}"><span class="ico">${b.locked ? '🔒' : '📘'}</span>`
+      + `<span>${Svg.esc(b.title)}<small>${Svg.esc(b.locked ? 'still being written…' : 'ready to read')}</small></span></button></li>`).join('')}</ul>`;
+  }
+
+  folder_photos(f) {
+    return `<div class="pc-photos">${(f.items || []).map((p, i) => {
+      let art = '';
+      try { art = new p.scene(p.args || {}).render(p.caption || ''); } catch { return ''; }
+      return `<button type="button" class="pc-photo mood-${p.mood || 3}" data-photo="${i}"><span class="pc-thumb">${art}</span><span>${Svg.esc(p.caption || '')}</span></button>`;
+    }).join('')}</div>`;
+  }
+
+  folder_files(f) {
+    return `<ul class="pc-files">${(f.items || []).map((x, i) => `<li><button type="button" data-file="${i}"><span class="ico">📄</span><span>${Svg.esc(x.name)}</span></button></li>`).join('')}</ul>`;
+  }
+
+  folder_music(f) {
+    return `<ul class="pc-tracks">${(f.items || []).map((t, i) => `<li><button type="button" data-track="${i}" aria-label="Play ${Svg.esc(t.title)}">▶</button>`
+      + `<span>${Svg.esc(t.title)}${t.note ? `<small>${Svg.esc(t.note)}</small>` : ''}</span></li>`).join('')}</ul>`;
+  }
+
+  folder_games(f) {
+    return `<div class="pc-games">${(f.items || []).map((g, i) => `<button type="button" data-game="${i}"><span class="ico">${g.icon || '🎮'}</span><span>${Svg.esc(g.name)}</span></button>`).join('')}</div>`;
+  }
+
+  folder_bin(f) {
+    if (this.bin.get(f.id)) return '<p class="pc-empty">The bin is empty. Every draft is gone, except the one that matters.</p>';
+    return this.folder_files(f) + '<button class="pc-btn" type="button" data-empty>🗑️ Empty bin</button>';
+  }
+
+  folder_settings() {
+    const esc = Svg.esc, mood = this.hooks.mood(), wp = Room.pref('desk-wallpaper') || 'night', h24 = Room.pref('clock-24h') === '1';
+    const radio = (name, value, label, checked, extra = '') => `<label class="pc-radio"><input type="radio" name="${name}" value="${esc(value)}"${checked ? ' checked' : ''}>${extra}<span>${label}</span></label>`;
+    return `<fieldset class="pc-set"><legend>Room background</legend>
+        <div class="pc-moods">${Desktop.MOODS.map(m => radio('room-mood', m.value, `<b>${esc(m.name)}</b><small>${esc(m.note)}</small>`, mood === m.value, `<i class="swatch sw-${m.value}" aria-hidden="true"></i>`)).join('')}</div>
+      </fieldset>
+      <fieldset class="pc-set"><legend>Desktop wallpaper</legend>
+        <div class="pc-row">${Desktop.WALLPAPERS.map(w => radio('wallpaper', w.value, esc(w.name), wp === w.value, `<i class="swatch wp-${w.value}" aria-hidden="true"></i>`)).join('')}</div>
+      </fieldset>
+      <fieldset class="pc-set"><legend>Clock</legend>
+        <div class="pc-row">${radio('clock', '12', '12-hour', !h24)}${radio('clock', '24', '24-hour', h24)}</div>
+      </fieldset>
+      <fieldset class="pc-set"><legend>Sound</legend>
+        <button class="pc-btn" type="button" data-sound>${this.hooks.sound?.muted ? '🔇 Sound is off: turn on' : '🔊 Sound is on: turn off'}</button>
+      </fieldset>`;
+  }
+
+  /* ---------- Clicks inside a window ---------- */
+
+  #onClick(e) {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const f = this.folder, d = b.dataset, esc = Svg.esc;
+    if (d.book !== undefined) {
+      this.hooks.openBook(+d.book, b);
+      this.close(false);
+    } else if (d.photo !== undefined) {
+      this.#photo(+d.photo);
+    } else if (d.file !== undefined) {
+      const x = f.items[+d.file];
+      this.#sub(`📄 ${x.name}`, `<article class="pc-doc${x.crossed ? ' crossed' : ''}">${[].concat(x.text).map(l => `<p>${esc(l)}</p>`).join('')}</article>`);
+      this.hooks.sound?.play('click');
+    } else if (d.track !== undefined) {
+      this.body.querySelectorAll('.playing').forEach(el => el.classList.remove('playing'));
+      b.parentElement.classList.add('playing');
+      this.hooks.sound?.play('music');
+      setTimeout(() => b.parentElement.classList.remove('playing'), 1400);
+    } else if (d.game !== undefined) {
+      this.hooks.sound?.play('game');
+      this.toast(f.message || 'Not now.');
+    } else if (d.empty !== undefined) {
+      this.bin.set(f.id, true);
+      this.hooks.sound?.play('poof');
+      this.openFolder(f.id, true);
+    } else if (d.sound !== undefined) {
+      this.hooks.sound?.toggle();
+      this.hooks.onSound?.();
+      this.openFolder(f.id, true);
+    }
+  }
+
+  #photo(i) {
+    const items = this.folder.items, p = items[i];
+    let art = '';
+    try { art = new p.scene(p.args || {}).render(p.caption || ''); } catch { art = ''; }
+    const nav = items.length > 1
+      ? `<button type="button" class="pc-prev" data-photo="${(i - 1 + items.length) % items.length}" aria-label="Previous photo">‹</button><button type="button" class="pc-next" data-photo="${(i + 1) % items.length}" aria-label="Next photo">›</button>` : '';
+    this.#sub(`🖼️ ${p.caption || 'Photo'}`, `<figure class="pc-big mood-${p.mood || 3}">${art}<figcaption>${Svg.esc(p.caption || '')}</figcaption>${nav}</figure>`);
+    this.hooks.redraw?.(this.body);
+  }
+
+  #onChange(e) {
+    const { name, value } = e.target;
+    if (name === 'room-mood') {
+      this.hooks.setMood(value);
+      this.toast(`Room background: ${Desktop.MOODS.find(m => m.value === value).name} ✓`);
+    } else if (name === 'wallpaper') {
+      Room.pref('desk-wallpaper', value);
+      this.#wallpaper(value);
+    } else if (name === 'clock') {
+      Room.pref('clock-24h', value === '24' ? '1' : '0');
+      this.#tick();
+    }
+    this.hooks.sound?.play('click');
+  }
+
+  toast(text) {
+    const t = this.el.querySelector('.pc-toast');
+    t.textContent = text;
+    t.hidden = false;
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
+  }
+
+  #wallpaper(value) {
+    this.screen.dataset.wallpaper = value;
+  }
+
+  #tick() {
+    const h24 = Room.pref('clock-24h') === '1';
+    this.el.querySelector('.pc-clock').textContent = new Date().toLocaleTimeString('en', { hour: 'numeric', minute: '2-digit', hour12: !h24 });
+  }
+}
