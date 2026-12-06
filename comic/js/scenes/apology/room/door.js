@@ -37,6 +37,15 @@ class DoorWallScene extends RoomWallScene {
     return this.button('door', 'Open the door to the gym', body, { cls: 'svg-door', data: { door: 'gym' } });
   }
 
+  /** The polaroid pinned on the corkboard: room.photos.wall, over her drawing (kept inside the print, shown if the file isn't here). */
+  #pinned() {
+    const clip = this.uid('pinned');
+    return this.photoButton('wall', '<g transform="translate(430 128) rotate(-5)"><rect width="74" height="86" fill="#fff" stroke="#111" stroke-width="1.2"/>'
+      + `<clipPath id="${clip}"><rect x="6" y="6" width="62" height="60"/></clipPath><rect x="6" y="6" width="62" height="60" fill="#ffd9e2"/>`
+      + `<g clip-path="url(#${clip})"><g class="mood-3">${this.person('hannah', { x: 8, y: 6, scale: 0.58, face: 'smile' })}</g></g>`
+      + `${this.realPhoto('wall', 6, 6, 62, 60)}</g>`);
+  }
+
   draw() {
     const m = this.mood;
     return [
@@ -52,9 +61,10 @@ class DoorWallScene extends RoomWallScene {
       '<path d="M320 196 h20" stroke="#333" stroke-width="5" stroke-linecap="round"/>',
       '<path d="M330 198 Q300 220 302 300 Q306 340 330 344 Q356 340 360 300 Q362 220 330 198Z" style="fill:var(--shirt)" stroke="#111" stroke-width="1.8"/>',
       '<path d="M314 240 q16 10 32 0" stroke="#00000040" stroke-width="3" fill="none"/>',
-      // the corkboard: photos, a ticket, notes; one photo of Hannah in full colour
+      // the corkboard: photos, a ticket, notes; the pinned photo of Hannah is room.photos.wall (click: it zooms up),
+      // her drawing in full colour if the file isn't here
       '<rect x="400" y="110" width="240" height="190" rx="4" fill="#c9a06a" stroke="#6b4f3e" stroke-width="8"/>',
-      `<g transform="translate(430 128) rotate(-5)"><rect width="74" height="86" fill="#fff" stroke="#111" stroke-width="1.2"/><rect x="6" y="6" width="62" height="60" fill="#ffd9e2"/><g class="mood-3">${this.person('hannah', { x: 8, y: 6, scale: 0.58, face: 'smile' })}</g></g>`,
+      this.#pinned(),
       '<circle cx="467" cy="128" r="4" fill="#e0566f"/>',
       '<g transform="translate(520 140) rotate(4)"><rect width="90" height="40" fill="#fff6e8" stroke="#111" stroke-width="1"/><path d="M8 12 h60 M8 22 h44" stroke="#999" stroke-width="3"/><path d="M72 0 v40" stroke="#999" stroke-dasharray="3 3"/></g>',
       '<g transform="translate(540 214) rotate(-3)"><rect width="70" height="60" fill="#fff" stroke="#111" stroke-width="1.2"/><rect x="5" y="5" width="60" height="40" fill="#c8e6ff"/><path d="M5 45 l20 -18 l14 10 l12 -8 l14 16z" fill="#7d8a76"/></g>',

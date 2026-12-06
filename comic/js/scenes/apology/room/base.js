@@ -19,6 +19,24 @@ class RoomWallScene extends ApologyScene {
   /** The real weather in Quezon City (clear | cloudy | rain | storm), or null when it couldn't be fetched. */
   get weather() { return this.args.weather || null; }
 
+  /** One of room.photos ({ src, caption }) by key, or null. */
+  photoOf(key) { const p = (this.args.photos || {})[key]; return p?.src ? p : null; }
+
+  /** A real picture from room.photos[key] in the box x, y, w, h (cropped to fill it); '' if there is none.
+      Draw a fallback under it: it shows if the file isn't in this copy. */
+  realPhoto(key, x, y, w, h) {
+    const p = this.photoOf(key);
+    if (!p) return '';
+    const clip = this.uid(`photo-${key}`);
+    return `<clipPath id="${clip}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath>`
+      + `<image href="${Svg.esc(encodeURI(p.src))}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clip})"/>`;
+  }
+
+  /** The art of a photo, clickable when room.photos[key] has a picture (Room opens it in PhotoView). */
+  photoButton(key, art) {
+    return this.photoOf(key) ? this.button('photo', 'Look at the photo', art, { cls: 'svg-frame', data: { photo: key } }) : art;
+  }
+
   /** A clickable thing: Room acts on data-act (and the extra data-* given). */
   button(act, label, markup, { cls = '', data = {} } = {}) {
     const extra = Object.entries(data).map(([k, v]) => ` data-${k}="${Svg.esc(v)}"`).join('');

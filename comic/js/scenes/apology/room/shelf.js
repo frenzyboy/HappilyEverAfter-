@@ -48,18 +48,14 @@ class ShelfWallScene extends RoomWallScene {
     ].join('');
   }
 
-  /** The photo frame on the middle shelf: room.frame's picture (a heart shows if the file isn't here). */
+  /** The photo frame on the middle shelf: room.photos.frame (a heart shows if the file isn't here). */
   #frame() {
-    const f = this.args.frame, clip = this.uid('frame');
-    const photo = f?.src ? `<image href="${Svg.esc(encodeURI(f.src))}" x="395" y="333" width="62" height="48" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clip})"/>` : '';
-    const art = `<g transform="rotate(-4 426 357)">`
-      + `<clipPath id="${clip}"><rect x="395" y="333" width="62" height="48"/></clipPath>`
+    return this.photoButton('frame', `<g transform="rotate(-4 426 357)">`
       + '<rect x="388" y="326" width="76" height="62" rx="2" fill="#f4e4c1" stroke="#111" stroke-width="1.6"/>'
       + '<rect x="395" y="333" width="62" height="48" fill="#ffc4d0"/>'
       + this.use('heart', { x: 426, y: 350, scale: 1.3 })
-      + photo
-      + '<rect x="395" y="333" width="62" height="48" fill="none" stroke="#c9b48e" stroke-width="1.2"/></g>';
-    return f?.src ? this.button('frame', 'Look at the photo', art, { cls: 'svg-frame' }) : art;
+      + this.realPhoto('frame', 395, 333, 62, 48)
+      + '<rect x="395" y="333" width="62" height="48" fill="none" stroke="#c9b48e" stroke-width="1.2"/></g>');
   }
 
   draw() {

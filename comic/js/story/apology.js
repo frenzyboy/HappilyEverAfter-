@@ -32,8 +32,12 @@ const APOLOGY = {
     walls: [DeskWallScene, ShelfWallScene, DoorWallScene, WindowWallScene],   // front, left, back, right
     start: 0,
     pets: [{ name: 'Molly', coat: 'grey' }, { name: 'Max', coat: 'orange' }],
-    // the photo in the frame on the shelf (click: it zooms up); her other photos are in the computer's Hannah folder
-    frame: { src: 'images/for display photo.png', caption: { 1: 'I miss this smile', 2: 'That smile ♥', 3: 'My favourite photo ♥' } },
+    // her photos in the room (click: they zoom up): the frame on the shelf, the one pinned on the corkboard by the door;
+    // the rest are in the computer's Hannah folder
+    photos: {
+      frame: { src: 'images/for display photo.png', caption: { 1: 'I miss this smile', 2: 'That smile ♥', 3: 'My favourite photo ♥' } },
+      wall: { src: 'images/image in the wall.png' }
+    },
     feeling: '3',   // Gab's own mood to start with: happy (changed in the computer's Settings → My mood)
     // Text in { 1, 2, 3 } changes with the room's mood (1 grey, 2 after the rain, 3 happy); items with moods: [..] show
     // only then. ✱ all wording below is a draft by Claude, to be replaced with Gab's own.
@@ -57,7 +61,6 @@ const APOLOGY = {
           { src: 'images/Screenshot_20261206-231740_2.png' },
           { src: 'images/Screenshot_20261206-231800_1.png' },
           { src: 'images/Screenshot_20261206-231936_1.png' },
-          { src: 'images/Screenshot_20261206-231936_2.png' },
           { src: 'images/Screenshot_20261206-232028_1.png' },
           { src: 'images/Screenshot_20261206-232028_2.png' }
         ] },
