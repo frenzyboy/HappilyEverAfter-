@@ -2,7 +2,8 @@
    One player for the whole room: the radio in the corner of the room and the computer's Music folder both use it.
    It starts by itself (autoplay), from a random song: browsers allow sound only after the first click or key,
    so if it may not play yet it waits for that first touch. It holds (pauses) while a book is being read and
-   carries on back in the room. Fires 'change' whenever the song, play/pause or the time changes. */
+   carries on back in the room. Fires 'change' whenever the song, play/pause or the time changes.
+   On phones the radio is folded into a round button (like the kitchen door's): a tap zooms the radio up out of it. */
 class Radio extends EventTarget {
   /** tracks: [{ title, src }] (title may be { 1, 2, 3 }: resolved by pick). */
   constructor(tracks = [], pick = v => v) {
@@ -112,9 +113,18 @@ class Radio extends EventTarget {
 
   /* ---------- The radio in the corner of the room ---------- */
 
+  /** The round button's icon: a little radio. */
+  static ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M20 9 L26 3" stroke="#3a2a24" stroke-width="2.4" stroke-linecap="round"/><circle cx="26" cy="3" r="2" fill="#3a2a24"/>'
+    + '<rect x="3" y="9" width="26" height="19" rx="4" fill="#c0634d" stroke="#3a2a24" stroke-width="2.4"/>'
+    + '<circle cx="11" cy="18.5" r="5.5" fill="#e9c9a4" stroke="#3a2a24" stroke-width="1.8"/><circle cx="11" cy="18.5" r="1.6" fill="#3a2a24"/>'
+    + '<rect x="19" y="13" width="7" height="4" rx="1" fill="#2b3b2a"/><circle cx="20.5" cy="22.5" r="1.6" fill="#ffd27a"/><circle cx="25" cy="22.5" r="1.6" fill="#f4e4c1"/></svg>';
+
   render() {
     if (!this.tracks.length) return '';
-    return `<section class="radio" aria-label="Radio">
+    return `<button class="radio-btn" type="button" aria-label="Open the radio" aria-expanded="false" title="Radio">${Radio.ICON}<i class="radio-note" aria-hidden="true">♪</i></button>
+    <div class="radio-back" hidden></div>
+    <section class="radio" aria-label="Radio">
+      <button class="radio-x" type="button" aria-label="Close the radio">✕</button>
       <i class="radio-antenna" aria-hidden="true"></i>
       <div class="radio-grille" aria-hidden="true"><span class="radio-eq"><i></i><i></i><i></i><i></i></span></div>
       <div class="radio-face">
@@ -135,6 +145,15 @@ class Radio extends EventTarget {
     const el = root.querySelector('.radio');
     if (!el) return;
     this.el = el;
+    this.root = root;
+    this.btn = root.querySelector('.radio-btn');
+    this.back = root.querySelector('.radio-back');
+    this.btn.addEventListener('click', () => this.fold(false));
+    this.back.addEventListener('click', () => this.fold(true));
+    el.querySelector('.radio-x').addEventListener('click', () => this.fold(true));
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && this.unfolded) { e.preventDefault(); e.stopImmediatePropagation(); this.fold(true); }
+    }, true);
     el.addEventListener('click', e => {
       const b = e.target.closest('[data-radio]');
       if (b) this[b.dataset.radio]();
@@ -149,6 +168,29 @@ class Radio extends EventTarget {
     this.#show();
   }
 
+  get unfolded() { return this.root?.classList.contains('radio-open'); }
+
+  /** Phones: fold the radio back into its button (true), or zoom it up out of the button (false). */
+  fold(on) {
+    if (!this.root || on === !this.unfolded) return;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const zoom = () => {   // the radio's box against the button's: grow from / shrink to it
+      const a = this.btn.getBoundingClientRect(), b = this.el.getBoundingClientRect();
+      return `translate(${a.left + a.width / 2 - (b.left + b.width / 2)}px, ${a.top + a.height / 2 - (b.top + b.height / 2)}px) scale(${a.width / b.width})`;
+    };
+    this.btn.setAttribute('aria-expanded', String(!on));
+    if (!on) {
+      this.root.classList.add('radio-open');
+      this.back.hidden = false;
+      if (!reduce) this.el.animate([{ transform: zoom(), opacity: 0.3 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.4, 0, .2, 1)', composite: 'add' });
+      this.el.querySelector('.radio-play').focus({ preventScroll: true });
+      return;
+    }
+    const done = () => { this.root.classList.remove('radio-open'); this.back.hidden = true; this.btn.focus({ preventScroll: true }); };
+    if (reduce) return done();
+    this.el.animate([{ transform: 'none', opacity: 1 }, { transform: zoom(), opacity: 0.2 }], { duration: 260, easing: 'ease-in', composite: 'add' }).onfinish = done;
+  }
+
   #show() {
     const el = this.el;
     if (!el) return;
@@ -160,6 +202,7 @@ class Radio extends EventTarget {
       t.style.animation = 'none'; void t.offsetWidth; t.style.animation = '';
     }
     el.classList.toggle('on', this.playing);
+    this.btn?.classList.toggle('on', this.playing);
     el.classList.toggle('silent', this.silent);
     const play = el.querySelector('.radio-play');
     play.textContent = this.playing ? '❚❚' : '▶';
