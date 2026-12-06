@@ -60,7 +60,19 @@ class ComicBook {
       if (e.detail.id === 'end' && this.story === this.home) Room.advance(1);
       if (e.detail.id === 'room') this.room?.refresh();
     });
+    this.#closeButton();
     this.#bindBook();
+  }
+
+  /** With a room: a ✕ in the corner of every book slide, to stop reading and go back to the room from any page. */
+  #closeButton() {
+    if (!this.room) return;
+    document.body.insertAdjacentHTML('beforeend',
+      '<button class="book-close" type="button" aria-label="Close the book" title="Close the book">✕</button>');
+    document.querySelector('.book-close').addEventListener('click', () => {
+      this.cover.close();
+      this.reader.goTo('room', false);   // a jump, not a scroll back past every page
+    });
   }
 
   #bindBook() {

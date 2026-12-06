@@ -55,6 +55,15 @@ figure.panel.burst svg { overflow: visible; }
 .reader-nav .nav-sound[aria-pressed="true"] { background: #55556a; }
 .nav-label { min-width: 118px; text-align: center; color: #eee; font: 600 13px var(--ui-font); letter-spacing: 1px; }
 
+/* the ✕ that closes the book and goes back to the room (only with a room; hidden in the room itself) */
+.book-close { position: fixed; top: 10px; right: 12px; z-index: 5; width: 40px; height: 40px; border: 0; border-radius: 50%;
+              cursor: pointer; background: rgba(20, 20, 26, .82); color: #fff; font: 700 18px/1 var(--ui-font);
+              backdrop-filter: blur(6px); box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+.book-close:hover { background: #ff6f61; }
+.book-close:focus-visible { outline: 3px solid #fff27a; outline-offset: 2px; }
+body.reader-locked .book-close { display: none; }
+body:has(.book-close) .slide-head { padding-right: 52px; }
+
 /* the "Parts" button (☰) and its list, popping up over the nav: jump straight to any part */
 .reader-nav .nav-parts { background: #3a3a46; font-size: 20px; padding: 0; }
 .reader-nav .nav-parts[aria-expanded="true"] { background: #fff27a; color: #3a2a24; }
