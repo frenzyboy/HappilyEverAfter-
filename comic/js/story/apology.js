@@ -60,9 +60,21 @@ const APOLOGY = {
           { name: 'thank_you.txt', moods: [3], text: ['Hannah,', 'Thank you for reading every page.', "That's all I wanted. ♥"] }
         ] },
         { id: 'music', icon: '🎵', name: 'Music', kind: 'music', items: [
-          { title: 'Her song', note: { 1: 'on repeat', 2: 'on repeat', 3: 'singing along' } },
-          { title: { 1: '3 AM rain', 2: 'After the rain', 3: 'Sunny day' }, note: { 1: 'for writing', 2: 'for waiting', 3: 'volume up!' } },
-          { title: 'Lilies', note: { 1: 'for later', 2: 'for soon', 3: 'for her ♥' } }
+          // Gab's voice records (comic/voice record/), played for real by Desktop
+          { title: 'Voice record 1', note: 'Dec 5, 4:36 AM', src: 'voice record/VID_20261205_043656_114.mp3' },
+          { title: 'Voice record 2', note: 'Dec 5, 4:37 AM', src: 'voice record/VID_20261205_043709_207.mp3' },
+          { title: 'Voice record 3', note: 'Dec 5, 4:37 AM', src: 'voice record/VID_20261205_043757_448.mp3' },
+          { title: 'Voice record 4', note: 'Dec 5, 4:38 AM', src: 'voice record/VID_20261205_043811_358.mp3' },
+          { title: 'Voice record 5', note: 'Dec 5, 4:42 AM', src: 'voice record/VID_20261205_044244_528.mp3' },
+          { title: 'Voice record 6', note: 'Dec 5, 4:42 AM', src: 'voice record/VID_20261205_044258_342.mp3' },
+          { title: 'Voice record 7', note: 'Dec 5, 4:43 AM', src: 'voice record/VID_20261205_044312_804.mp3' },
+          { title: 'Voice record 8', note: 'Dec 5, 4:43 AM', src: 'voice record/VID_20261205_044331_739.mp3' },
+          { title: 'Voice record 9', note: 'Dec 5, 4:43 AM', src: 'voice record/VID_20261205_044338_455.mp3' },
+          { title: 'Voice record 10', note: 'Dec 5, 4:43 AM', src: 'voice record/VID_20261205_044344_480.mp3' },
+          { title: 'Voice record 11', note: 'Dec 5, 4:45 AM', src: 'voice record/VID_20261205_044501_469.mp3' },
+          { title: 'Voice record 12', note: 'Dec 5, 4:45 AM', src: 'voice record/VID_20261205_044516_804.mp3' },
+          { title: 'Voice record 13', note: 'Dec 5, 4:45 AM', src: 'voice record/VID_20261205_044536_921.mp3' },
+          { title: 'Voice record 14', note: 'Dec 5, 4:46 AM', src: 'voice record/VID_20261205_044605_083.mp3' }
         ] },
         { id: 'games', icon: '🎮', name: 'Games', kind: 'games',
           message: { 1: 'Not now. I have something more important to finish.', 2: 'Not now. I have something more important to finish.', 3: 'Maybe later… I want to talk to her first ♥' },

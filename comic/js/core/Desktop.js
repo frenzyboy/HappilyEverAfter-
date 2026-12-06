@@ -2,7 +2,7 @@
    window) and Settings, where the room's background (its mood) is picked by hand. The folders are data
    (room.computer in the story), so they're easy to rename, fill or remove. Used by Room.
    Folder kinds: books (the shelf's titled books), photos ({ scene, args?, mood, caption }), files
-   ({ name, text: string or [lines], crossed? }), music ({ title, note? }), games ({ name, icon }, message), bin (files; can be
+   ({ name, text: string or [lines], crossed? }), music ({ title, note?, src? }: with src, an audio file that really plays), games ({ name, icon }, message), bin (files; can be
    emptied), settings. Any text can be { 1, 2, 3 } by the room's mood (Room.pick), and an item with
    moods: [n…] shows only in those moods: the computer gets happier with the room. */
 class Desktop extends RoomOverlay {
@@ -61,7 +61,7 @@ class Desktop extends RoomOverlay {
     this.win.querySelector('.pc-back').addEventListener('click', () => this.back?.());
     this.body.addEventListener('click', e => this.#onClick(e));
     this.body.addEventListener('change', e => this.#onChange(e));
-    this.onClose = () => clearInterval(this.timer);
+    this.onClose = () => { clearInterval(this.timer); this.stopMusic(); };
     this.#wallpaper(Room.pref('desk-wallpaper') || 'night');
   }
 
@@ -96,13 +96,16 @@ class Desktop extends RoomOverlay {
     this.win.querySelector('.pc-wtitle').textContent = `${f.icon || '📁'} ${f.name}`;
     this.el.querySelector('.pc-task').textContent = f.name;
     this.body.className = `pc-wbody kind-${f.kind}`;
+    if (this.track && this.track.folder !== f) this.stopMusic();
     this.body.innerHTML = this[`folder_${f.kind}`]?.(f) ?? '';
     this.win.hidden = false;
     if (f.kind === 'photos') this.hooks.redraw?.(this.body);
+    if (f.kind === 'music') { this.#lengths(); this.#showTrack(); }
     if (!sub) this.hooks.sound?.play('click');
   }
 
   closeWindow() {
+    this.stopMusic();
     this.win.hidden = true;
     this.el.querySelector('.pc-task').textContent = '';
   }
@@ -138,9 +141,82 @@ class Desktop extends RoomOverlay {
   folder_music(f) {
     return `<ul class="pc-tracks">${this.items(f).map((x, i) => {
       const title = this.t(x.title), note = this.t(x.note);
-      return `<li><button type="button" data-track="${i}" aria-label="Play ${Svg.esc(title)}">▶</button>`
-        + `<span>${Svg.esc(title)}${note ? `<small>${Svg.esc(note)}</small>` : ''}</span></li>`;
+      const bar = x.src ? '<span class="pc-bar" aria-hidden="true"><i></i></span>' : '';
+      const time = x.src ? '<time class="pc-time"></time>' : '';
+      return `<li data-i="${i}"><button type="button" data-track="${i}" aria-label="Play ${Svg.esc(title)}">▶</button>`
+        + `<span class="pc-tname">${Svg.esc(title)}${note ? `<small>${Svg.esc(note)}</small>` : ''}${bar}</span>${time}</li>`;
     }).join('')}</ul>`;
+  }
+
+  /* ---------- Music player (tracks with src) ---------- */
+
+  static clock(s) { return isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : ''; }
+
+  /** Play track i of the open music folder, or pause/resume it if it's the one playing. */
+  #play(i) {
+    const items = this.items(this.folder), x = items[i];
+    if (!x) return;
+    if (!x.src) {   // a track with no file: just the little music sound
+      const li = this.body.querySelector(`li[data-i="${i}"]`);
+      li?.classList.add('playing');
+      this.hooks.sound?.play('music');
+      setTimeout(() => li?.classList.remove('playing'), 1400);
+      return;
+    }
+    if (this.track?.i === i && this.track.folder === this.folder) {
+      this.audio.paused ? this.audio.play().catch(() => {}) : this.audio.pause();
+      return;
+    }
+    this.stopMusic();
+    if (!this.audio) {
+      this.audio = new Audio();
+      this.audio.preload = 'auto';
+      ['play', 'pause', 'timeupdate', 'loadedmetadata'].forEach(ev => this.audio.addEventListener(ev, () => this.#showTrack()));
+      this.audio.addEventListener('ended', () => {   // on to the next record
+        const t = this.track, next = t && this.items(t.folder).findIndex((y, k) => k > t.i && y.src);
+        if (next > 0 && this.folder === t.folder && !this.win.hidden) this.#play(next); else this.stopMusic();
+      });
+      this.audio.addEventListener('error', () => { this.toast("This record won't play."); this.stopMusic(); });
+    }
+    this.track = { i, folder: this.folder };
+    this.audio.src = encodeURI(x.src);
+    this.audio.play().catch(() => {});
+    this.el.querySelector('.pc-task').textContent = `▶ ${this.t(x.title)}`;
+  }
+
+  stopMusic() {
+    if (this.audio) { this.audio.pause(); this.audio.removeAttribute('src'); this.audio.load(); }
+    this.track = null;
+    this.#showTrack();
+  }
+
+  /** Mark the playing row: ▶/❚❚, its bar and time. */
+  #showTrack() {
+    this.body?.querySelectorAll('.pc-tracks li').forEach(li => {
+      const on = this.track && this.track.folder === this.folder && +li.dataset.i === this.track.i, b = li.querySelector('button');
+      const playing = on && !this.audio.paused;
+      li.classList.toggle('playing', playing);
+      li.classList.toggle('current', !!on);
+      if (b && li.querySelector('.pc-bar')) b.textContent = playing ? '❚❚' : '▶';
+      const bar = li.querySelector('.pc-bar i'), time = li.querySelector('.pc-time');
+      if (bar) bar.style.width = on && this.audio.duration ? `${(this.audio.currentTime / this.audio.duration) * 100}%` : '0';
+      if (time) time.textContent = on ? `${Desktop.clock(this.audio.currentTime)} / ${Desktop.clock(this.audio.duration)}` : (time.dataset.len || '');
+    });
+  }
+
+  /** Read each record's length once, for the time column. */
+  #lengths() {
+    this.body.querySelectorAll('.pc-tracks li').forEach(li => {
+      const x = this.items(this.folder)[+li.dataset.i], time = li.querySelector('.pc-time');
+      if (!x?.src || !time) return;
+      const show = s => { time.dataset.len = Desktop.clock(s); if (!li.classList.contains('current')) time.textContent = time.dataset.len; };
+      Desktop.lengths ??= new Map();
+      if (Desktop.lengths.has(x.src)) return show(Desktop.lengths.get(x.src));
+      const a = new Audio();
+      a.preload = 'metadata';
+      a.addEventListener('loadedmetadata', () => { Desktop.lengths.set(x.src, a.duration); show(a.duration); a.removeAttribute('src'); });
+      a.src = encodeURI(x.src);
+    });
   }
 
   folder_games(f) {
@@ -176,6 +252,12 @@ class Desktop extends RoomOverlay {
   /* ---------- Clicks inside a window ---------- */
 
   #onClick(e) {
+    const bar = e.target.closest('.pc-bar');
+    if (bar && this.track && +bar.closest('li').dataset.i === this.track.i && this.audio.duration) {   // seek
+      const r = bar.getBoundingClientRect();
+      this.audio.currentTime = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * this.audio.duration;
+      return;
+    }
     const b = e.target.closest('button');
     if (!b) return;
     const f = this.folder, d = b.dataset, esc = Svg.esc;
@@ -189,10 +271,7 @@ class Desktop extends RoomOverlay {
       this.#sub(`📄 ${x.name}`, `<article class="pc-doc${x.crossed ? ' crossed' : ''}">${[].concat(this.t(x.text)).map(l => `<p>${esc(l)}</p>`).join('')}</article>`);
       this.hooks.sound?.play('click');
     } else if (d.track !== undefined) {
-      this.body.querySelectorAll('.playing').forEach(el => el.classList.remove('playing'));
-      b.parentElement.classList.add('playing');
-      this.hooks.sound?.play('music');
-      setTimeout(() => b.parentElement.classList.remove('playing'), 1400);
+      this.#play(+d.track);
     } else if (d.game !== undefined) {
       this.hooks.sound?.play('game');
       this.toast(this.t(f.message) || 'Not now.');

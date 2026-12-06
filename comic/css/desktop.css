@@ -64,6 +64,13 @@
 .pc-tracks button { width: 38px; height: 38px; border-radius: 50%; border: 0; cursor: pointer; background: #4767a0; color: #fff; font-size: 15px; }
 .pc-tracks li.playing { background: #fff6c8; }
 .pc-tracks li.playing button { background: #e0566f; animation: pulse .5s ease-in-out infinite; }
+.pc-tracks .pc-tname { flex: 1; min-width: 0; }
+.pc-tracks li.current { background: #fff6c8; }
+.pc-tracks li.current button { background: #e0566f; animation: none; }
+.pc-tracks li.current .pc-bar { cursor: pointer; height: 8px; }
+.pc-bar { display: block; height: 5px; margin-top: 5px; border-radius: 3px; background: #0000001a; overflow: hidden; }
+.pc-bar i { display: block; height: 100%; width: 0; background: #e0566f; transition: width .25s linear; }
+.pc-time { font: 400 13px var(--comic); opacity: .7; white-space: nowrap; }
 
 .pc-games { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
 .pc-empty { text-align: center; font: italic 700 17px var(--comic); opacity: .7; padding: 30px 10px; }
