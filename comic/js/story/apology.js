@@ -60,21 +60,21 @@ const APOLOGY = {
           { name: 'thank_you.txt', moods: [3], text: ['Hannah,', 'Thank you for reading every page.', "That's all I wanted. ♥"] }
         ] },
         { id: 'music', icon: '🎵', name: 'Music', kind: 'music', items: [
-          // Gab's voice records (comic/voice record/), played for real by Desktop
-          { title: 'Voice record 1', note: 'Dec 5, 4:36 AM', src: 'voice record/VID_20261205_043656_114.mp3' },
-          { title: 'Voice record 2', note: 'Dec 5, 4:37 AM', src: 'voice record/VID_20261205_043709_207.mp3' },
-          { title: 'Voice record 3', note: 'Dec 5, 4:37 AM', src: 'voice record/VID_20261205_043757_448.mp3' },
-          { title: 'Voice record 4', note: 'Dec 5, 4:38 AM', src: 'voice record/VID_20261205_043811_358.mp3' },
-          { title: 'Voice record 5', note: 'Dec 5, 4:42 AM', src: 'voice record/VID_20261205_044244_528.mp3' },
-          { title: 'Voice record 6', note: 'Dec 5, 4:42 AM', src: 'voice record/VID_20261205_044258_342.mp3' },
-          { title: 'Voice record 7', note: 'Dec 5, 4:43 AM', src: 'voice record/VID_20261205_044312_804.mp3' },
-          { title: 'Voice record 8', note: 'Dec 5, 4:43 AM', src: 'voice record/VID_20261205_044331_739.mp3' },
-          { title: 'Voice record 9', note: 'Dec 5, 4:43 AM', src: 'voice record/VID_20261205_044338_455.mp3' },
-          { title: 'Voice record 10', note: 'Dec 5, 4:43 AM', src: 'voice record/VID_20261205_044344_480.mp3' },
-          { title: 'Voice record 11', note: 'Dec 5, 4:45 AM', src: 'voice record/VID_20261205_044501_469.mp3' },
-          { title: 'Voice record 12', note: 'Dec 5, 4:45 AM', src: 'voice record/VID_20261205_044516_804.mp3' },
-          { title: 'Voice record 13', note: 'Dec 5, 4:45 AM', src: 'voice record/VID_20261205_044536_921.mp3' },
-          { title: 'Voice record 14', note: 'Dec 5, 4:46 AM', src: 'voice record/VID_20261205_044605_083.mp3' }
+          // Gab's songs (comic/voice record/), played for real by Desktop
+          { title: "Ako Naman Muna", src: "voice record/ako naman muna.mp3" },
+          { title: "Ako'y Sa'yo, Ika'y Akin", src: "voice record/akoy sayo ikay akin.mp3" },
+          { title: "Bugambilya", src: "voice record/bugambilya.mp3" },
+          { title: "Co-Pilot", src: "voice record/co-pilot.mp3" },
+          { title: "Heather", src: "voice record/heather.mp3" },
+          { title: "Kalapastangan", src: "voice record/kalapastangan.mp3" },
+          { title: "Naparabang", src: "voice record/naparabang.mp3" },
+          { title: "Nothing's Gonna Change My Love for You", src: "voice record/nothing gonna change my love for you.mp3" },
+          { title: "Sometimes Love Just Ain't Enough", src: "voice record/sometimes love just ai'nt enough.mp3" },
+          { title: "Sopia", src: "voice record/sopia.mp3" },
+          { title: "Syempre", src: "voice record/syempre.mp3" },
+          { title: "The Gift", src: "voice record/the gift.mp3" },
+          { title: "Thinking of You", src: "voice record/thinking of you.mp3" },
+          { title: "Wala Na Bang Pag-ibig", src: "voice record/wala nabang pag ibig.mp3" }
         ] },
         { id: 'games', icon: '🎮', name: 'Games', kind: 'games',
           message: { 1: 'Not now. I have something more important to finish.', 2: 'Not now. I have something more important to finish.', 3: 'Maybe later… I want to talk to her first ♥' },
