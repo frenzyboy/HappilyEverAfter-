@@ -111,7 +111,7 @@ const APOLOGY = {
       { color: '#5f9a52', h: 84, w: 26 },
       { color: '#8e99a8', h: 74, w: 20 },
       // the photo album: room.photos (the frame's, the wall's) and the computer's Hannah folder, page by page
-      { title: 'Our Photos', album: true, folder: 'hannah', color: '#6b3a2e', h: 92, w: 44 }
+      { title: "Hannah's Photos", album: true, folder: 'hannah', color: '#6b3a2e', h: 92, w: 44 }
     ]
   },
   ending: {

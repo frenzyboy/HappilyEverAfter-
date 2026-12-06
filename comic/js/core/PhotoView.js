@@ -1,7 +1,7 @@
 /* A real photo, zoomed up out of the thing clicked in the room (the frame on the shelf): a big framed print
    with its caption, and ‹ › (or ←/→) when there are several. Used by Room.
    open(from, photos, i, { title }): photos [{ src, caption? }]; with a title it's the photo album (the shelf's
-   "Our Photos"): leather covers, a cream page with photo corners, the title on top. */
+   "Hannah's Photos"): leather covers, a cream page with photo corners, the title on top. */
 class PhotoView extends RoomOverlay {
   render() {
     return `<div class="photoview room-overlay" role="dialog" aria-modal="true" aria-label="A photo" hidden>
