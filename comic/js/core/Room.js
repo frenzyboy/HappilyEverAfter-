@@ -27,6 +27,27 @@ class Room {
   /** Night: 6 pm to 6 am, by the real clock. */
   static isNight(hour) { return hour >= 18 || hour < 6; }
 
+  /** Where the weather and the day/night come from: Quezon City (Open-Meteo, no key). Refetched every 15 minutes. */
+  static PLACE = { name: 'Quezon City', lat: 14.676, lon: 121.0437, tz: 'Asia/Manila' };
+  static WEATHER_EVERY = 15 * 60 * 1000;
+
+  /** WMO weather code → the window's weather: clear | cloudy | rain | storm. */
+  static weatherKind(code) {
+    if (code >= 95) return 'storm';
+    if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || (code >= 71 && code <= 77) || code === 85 || code === 86) return 'rain';
+    if (code >= 2) return 'cloudy';
+    return 'clear';
+  }
+
+  static WEATHER_WORDS = { clear: ['☀️', 'Clear'], cloudy: ['☁️', 'Cloudy'], rain: ['🌧️', 'Rain'], storm: ['⛈️', 'Thunderstorm'] };
+
+  /** The hour now in Quezon City (whatever the viewer's own time zone). */
+  static placeHour() {
+    try {
+      return +new Intl.DateTimeFormat('en-US', { timeZone: Room.PLACE.tz, hour: 'numeric', hourCycle: 'h23' }).format(new Date()) % 24;
+    } catch { return new Date().getHours(); }
+  }
+
   static get progress() { return +(Room.pref(Room.KEYS.progress) || 0); }
 
   /** Remember how far she has got (never goes back). */
@@ -54,6 +75,8 @@ class Room {
     if (q.has('wall')) start = +q.get('wall');
     this.forceMood = q.has('mood') ? +q.get('mood') : 0;
     this.forceHour = q.has('hour') ? +q.get('hour') : null;
+    this.forceWeather = q.get('weather');   // clear | cloudy | rain | storm (test hook: ?weather=storm)
+    this.live = null;                       // Quezon City now, once fetched: { kind, temp, isDay, at }
     this.thoughts = thoughts;
     this.baseFeeling = String(feeling);
     this.walls = walls;
@@ -92,19 +115,61 @@ class Room {
     return s === 'auto' ? this.mood : +s;
   }
 
-  /** Is it night now (the window shows the night version of the mood's view)? */
-  get night() { return Room.isNight(this.forceHour ?? new Date().getHours()); }
+  /** Is it night now in Quezon City? The sun there (Open-Meteo's is_day) once fetched, else its clock (6 pm – 6 am). */
+  get night() {
+    if (this.forceHour != null) return Room.isNight(this.forceHour);
+    if (this.#fresh) return !this.live.isDay;
+    return Room.isNight(Room.placeHour());
+  }
+
+  get #fresh() { return !!this.live && Date.now() - this.live.at < 2 * Room.WEATHER_EVERY; }
+
+  /** The weather out of the window: Quezon City's now, or null (no connection: the window shows the mood's own view). */
+  get weather() { return this.forceWeather || (this.#fresh ? this.live.kind : null); }
+
+  get #key() { return `${this.mood}-${this.feeling}-${this.night}-${this.weather}`; }
+
+  /** Ask Open-Meteo for the weather in Quezon City now. Fails quietly (offline, or a page that may not fetch). */
+  async #fetchWeather() {
+    const { lat, lon, tz } = Room.PLACE;
+    try {
+      const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=weather_code,is_day,temperature_2m&timezone=${encodeURIComponent(tz)}`);
+      if (!r.ok) return;
+      const c = (await r.json()).current;
+      if (!c || typeof c.weather_code !== 'number') return;
+      this.live = { kind: Room.weatherKind(c.weather_code), temp: Math.round(+c.temperature_2m), isDay: !!c.is_day, at: Date.now() };
+      this.refresh();
+    } catch { /* no weather: the mood's view stays */ }
+  }
+
+  /** The little sign in the corner: Quezon City, the weather, the temperature, day or night (only with live weather). */
+  #showWeather() {
+    const w = this.weather, el = this.el.querySelector('.room-weather');
+    if (!el) return;
+    el.hidden = !w;
+    if (!w) return;
+    const [icon, word] = Room.WEATHER_WORDS[w] || ['', w];
+    const temp = this.#fresh && !this.forceWeather ? ` · ${this.live.temp}°C` : '';
+    el.textContent = `${icon} ${Room.PLACE.name} · ${word}${temp} · ${this.night ? 'Night' : 'Day'}`;
+  }
+
+  /** The room's light: classes on the slide for day/night and the weather (css/room.css dims the walls). */
+  #light() {
+    this.slide.classList.toggle('night', this.night);
+    this.slide.classList.remove('wx-clear', 'wx-cloudy', 'wx-rain', 'wx-storm');
+    if (this.weather) this.slide.classList.add(`wx-${this.weather}`);
+  }
 
   #wallArt(W) {
     const m = this.mood, f = this.feeling;
-    const scene = new W({ mood: m, feeling: f, night: this.night, books: this.books, label: this.label, pets: this.pets, dates: this.dates,
+    const scene = new W({ mood: m, feeling: f, night: this.night, weather: this.weather, books: this.books, label: this.label, pets: this.pets, dates: this.dates,
       today: new Date(), thought: Room.pick(this.thoughts, f) });
     return scene.render(W.alt).replace('role="img"', 'role="group"');
   }
 
   render() {
     const esc = Svg.esc;
-    this.drawn = `${this.mood}-${this.feeling}-${this.night}`;
+    this.drawn = this.#key;
     const walls = this.walls.map((W, k) => `<div class="room-wall" data-k="${k}" style="--k:${k}" aria-hidden="${k !== this.face}"><div class="room-art">${this.#wallArt(W)}</div></div>`).join('');
     const dots = this.walls.map((W, k) => `<button type="button" data-face="${k}" aria-label="Face the ${esc(W.label.toLowerCase())}"><i></i><span>${esc(W.label)}</span></button>`).join('');
     return `<div class="room">
@@ -114,6 +179,7 @@ class Room {
       ${this.feeder ? `<button class="room-feed-btn" type="button" data-feed aria-label="Open the kitchen door and feed the cats" title="Feed the cats">${Room.DOOR_ICON}</button>` : ''}
       <nav class="room-compass" aria-label="Walls of the room">${dots}</nav>
       <p class="room-hint" aria-live="polite"></p>
+      <p class="room-weather" hidden></p>
     </div>
     ${this.viewer.render()}${this.calendar.render()}${this.desktop.render()}${this.feeder?.render() || ''}`;
   }
@@ -157,6 +223,10 @@ class Room {
     this.refresh();
     this.#place(false);
     this.timer = setInterval(() => this.#tick(), 1000);
+    if (!this.forceWeather) {
+      this.#fetchWeather();
+      setInterval(() => this.#fetchWeather(), Room.WEATHER_EVERY);
+    }
   }
 
   /** Is the room the slide in view? */
@@ -170,7 +240,9 @@ class Room {
 
   /** Redraw the walls in the mood now (after Settings, or coming back after reading). */
   refresh() {
-    const m = this.mood, key = `${m}-${this.feeling}-${this.night}`;
+    const m = this.mood, key = this.#key;
+    this.#light();
+    this.#showWeather();
     if (this.drawn === key) return;
     this.drawn = key;
     this.slide.classList.remove('mood-1', 'mood-2', 'mood-3');

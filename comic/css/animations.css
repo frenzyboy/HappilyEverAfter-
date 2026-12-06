@@ -50,6 +50,7 @@ figure.panel.reset .ring.spin { animation: none; }
 .a-spot    { animation-name: spot; --t: 3s; transform-origin: 50% 0; }
 .a-spin    { animation-name: spin; --t: 1s; animation-timing-function: linear; }
 .a-rain    { animation-name: rain; --t: .6s; animation-timing-function: linear; }
+.a-lightning { animation-name: lightning; --t: 5s; opacity: 0; }
 .a-feed    { animation-name: feed; --t: 5s; animation-timing-function: linear; }
 .a-pullup  { animation-name: pullup; --t: 1.6s; }
 .a-tunnel  { animation-name: tunnel; --t: 3.5s; animation-timing-function: linear; }
@@ -70,6 +71,7 @@ figure.panel.reset .ring.spin { animation: none; }
 @keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes spot     { 50% { transform: rotate(6deg); } }
 @keyframes spin     { to { transform: rotate(360deg); } }
+@keyframes lightning { 0%, 88%, 100% { opacity: 0; } 89%, 91% { opacity: 1; } 90%, 92% { opacity: .2; } }
 @keyframes rain     { from { transform: translate(4px, -26px); } to { transform: translate(-4px, 26px); } }
 @keyframes feed     { from { transform: translateY(0); } to { transform: translateY(-50%); } }
 @keyframes pullup   { 0%, 100% { transform: translateY(14px); } 45%, 60% { transform: translateY(0); } }

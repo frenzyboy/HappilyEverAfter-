@@ -1,6 +1,8 @@
 /* The window wall (right of the desk): the bed under a big window. The view out of the window is the room's
    mood, by day or by night (the real clock, 6 pm – 6 am): 1 rain (a grey day / a rainy night), 2 after the
-   rain (dawn / a clear night with a full moon), 3 full colour (a sunny day / stars, with fairy lights on the rod). A Monster Hunter poster over the
+   rain (dawn / a clear night with a full moon), 3 full colour (a sunny day / stars, with fairy lights on the rod).
+   With live weather (Room: Quezon City now, args.weather clear | cloudy | rain | storm) the view shows that instead,
+   by day or by night (the sun in Quezon City). A Monster Hunter poster over the
    nightstand. The window is a button (data-act="window"): Room toggles .open, its two panes swing out on their
    hinges and the curtains blow in the breeze. Molly sleeps on the bed (mood 1) or sits on the windowsill watching out (mood 2); Max sits on the bed in mood 3. */
 class WindowWallScene extends RoomWallScene {
@@ -29,6 +31,8 @@ class WindowWallScene extends RoomWallScene {
     const cloud = (cx, cy, s, fill, i) => this.anim('bob', `<g transform="translate(${cx} ${cy}) scale(${s})"><ellipse rx="40" ry="14" fill="${fill}"/><circle cx="-14" cy="-10" r="14" fill="${fill}"/><circle cx="10" cy="-14" r="18" fill="${fill}"/></g>`, { delay: i, dur: 5 });
     const hill = (fill) => `<path d="M${x} ${y + h - 20} Q${x + w / 2} ${y + h - 46} ${x + w} ${y + h - 20} V${y + h} H${x}Z" fill="${fill}"/>`;
 
+    const wx = this.args.weather;
+    if (wx) return this.#weatherView(wx, night, { sky, town, moon, starField, rain, drops, cloud, hill, x, y, width: w, h });
     if (m === 1 && night) return sky([[0, '#1d2340'], [1, '#262c4c']]) + starField(3, 0.6) + moon() + town('#11152a', '#e6c66a') + rain('#8e9ac0');
     if (m === 1) return sky([[0, '#8a92a3'], [1, '#bfc4cd']]) + cloud(x + 90, y + 40, 1.3, '#6b7282', 0) + cloud(x + 290, y + 60, 1.1, '#767d8c', 1)
       + town('#5d6473', '#7d8494') + rain('#e8ecf3');
@@ -44,6 +48,32 @@ class WindowWallScene extends RoomWallScene {
       + `<circle cx="${x + 80}" cy="${y + 56}" r="26" fill="#ffd34e"/>`
       + cloud(x + 220, y + 50, 1, '#fff', 0) + cloud(x + 320, y + 96, 0.8, '#fff', 1)
       + town('#7fb37a', '#ffffffa0') + hill('#5f9a52');
+  }
+
+  /** The real weather out of the window (kind: clear | cloudy | rain | storm), by day or night; d: #view's drawing helpers. */
+  #weatherView(kind, night, d) {
+    const { sky, town, moon, starField, rain, drops, cloud, hill, x, y, width: w, h } = d;
+    const sun = () => this.anim('spin', `<g>${Array.from({ length: 8 }, (_, i) => `<line x1="${x + 80}" y1="${y + 56}" x2="${x + 80 + 44 * Math.cos(i * Math.PI / 4)}" y2="${y + 56 + 44 * Math.sin(i * Math.PI / 4)}" stroke="#ffe27a" stroke-width="4" stroke-linecap="round"/>`).join('')}</g>`, { dur: 24 })
+      + `<circle cx="${x + 80}" cy="${y + 56}" r="26" fill="#ffd34e"/>`;
+    // a lightning bolt and the flash it lights the sky with (storm)
+    const bolt = () => this.anim('lightning', `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" opacity=".5"/>`
+      + `<path d="M${x + w * 0.58} ${y} L${x + w * 0.52} ${y + 70} L${x + w * 0.57} ${y + 70} L${x + w * 0.48} ${y + 160} L${x + w * 0.62} ${y + 58} L${x + w * 0.56} ${y + 58} L${x + w * 0.62} ${y}Z" fill="#fff7c2" stroke="#ffe27a" stroke-width="2"/>`, { dur: 5 });
+
+    if (kind === 'clear' && night) return sky([[0, '#14183a'], [1, '#2b2f6a']]) + starField(16, 1) + moon(28, false) + town('#1a1d3a', '#ffcf6a') + hill('#1f3326');
+    if (kind === 'clear') return sky([[0, '#5fb6f0'], [1, '#bfe6ff']]) + sun()
+      + cloud(x + 220, y + 50, 1, '#fff', 0) + cloud(x + 320, y + 96, 0.8, '#fff', 1) + town('#7fb37a', '#ffffffa0') + hill('#5f9a52');
+    if (kind === 'cloudy' && night) return sky([[0, '#1c2238'], [1, '#2a3150']]) + starField(4, 0.5) + moon(22, false, '#1c2238')
+      + cloud(x + w - 90, y + 64, 1.2, '#3a4260', 0) + cloud(x + 120, y + 46, 1.3, '#353c58', 1) + town('#151a2e', '#ffd28a');
+    if (kind === 'cloudy') return sky([[0, '#98abc0'], [1, '#d7dee6']])
+      + cloud(x + 90, y + 44, 1.3, '#f1f3f6', 0) + cloud(x + 250, y + 70, 1.2, '#dfe4ea', 1) + cloud(x + 340, y + 36, 0.9, '#eceff3', 2)
+      + town('#6f7d8a', '#9aa6b2') + hill('#6c8a68');
+    const dark = kind === 'storm';
+    if (night) return sky(dark ? [[0, '#10131f'], [1, '#1b2034']] : [[0, '#1d2340'], [1, '#262c4c']])
+      + cloud(x + 90, y + 40, 1.4, dark ? '#262b40' : '#2e3554', 0) + cloud(x + 290, y + 56, 1.2, dark ? '#20253a' : '#2a3150', 1)
+      + (dark ? bolt() : '') + town('#11152a', '#e6c66a') + rain('#8e9ac0') + drops('#ffffff30');
+    return sky(dark ? [[0, '#5d6474'], [1, '#8d94a1']] : [[0, '#8a92a3'], [1, '#bfc4cd']])
+      + cloud(x + 90, y + 40, 1.3, dark ? '#4d5363' : '#6b7282', 0) + cloud(x + 290, y + 60, 1.1, dark ? '#555b6b' : '#767d8c', 1)
+      + (dark ? bolt() : '') + town('#5d6473', '#7d8494') + rain('#e8ecf3') + drops('#ffffff50');
   }
 
   /** One of the window's two panes (x, y, w, h): a frame with a cross bar and a glint on the glass. It swings out

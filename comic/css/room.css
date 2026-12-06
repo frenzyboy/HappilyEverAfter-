@@ -215,3 +215,17 @@
   .svg-cat.awake .cat-body { animation: none; }
   .svg-book.pick { animation: none; filter: drop-shadow(0 0 8px rgba(255, 211, 110, .9)); }
 }
+
+/* ---------- The light outside: Quezon City's weather and day/night (Room #light) ---------- */
+/* dimmer walls on a grey day, darker still at night (the lamps' glows stay, drawn in the walls) */
+.room-slide.wx-cloudy .room-art, .room-slide.wx-rain .room-art { filter: brightness(.94) saturate(.92); }
+.room-slide.wx-storm .room-art { filter: brightness(.86) saturate(.85); }
+.room-slide.night .room-art { filter: brightness(.8) saturate(.9); }
+.room-slide.night.wx-rain .room-art, .room-slide.night.wx-storm .room-art { filter: brightness(.74) saturate(.85); }
+.room-art { transition: filter 1.5s ease; }
+/* the weather sign, top left */
+.room-weather { position: absolute; z-index: 2; top: 12px; left: 12px; margin: 0; padding: 6px 12px; border-radius: 999px;
+                background: rgba(20, 20, 26, .72); color: #f4efe6; font: 600 12px var(--ui-font); letter-spacing: .3px;
+                backdrop-filter: blur(4px); pointer-events: none; }
+.room-weather[hidden] { display: none; }
+@media (max-width: 640px) { .room-weather { top: 54px; font-size: 11px; } }
