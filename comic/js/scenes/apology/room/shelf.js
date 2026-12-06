@@ -14,15 +14,29 @@ class ShelfWallScene extends RoomWallScene {
       + `<rect x="${x + w - 7}" y="${top + 2}" width="5" height="${h - 4}" fill="#000" opacity=".18"/>`
       + `<line x1="${x + 3}" y1="${top + 12}" x2="${x + w - 3}" y2="${top + 12}" stroke="#fff6e8" stroke-width="1.5" opacity=".6"/>`;
     if (!b.title) return body;
+    if (b.album) return this.#album(b, x, top, w, h);
     const cx = x + w / 2, cy = top + h / 2;
     const title = `<text x="${cx}" y="${cy}" transform="rotate(-90 ${cx} ${cy})" text-anchor="middle" dominant-baseline="central"`
       + ` class="display" font-size="${Math.min(16, w * 0.42)}" textLength="${h - 18}" lengthAdjust="spacingAndGlyphs" fill="#fff6e8">${esc(b.title)}</text>`;
     return `<g class="room-btn svg-book${b.open ? ' pick' : ''}" data-act="book" data-book="${k}" role="button" tabindex="0" aria-label="Look at the book ${esc(b.title)}">${body}${title}</g>`;
   }
 
+  /** The photo album: a thick leather book with gold corners, a heart and its title (click: the album opens). */
+  #album(b, x, top, w, h) {
+    const esc = Svg.esc, cx = x + w / 2, cy = top + h / 2;
+    const art = `<rect x="${x}" y="${top}" width="${w}" height="${h}" rx="4" fill="${b.color}" stroke="#111" stroke-width="2"/>`
+      + `<rect x="${x + 4}" y="${top + 4}" width="${w - 8}" height="${h - 8}" rx="2" fill="none" stroke="#e0b25a" stroke-width="1.4" stroke-dasharray="3 2"/>`
+      + [[x, top], [x + w, top], [x, top + h], [x + w, top + h]].map(([px, py]) =>
+        `<path d="M${px} ${py + (py === top ? 10 : -10)} L${px} ${py} L${px + (px === x ? 10 : -10)} ${py}" fill="none" stroke="#e0b25a" stroke-width="3.4" stroke-linejoin="round"/>`).join('')
+      + this.use('heart', { x: cx, y: top + 18, scale: 0.85 })
+      + `<text x="${cx}" y="${cy + 10}" transform="rotate(-90 ${cx} ${cy + 10})" text-anchor="middle" dominant-baseline="central" class="display"`
+      + ` font-size="${Math.min(16, w * 0.4)}" textLength="${h - 52}" lengthAdjust="spacingAndGlyphs" fill="#f4d58a">${esc(b.title)}</text>`;
+    return this.button('album', `Open the photo album ${b.title}`, art, { cls: 'svg-book svg-album' });
+  }
+
   #shelf() {
     const { books = [], label = '' } = this.args;
-    const titled = books.filter(b => b.title);
+    const titled = books.filter(b => b.title && !b.album);
     let x = 382;
     const row1 = books.map(b => { const s = this.#book(b, x, 250, titled.indexOf(b)); x += (b.w || 28) * 1.3 + 4; return s; }).join('');
     // more spines to fill the lower shelves

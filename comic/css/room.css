@@ -316,3 +316,16 @@
 }
 @keyframes radio-note { 0%, 100% { transform: translateY(0) rotate(-8deg); } 50% { transform: translateY(-5px) rotate(8deg); } }
 @media (prefers-reduced-motion: reduce) { .radio-btn.on .radio-note { animation: none; } }
+/* the photo album (PhotoView with a title): leather covers round a cream page, gold title, photo corners */
+.svg-album:hover, .svg-album:focus-visible { filter: brightness(1.15) drop-shadow(0 0 6px #ffd27a); }
+.pv-title { margin: 0 0 10px; text-align: center; color: #6b3a2e; font: 400 30px/1 Bangers, var(--comic); letter-spacing: 1.5px; }
+.pv-title[hidden] { display: none; }
+.photoview.album .pv-frame { transform: none; padding: 18px 26px 14px; border-radius: 6px; border: 3px solid #2a1612;
+  background: radial-gradient(circle at 50% 40%, #fffaf0, #f1e2c4); box-shadow: 0 0 0 14px #6b3a2e, 0 0 0 17px #2a1612, 0 22px 44px #000b; perspective: 900px; }
+.photoview.album .pv-img { padding: 8px 8px 26px; background: #fff; border: 1px solid #d8c8a8; box-shadow: 0 3px 10px #0003; transform-origin: left center;
+  max-height: calc(100vh - 270px);
+  /* photo corners */
+  background-image: linear-gradient(135deg, #3a2a24 14px, transparent 14px), linear-gradient(225deg, #3a2a24 14px, transparent 14px),
+                    linear-gradient(45deg, #3a2a24 14px, transparent 14px), linear-gradient(315deg, #3a2a24 14px, transparent 14px);
+  background-position: top left, top right, bottom left, bottom right; background-size: 22px 22px; background-repeat: no-repeat; background-color: #fff; }
+.photoview.album .pv-cap { color: #6b3a2e; }

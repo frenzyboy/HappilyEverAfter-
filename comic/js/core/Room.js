@@ -89,7 +89,11 @@ class Room {
     this.books = books;
     this.pets = pets;
     this.dates = calendar.dates || [];
-    this.titled = books.filter(b => b.title);   // the ones you can pick, in shelf order
+    this.titled = books.filter(b => b.title && !b.album);   // the ones you can pick, in shelf order (the album opens on its own)
+    // the photo album: the room's photos, then the computer folder it names
+    const album = books.find(b => b.album);
+    this.album = album ? { title: album.title, photos: [...Object.values(photos),
+      ...(computer.folders || []).filter(f => f.id === album.folder).flatMap(f => f.items || [])].filter(p => p.src) } : null;
     this.shelfWall = walls.findIndex(W => W.shelf);
     this.viewer = new BookViewer(this.titled);
     this.calendar = new CalendarView(calendar);
@@ -367,6 +371,10 @@ class Room {
     if (act === 'book') this.viewer.open(+el.dataset.book, el);
     else if (act === 'calendar') { this.calendar.open(el, this.feeling); this.sound?.play('swipe'); }
     else if (act === 'computer') this.desktop.open(el);
+    else if (act === 'album' && this.album) {
+      this.photo.open(el, this.album.photos.map(p => ({ ...p, caption: Room.pick(p.caption, this.feeling) })), 0, { title: this.album.title });
+      this.sound?.play('swipe');
+    }
     else if (act === 'photo') {
       const p = this.photos[el.dataset.photo];
       if (p) { this.photo.open(el, [{ ...p, caption: Room.pick(p.caption, this.feeling) }]); this.sound?.play('click'); }
