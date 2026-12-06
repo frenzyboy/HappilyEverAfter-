@@ -215,6 +215,11 @@ class Desktop extends RoomOverlay {
       const a = new Audio();
       a.preload = 'metadata';
       a.addEventListener('loadedmetadata', () => { Desktop.lengths.set(x.src, a.duration); show(a.duration); a.removeAttribute('src'); });
+      a.addEventListener('error', () => {   // the file isn't in this copy (e.g. not uploaded): grey the row out
+        li.classList.add('missing');
+        li.querySelector('button').disabled = true;
+        time.textContent = 'not here';
+      });
       a.src = encodeURI(x.src);
     });
   }

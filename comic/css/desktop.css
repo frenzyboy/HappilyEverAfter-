@@ -66,6 +66,8 @@
 .pc-tracks li.playing button { background: #e0566f; animation: pulse .5s ease-in-out infinite; }
 .pc-tracks .pc-tname { flex: 1; min-width: 0; }
 .pc-tracks li.current { background: #fff6c8; }
+.pc-tracks li.missing { opacity: .5; }
+.pc-tracks li.missing button { cursor: default; background: #999; }
 .pc-tracks li.current button { background: #e0566f; animation: none; }
 .pc-tracks li.current .pc-bar { cursor: pointer; height: 8px; }
 .pc-bar { display: block; height: 5px; margin-top: 5px; border-radius: 3px; background: #0000001a; overflow: hidden; }
