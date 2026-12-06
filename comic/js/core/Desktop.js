@@ -1,7 +1,7 @@
 /* Gab's computer, zoomed up from the monitor on his desk: a desktop with folders (one click opens one in a
    window) and Settings, where the room's background (its mood) is picked by hand. The folders are data
    (room.computer in the story), so they're easy to rename, fill or remove. Used by Room.
-   Folder kinds: books (the shelf's titled books), photos ({ scene, args?, mood, caption }), files
+   Folder kinds: books (the shelf's titled books), photos ({ scene, args?, mood, caption }, or a real picture: { src, caption? }), files
    ({ name, text: string or [lines], crossed? }), music ({ title, note?, src? }: with src, an audio file that really plays), games ({ name, icon }, message), bin (files; can be
    emptied), settings. Any text can be { 1, 2, 3 } by the room's mood (Room.pick), and an item with
    moods: [n…] shows only in those moods: the computer gets happier with the room. */
@@ -128,7 +128,8 @@ class Desktop extends RoomOverlay {
     return `<div class="pc-photos">${this.items(f).map((p, i) => {
       let art = '';
       const caption = this.t(p.caption) || '';
-      try { art = new p.scene(p.args || {}).render(caption); } catch { return ''; }
+      if (p.src) art = `<img src="${Svg.esc(encodeURI(p.src))}" alt="${Svg.esc(caption || `Photo ${i + 1}`)}" loading="lazy">`;
+      else try { art = new p.scene(p.args || {}).render(caption); } catch { return ''; }
       return `<button type="button" class="pc-photo mood-${p.mood || 3}" data-photo="${i}"><span class="pc-thumb">${art}</span><span>${Svg.esc(caption)}</span></button>`;
     }).join('')}</div>`;
   }
@@ -277,10 +278,11 @@ class Desktop extends RoomOverlay {
   #photo(i) {
     const items = this.items(this.folder), p = items[i], caption = this.t(p.caption) || '';
     let art = '';
-    try { art = new p.scene(p.args || {}).render(caption); } catch { art = ''; }
+    if (p.src) art = `<img src="${Svg.esc(encodeURI(p.src))}" alt="${Svg.esc(caption || `Photo ${i + 1}`)}">`;
+    else try { art = new p.scene(p.args || {}).render(caption); } catch { art = ''; }
     const nav = items.length > 1
       ? `<button type="button" class="pc-prev" data-photo="${(i - 1 + items.length) % items.length}" aria-label="Previous photo">‹</button><button type="button" class="pc-next" data-photo="${(i + 1) % items.length}" aria-label="Next photo">›</button>` : '';
-    this.#sub(`🖼️ ${caption || 'Photo'}`, `<figure class="pc-big mood-${p.mood || 3}">${art}<figcaption>${Svg.esc(caption)}</figcaption>${nav}</figure>`);
+    this.#sub(`🖼️ ${caption || `Photo ${i + 1} / ${items.length}`}`, `<figure class="pc-big mood-${p.mood || 3}">${art}<figcaption>${Svg.esc(caption)}</figcaption>${nav}</figure>`);
     this.hooks.redraw?.(this.body);
   }
 

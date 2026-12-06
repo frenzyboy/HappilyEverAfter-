@@ -32,6 +32,8 @@ const APOLOGY = {
     walls: [DeskWallScene, ShelfWallScene, DoorWallScene, WindowWallScene],   // front, left, back, right
     start: 0,
     pets: [{ name: 'Molly', coat: 'grey' }, { name: 'Max', coat: 'orange' }],
+    // the photo in the frame on the shelf (click: it zooms up); her other photos are in the computer's Hannah folder
+    frame: { src: 'images/for display photo.png', caption: { 1: 'I miss this smile', 2: 'That smile ♥', 3: 'My favourite photo ♥' } },
     feeling: '3',   // Gab's own mood to start with: happy (changed in the computer's Settings → My mood)
     // Text in { 1, 2, 3 } changes with the room's mood (1 grey, 2 after the rain, 3 happy); items with moods: [..] show
     // only then. ✱ all wording below is a draft by Claude, to be replaced with Gab's own.
@@ -49,6 +51,15 @@ const APOLOGY = {
           { scene: WarmGrinScene, mood: 3, caption: { 1: 'When time used to fly', 2: 'When time started flying', 3: 'Time flies again ♥' } },
           { scene: ClickAddScene, mood: 3, caption: { 1: 'Add friend (best click ever)', 2: 'Add friend', 3: 'Add friend: best click ever ♥' } },
           { scene: ShySplitScene, mood: 3, caption: { 1: 'When talking was easy', 2: 'Talking got easier', 3: 'Talking is easy again ♥' } }
+        ] },
+        { id: 'hannah', icon: '📷', name: 'Hannah', kind: 'photos', items: [
+          { src: 'images/Screenshot_20261206-231740_1.png' },
+          { src: 'images/Screenshot_20261206-231740_2.png' },
+          { src: 'images/Screenshot_20261206-231800_1.png' },
+          { src: 'images/Screenshot_20261206-231936_1.png' },
+          { src: 'images/Screenshot_20261206-231936_2.png' },
+          { src: 'images/Screenshot_20261206-232028_1.png' },
+          { src: 'images/Screenshot_20261206-232028_2.png' }
         ] },
         { id: 'drafts', icon: '📝', name: 'Drafts', kind: 'files', items: [
           { name: 'sorry_v1.txt', crossed: true, text: ['Hannah, about what I said…', "I didn't mean it. Okay, I did, but I was wrong."] },

@@ -67,9 +67,10 @@ class Room {
    * @param {object} cfg.calendar   { dates: [{ month, day, note }] }
    * @param {object} cfg.computer   { owner, folders } (see Desktop)
    * @param {object} cfg.thoughts   what Gab thinks, by mood: { 1, 2, 3 }
+   * @param {object} cfg.frame      the photo in the frame on the shelf: { src, caption } (click: PhotoView)
    * @param {string} cfg.feeling    Gab's own mood to start with: 'auto' (same as the room) | '1' sad | '2' hopeful | '3' happy
    */
-  constructor({ walls = [], start = 0, label = '', hint = '', mood = 1, books = [], pets = [], calendar = {}, computer = {}, thoughts = {}, feeling = 'auto' }) {
+  constructor({ walls = [], start = 0, label = '', hint = '', mood = 1, books = [], pets = [], calendar = {}, computer = {}, thoughts = {}, feeling = 'auto', frame = null }) {
     // test hook for screenshots: index.html?wall=2&mood=3&hour=22 (nothing is saved)
     const q = new URLSearchParams(location.search);
     if (q.has('wall')) start = +q.get('wall');
@@ -92,6 +93,8 @@ class Room {
     this.shelfWall = walls.findIndex(W => W.shelf);
     this.viewer = new BookViewer(this.titled);
     this.calendar = new CalendarView(calendar);
+    this.frame = frame;
+    this.photo = new PhotoView();
     // the radio plays the Music folder's songs (its tracks with a src); the computer's Music folder uses it too
     const songs = (computer.folders || []).filter(f => f.kind === 'music').flatMap(f => f.items || []).filter(x => x.src);
     this.radio = new Radio(songs, v => Room.pick(v, this.feeling));
@@ -165,7 +168,7 @@ class Room {
 
   #wallArt(W) {
     const m = this.mood, f = this.feeling;
-    const scene = new W({ mood: m, feeling: f, night: this.night, weather: this.weather, books: this.books, label: this.label, pets: this.pets, dates: this.dates,
+    const scene = new W({ mood: m, feeling: f, night: this.night, weather: this.weather, books: this.books, label: this.label, pets: this.pets, dates: this.dates, frame: this.frame,
       today: new Date(), thought: Room.pick(this.thoughts, f) });
     return scene.render(W.alt).replace('role="img"', 'role="group"');
   }
@@ -185,7 +188,7 @@ class Room {
       <p class="room-weather" hidden></p>
       ${this.radio.render()}
     </div>
-    ${this.viewer.render()}${this.calendar.render()}${this.desktop.render()}${this.feeder?.render() || ''}`;
+    ${this.viewer.render()}${this.calendar.render()}${this.photo.render()}${this.desktop.render()}${this.feeder?.render() || ''}`;
   }
 
   /** onRead(key): open a readable book (key: its `book`); sound: the reader's Sound; redraw(el): upgrade avatars in el; onSound: the mute changed. */
@@ -197,6 +200,7 @@ class Room {
     this.redraw = redraw;
     this.viewer.bind(this.slide, onRead);
     this.calendar.bind(this.slide);
+    this.photo.bind(this.slide);
     this.desktop.bind(this.slide, {
       openBook: (k, from) => this.viewer.open(k, from),
       mood: () => this.moodSetting,
@@ -240,7 +244,7 @@ class Room {
 
   /** Is the room the slide in view? */
   get active() { return document.body.classList.contains('reader-locked') && !document.querySelector('dialog[open]'); }
-  get overlayOpen() { return this.viewer.isOpen || this.calendar.isOpen || this.desktop.isOpen || !!this.feeder?.isOpen; }
+  get overlayOpen() { return this.viewer.isOpen || this.calendar.isOpen || this.photo.isOpen || this.desktop.isOpen || !!this.feeder?.isOpen; }
 
   /** The kitchen door button's icon: a little door with a paw on it. */
   static DOOR_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="3" width="18" height="27" rx="2" fill="#8a6a55" stroke="#3a2a24" stroke-width="2.4"/>'
@@ -363,6 +367,7 @@ class Room {
     if (act === 'book') this.viewer.open(+el.dataset.book, el);
     else if (act === 'calendar') { this.calendar.open(el, this.feeling); this.sound?.play('swipe'); }
     else if (act === 'computer') this.desktop.open(el);
+    else if (act === 'frame') { this.photo.open(el, [{ ...this.frame, caption: Room.pick(this.frame.caption, this.feeling) }]); this.sound?.play('click'); }
     else if (act === 'cat') this.#pet(el);
     else if (act === 'door') {
       const open = el.classList.toggle('open');

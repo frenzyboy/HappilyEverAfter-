@@ -36,9 +36,8 @@ class ShelfWallScene extends RoomWallScene {
       '<rect x="420" y="70" width="280" height="30" rx="4" fill="#f4e4c1" stroke="#3a2a24" stroke-width="2" transform="rotate(-1.5 560 85)"/>',
       this.text(560, 92, `♥ ${label}`, { size: 17, weight: 700, fill: '#3a2a24', anchor: 'middle' }),
       row1,
-      // the middle shelf: a framed heart, a plant, games
-      '<rect x="398" y="318" width="54" height="68" fill="#ffc4d0" stroke="#f4e4c1" stroke-width="5" transform="rotate(-4 425 352)"/>',
-      this.use('heart', { x: 425, y: 346, scale: 1.5 }),
+      // the middle shelf: the framed photo (click: it zooms up), a plant, games
+      this.#frame(),
       '<path d="M470 392 h34 l-4 -28 h-26z" fill="#c98a6b" stroke="#111" stroke-width="1.6"/><ellipse cx="487" cy="344" rx="20" ry="24" fill="#7d8a76" stroke="#111" stroke-width="1.6"/>',
       spines(524, 392, [['#8e99a8', 74, 22], ['#c98a6b', 88, 26], ['#5f9a52', 62, 20], ['#2f323d', 80, 30], ['#c22a20', 80, 30], ['#e0a400', 70, 22, 12]]),
       // the bottom shelf: a pile of books and the box of old drafts
@@ -47,6 +46,20 @@ class ShelfWallScene extends RoomWallScene {
       '<rect x="604" y="472" width="120" height="62" fill="#b99a74" stroke="#111" stroke-width="2"/><path d="M604 472 l12 -12 h96 l12 12" fill="#cdb08a" stroke="#111" stroke-width="2"/>',
       this.text(664, 508, 'drafts', { size: 14, italic: true, fill: '#3a2a24', anchor: 'middle' })
     ].join('');
+  }
+
+  /** The photo frame on the middle shelf: room.frame's picture (a heart shows if the file isn't here). */
+  #frame() {
+    const f = this.args.frame, clip = this.uid('frame');
+    const photo = f?.src ? `<image href="${Svg.esc(encodeURI(f.src))}" x="395" y="333" width="62" height="48" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clip})"/>` : '';
+    const art = `<g transform="rotate(-4 426 357)">`
+      + `<clipPath id="${clip}"><rect x="395" y="333" width="62" height="48"/></clipPath>`
+      + '<rect x="388" y="326" width="76" height="62" rx="2" fill="#f4e4c1" stroke="#111" stroke-width="1.6"/>'
+      + '<rect x="395" y="333" width="62" height="48" fill="#ffc4d0"/>'
+      + this.use('heart', { x: 426, y: 350, scale: 1.3 })
+      + photo
+      + '<rect x="395" y="333" width="62" height="48" fill="none" stroke="#c9b48e" stroke-width="1.2"/></g>';
+    return f?.src ? this.button('frame', 'Look at the photo', art, { cls: 'svg-frame' }) : art;
   }
 
   draw() {
