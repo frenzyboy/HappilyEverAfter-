@@ -61,7 +61,8 @@ class Desktop extends RoomOverlay {
     this.win.querySelector('.pc-back').addEventListener('click', () => this.back?.());
     this.body.addEventListener('click', e => this.#onClick(e));
     this.body.addEventListener('change', e => this.#onChange(e));
-    this.onClose = () => { clearInterval(this.timer); this.stopMusic(); };
+    this.onClose = () => clearInterval(this.timer);
+    this.radio?.addEventListener('change', () => this.#showTrack());
     this.#wallpaper(Room.pref('desk-wallpaper') || 'night');
   }
 
@@ -96,7 +97,6 @@ class Desktop extends RoomOverlay {
     this.win.querySelector('.pc-wtitle').textContent = `${f.icon || '📁'} ${f.name}`;
     this.el.querySelector('.pc-task').textContent = f.name;
     this.body.className = `pc-wbody kind-${f.kind}`;
-    if (this.track && this.track.folder !== f) this.stopMusic();
     this.body.innerHTML = this[`folder_${f.kind}`]?.(f) ?? '';
     this.win.hidden = false;
     if (f.kind === 'photos') this.hooks.redraw?.(this.body);
@@ -105,7 +105,6 @@ class Desktop extends RoomOverlay {
   }
 
   closeWindow() {
-    this.stopMusic();
     this.win.hidden = true;
     this.el.querySelector('.pc-task').textContent = '';
   }
@@ -148,60 +147,44 @@ class Desktop extends RoomOverlay {
     }).join('')}</ul>`;
   }
 
-  /* ---------- Music player (tracks with src) ---------- */
+  /* ---------- Music (tracks with src play on the room's radio) ---------- */
 
-  static clock(s) { return isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : ''; }
+  get radio() { return this.hooks.radio; }
 
-  /** Play track i of the open music folder, or pause/resume it if it's the one playing. */
+  /** The radio's song number for track i of the open folder, or -1. */
+  #song(i) {
+    const x = this.items(this.folder)[i];
+    return x?.src ? this.radio?.tracks.findIndex(t => t.src === x.src) ?? -1 : -1;
+  }
+
+  /** Play track i of the open music folder on the radio, or pause/resume it if it's the one on. */
   #play(i) {
-    const items = this.items(this.folder), x = items[i];
-    if (!x) return;
-    if (!x.src) {   // a track with no file: just the little music sound
+    const k = this.#song(i);
+    if (k < 0) {   // a track with no file: just the little music sound
       const li = this.body.querySelector(`li[data-i="${i}"]`);
       li?.classList.add('playing');
       this.hooks.sound?.play('music');
       setTimeout(() => li?.classList.remove('playing'), 1400);
       return;
     }
-    if (this.track?.i === i && this.track.folder === this.folder) {
-      this.audio.paused ? this.audio.play().catch(() => {}) : this.audio.pause();
-      return;
-    }
-    this.stopMusic();
-    if (!this.audio) {
-      this.audio = new Audio();
-      this.audio.preload = 'auto';
-      ['play', 'pause', 'timeupdate', 'loadedmetadata'].forEach(ev => this.audio.addEventListener(ev, () => this.#showTrack()));
-      this.audio.addEventListener('ended', () => {   // on to the next record
-        const t = this.track, next = t && this.items(t.folder).findIndex((y, k) => k > t.i && y.src);
-        if (next > 0 && this.folder === t.folder && !this.win.hidden) this.#play(next); else this.stopMusic();
-      });
-      this.audio.addEventListener('error', () => { this.toast("This record won't play."); this.stopMusic(); });
-    }
-    this.track = { i, folder: this.folder };
-    this.audio.src = encodeURI(x.src);
-    this.audio.play().catch(() => {});
-    this.el.querySelector('.pc-task').textContent = `▶ ${this.t(x.title)}`;
+    if (this.radio.i === k && this.radio.audio.getAttribute('src')) this.radio.toggle(); else this.radio.play(k);
   }
 
-  stopMusic() {
-    if (this.audio) { this.audio.pause(); this.audio.removeAttribute('src'); this.audio.load(); }
-    this.track = null;
-    this.#showTrack();
-  }
-
-  /** Mark the playing row: ▶/❚❚, its bar and time. */
+  /** Mark the song on the radio: ▶/❚❚, its bar and time. */
   #showTrack() {
-    this.body?.querySelectorAll('.pc-tracks li').forEach(li => {
-      const on = this.track && this.track.folder === this.folder && +li.dataset.i === this.track.i, b = li.querySelector('button');
-      const playing = on && !this.audio.paused;
+    if (!this.body || this.folder?.kind !== 'music' || this.win.hidden) return;
+    const r = this.radio;
+    this.body.querySelectorAll('.pc-tracks li').forEach(li => {
+      const k = this.#song(+li.dataset.i), on = !!r && k >= 0 && k === r.i && !!r.audio.getAttribute('src'), b = li.querySelector('button');
+      const playing = on && r.playing;
       li.classList.toggle('playing', playing);
-      li.classList.toggle('current', !!on);
+      li.classList.toggle('current', on);
       if (b && li.querySelector('.pc-bar')) b.textContent = playing ? '❚❚' : '▶';
       const bar = li.querySelector('.pc-bar i'), time = li.querySelector('.pc-time');
-      if (bar) bar.style.width = on && this.audio.duration ? `${(this.audio.currentTime / this.audio.duration) * 100}%` : '0';
-      if (time) time.textContent = on ? `${Desktop.clock(this.audio.currentTime)} / ${Desktop.clock(this.audio.duration)}` : (time.dataset.len || '');
+      if (bar) bar.style.width = on && r.duration ? `${(r.time / r.duration) * 100}%` : '0';
+      if (time) time.textContent = on && r.duration ? `${Radio.clock(r.time)} / ${Radio.clock(r.duration)}` : (time.dataset.len || '');
     });
+    if (r?.audio.getAttribute('src')) this.el.querySelector('.pc-task').textContent = `${r.playing ? '▶' : '❚❚'} ${r.title}`;
   }
 
   /** Read each record's length once, for the time column. */
@@ -209,7 +192,7 @@ class Desktop extends RoomOverlay {
     this.body.querySelectorAll('.pc-tracks li').forEach(li => {
       const x = this.items(this.folder)[+li.dataset.i], time = li.querySelector('.pc-time');
       if (!x?.src || !time) return;
-      const show = s => { time.dataset.len = Desktop.clock(s); if (!li.classList.contains('current')) time.textContent = time.dataset.len; };
+      const show = s => { time.dataset.len = Radio.clock(s); if (!li.classList.contains('current')) time.textContent = time.dataset.len; };
       Desktop.lengths ??= new Map();
       if (Desktop.lengths.has(x.src)) return show(Desktop.lengths.get(x.src));
       const a = new Audio();
@@ -258,9 +241,9 @@ class Desktop extends RoomOverlay {
 
   #onClick(e) {
     const bar = e.target.closest('.pc-bar');
-    if (bar && this.track && +bar.closest('li').dataset.i === this.track.i && this.audio.duration) {   // seek
+    if (bar && this.#song(+bar.closest('li').dataset.i) === this.radio?.i) {   // seek
       const r = bar.getBoundingClientRect();
-      this.audio.currentTime = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * this.audio.duration;
+      this.radio.seek((e.clientX - r.left) / r.width);
       return;
     }
     const b = e.target.closest('button');

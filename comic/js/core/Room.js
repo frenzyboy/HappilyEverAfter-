@@ -92,6 +92,9 @@ class Room {
     this.shelfWall = walls.findIndex(W => W.shelf);
     this.viewer = new BookViewer(this.titled);
     this.calendar = new CalendarView(calendar);
+    // the radio plays the Music folder's songs (its tracks with a src); the computer's Music folder uses it too
+    const songs = (computer.folders || []).filter(f => f.kind === 'music').flatMap(f => f.items || []).filter(x => x.src);
+    this.radio = new Radio(songs, v => Room.pick(v, this.feeling));
     this.desktop = new Desktop(computer, this.titled);
     this.feeder = pets.length ? new CatFeeder(pets) : null;   // the kitchen door, under the › button
     this.reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -180,6 +183,7 @@ class Room {
       <nav class="room-compass" aria-label="Walls of the room">${dots}</nav>
       <p class="room-hint" aria-live="polite"></p>
       <p class="room-weather" hidden></p>
+      ${this.radio.render()}
     </div>
     ${this.viewer.render()}${this.calendar.render()}${this.desktop.render()}${this.feeder?.render() || ''}`;
   }
@@ -200,8 +204,13 @@ class Room {
       feeling: () => this.feelingSetting,
       setFeeling: v => { Room.pref(Room.KEYS.feeling, v); this.refresh(); },
       setMood: v => { Room.pref(Room.KEYS.mood, v); this.forceMood = 0; this.refresh(); },
-      sound, redraw, onSound
+      sound, redraw, onSound, radio: this.radio
     });
+    this.radio.bind(this.el);
+    // the radio plays in the room, holds while a book is read and carries on back in the room
+    root.addEventListener('slidechange', e => this.radio.hold(e.detail.id !== 'room'));
+    this.radio.hold(!!location.hash && location.hash !== '#room');   // opened straight into a book
+    this.radio.autoplay();
     this.feeder?.bind(this.slide, { sound });
     this.el.querySelector('[data-feed]')?.addEventListener('click', e => this.feeder.open(e.currentTarget, { mood: this.mood, night: this.night }));
     // every button drawn in the walls
