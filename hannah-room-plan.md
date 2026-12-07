@@ -4,7 +4,16 @@ Follows `map-plan.md`. From the user:
 
 > Make a plan for what Hannah's room looks like.
 
-**Built** (round 1) with the defaults: the room is empty (A), one wall, Gab's lilies on her desk after the surprise, no song yet. The clickable things are still to come.
+**Built.** Round 1 with the defaults: the room is empty (A), Gab's lilies on her desk after the surprise, no song yet. Round 2, from the user ("make the room [like] Gab's, that can be rotated too"): **four walls you turn between**, like Gab's room:
+
+| Wall | What's on it |
+|---|---|
+| **Stage** (front, where you start) | The rug, mic and ring light, a speaker each side (lyrics scrolling on one), fairy lights, "Sing your heart out ♪", headphones, song books, the framed record, an ON AIR light ✱ |
+| **Desk** (left) | The desk with the mirror, lamp, lyrics notebook and Gab's lilies; a shelf of CDs and song books with a little trophy ✱; framed sheet music; a plant |
+| **Door** (behind) | Her door with a "♪ Hannah ♪" plaque; a wardrobe with a hat box ✱; her scarf on a hook ✱; a corkboard of concert tickets ✱; a beanbag ✱ |
+| **Window** (right) | The window with the weather; her bed with the bunny; a nightstand with a lamp, her phone and an alarm clock; a rug |
+
+The clickable things are still to come.
 
 What we know she likes: **singing**. Everything else below is my guess and is marked ✱. Change or drop it. The questions at the end decide the rest.
 

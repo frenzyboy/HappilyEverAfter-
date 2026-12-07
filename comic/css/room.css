@@ -200,8 +200,32 @@
 .hroom { display: flex; align-items: center; justify-content: center; padding: 56px 12px 24px; background: rgba(10, 8, 14, .6); }
 .hroom-card { width: min(980px, 96vw, calc((100svh - 160px) * 1100 / 620)); padding: 12px 12px 0; border: 3px solid #111; border-radius: 10px;
               background: #ffe6ef; box-shadow: 0 24px 50px rgba(0, 0, 0, .6); }
-.hroom-art { border: 3px solid #8e5bd0; border-radius: 4px; overflow: hidden; }
-.hroom-art svg { display: block; width: 100%; height: auto; }
+/* four walls in a 3D box inside the card, like Gab's room: perspective = half the box's width (--rw, set by HannahRoom) */
+.hroom-box { position: relative; aspect-ratio: 1100 / 620; overflow: hidden; border: 3px solid #8e5bd0; border-radius: 4px; background: #2a2030;
+             perspective: calc(var(--rw, 900px) / 2); touch-action: pan-y; --rw: 900px; }
+.hroom-turn { position: absolute; inset: 0; transform-style: preserve-3d;
+              transform: translateZ(calc(var(--rw) / 2)) rotateY(calc(var(--a, 0) * 1deg)); transition: transform .9s cubic-bezier(.6, 0, .3, 1); }
+.hroom-turn.no-anim { transition: none; }
+.hroom-wall { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; visibility: hidden;
+              transform: rotateY(calc(var(--k) * 90deg)) translateZ(calc(var(--rw) / -2)); }
+.hroom-wall.seen { visibility: visible; }
+.hroom-wall:not(.facing) { pointer-events: none; }
+.hroom-wall:not(.facing) .anim { animation-play-state: paused; }
+.hroom-box.settled { perspective: none; }
+.hroom-box.settled .hroom-turn { transform: none; transition: none; transform-style: flat; }
+.hroom-box.settled .hroom-wall.facing { transform: none; }
+.hroom-art, .hroom-art svg { display: block; width: 100%; height: 100%; }
+.hroom-turn-btn { position: absolute; z-index: 2; top: 50%; transform: translateY(-50%); width: 46px; height: 46px; border-radius: 50%; cursor: pointer;
+                  border: 3px solid #111; background: rgba(255, 230, 239, .92); color: #5b2f7a; font: 700 28px/1 var(--comic); box-shadow: 3px 3px 0 #111; }
+.hroom-turn-btn.left { left: 10px; } .hroom-turn-btn.right { right: 10px; }
+.hroom-turn-btn:hover { background: #fff27a; }
+.hroom-compass { position: absolute; z-index: 2; top: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; padding: 4px 8px; border-radius: 999px;
+                 background: rgba(40, 20, 50, .6); }
+.hroom-compass button { display: flex; align-items: center; gap: 6px; padding: 4px 10px; border: 0; border-radius: 999px; cursor: pointer;
+                        background: transparent; color: #ffe6ef; font: 700 13px var(--comic); opacity: .75; }
+.hroom-compass button i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid currentColor; }
+.hroom-compass button[aria-current="true"] { opacity: 1; background: rgba(255, 255, 255, .16); }
+.hroom-compass button[aria-current="true"] i { background: #ff6f8f; border-color: #ff6f8f; }
 .hroom button:focus-visible { outline: 3px solid #4767a0; outline-offset: 3px; }
 .hroom-lyrics { animation: hroom-lyrics 9s linear infinite; }
 @keyframes hroom-lyrics { from { transform: translateX(0); } to { transform: translateX(-50%); } }
@@ -215,8 +239,9 @@
 @keyframes map-pop { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: none; } }
 .map-cloud { animation: map-cloud var(--t) linear var(--d) infinite; }
 @keyframes map-cloud { from { transform: translateX(calc(-160px - var(--x))); } to { transform: translateX(calc(1100px - var(--x))); } }
-@media (max-width: 520px) { .map-card { padding: 8px 8px 0; } .map-line { font-size: 14px; } .map-zoom { top: 5px; right: 5px; gap: 4px; } .map-zoom button { width: 30px; height: 30px; font-size: 17px; } }
-@media (prefers-reduced-motion: reduce) { .map-house, .map-cloud, .hroom-lyrics { animation: none; } }
+@media (max-width: 520px) { .hroom-turn-btn { width: 36px; height: 36px; font-size: 22px; } .hroom-compass button span { display: none; } .hroom-compass button { padding: 5px 7px; }
+  .map-card { padding: 8px 8px 0; } .map-line { font-size: 14px; } .map-zoom { top: 5px; right: 5px; gap: 4px; } .map-zoom button { width: 30px; height: 30px; font-size: 17px; } }
+@media (prefers-reduced-motion: reduce) { .map-house, .map-cloud, .hroom-lyrics { animation: none; } .hroom-turn { transition: none; } }
 
 /* Buttons on the ending page */
 .end-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 26px; }
