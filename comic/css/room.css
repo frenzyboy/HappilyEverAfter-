@@ -245,7 +245,7 @@
 @keyframes map-pop { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: none; } }
 .map-cloud { animation: map-cloud var(--t) linear var(--d) infinite; }
 @keyframes map-cloud { from { transform: translateX(calc(-160px - var(--x))); } to { transform: translateX(calc(1100px - var(--x))); } }
-@media (max-width: 520px) { .hroom-turn-btn { top: auto; bottom: 64px; transform: none; width: 46px; height: 46px; font-size: 24px; } .hroom-compass { top: 60px; } .hroom-compass button span { display: none; } .hroom-compass button { padding: 5px 7px; }
+@media (max-width: 520px) { .hroom-turn-btn { top: auto; bottom: 64px; transform: none; width: 46px; height: 46px; font-size: 24px; } .hroom-compass { top: 60px; } .hroom-name { white-space: normal; width: max-content; max-width: 70vw; text-align: center; font-size: 13px; } .hroom-compass button span { display: none; } .hroom-compass button { padding: 5px 7px; }
   .map-card { padding: 8px 8px 0; } .map-line { font-size: 14px; } .map-zoom { top: 5px; right: 5px; gap: 4px; } .map-zoom button { width: 30px; height: 30px; font-size: 17px; } }
 @media (prefers-reduced-motion: reduce) { .map-house, .map-cloud, .hroom-lyrics { animation: none; } .hroom-turn { transition: none; } }
 

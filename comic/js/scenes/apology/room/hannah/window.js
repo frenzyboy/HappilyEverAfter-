@@ -9,7 +9,7 @@ class HannahWindowWall extends HannahWallScene {
   static hasHer = true;
   /** A note for the wall's name pill, by her status. */
   static note(status) { return status === 'sick' ? 'Hannah is sick in bed. Get well soon ♥' : ''; }
-  static focus = [60, 700];
+  static focus = [40, 590];    // phones: Hannah in bed and the nightstand beside her
   static alt = "Hannah sick in bed under a window, a cold towel on her forehead, medicine and tissues on the nightstand.";
 
   get sick() { return this.args.status === 'sick'; }
@@ -43,7 +43,7 @@ class HannahWindowWall extends HannahWallScene {
   /** Her bed, pastel covers, and a plushie bunny on the pillow. */
   #bed(x, c) {
     const F = HannahWallScene.FLOOR, w = 330, sick = this.sick;
-    const bx = sick ? x + 230 : x + 70, by = sick ? F - 96 : F - 92;
+    const bx = sick ? x + 250 : x + 70, by = sick ? F - 96 : F - 92;
     const bunny = this.anim('bob', `<ellipse cx="${bx}" cy="${by}" rx="20" ry="18" fill="#fff6f0" stroke="#111" stroke-width="1.6"/>`
       + `<circle cx="${bx}" cy="${by - 24}" r="15" fill="#fff6f0" stroke="#111" stroke-width="1.6"/>`
       + `<ellipse cx="${bx - 7}" cy="${by - 48}" rx="5" ry="14" fill="#fff6f0" stroke="#111" stroke-width="1.4"/><ellipse cx="${bx + 7}" cy="${by - 48}" rx="5" ry="14" fill="#fff6f0" stroke="#111" stroke-width="1.4"/>`
@@ -64,9 +64,9 @@ class HannahWindowWall extends HannahWallScene {
 
   /** Hannah sick in bed at the bed's head (x): propped on two pillows, the blanket up to her chest. */
   #her(x, c) {
-    const F = HannahWallScene.FLOOR, px = x + 24, py = F - 214, s = 1.08;
-    const pillows = `<rect x="${x + 22}" y="${F - 178}" width="118" height="70" rx="26" fill="#fff" stroke="#111" stroke-width="1.6" transform="rotate(-8 ${x + 80} ${F - 140})"/>`
-      + `<rect x="${x + 28}" y="${F - 132}" width="120" height="50" rx="20" fill="#fff6f0" stroke="#111" stroke-width="1.6"/>`;
+    const F = HannahWallScene.FLOOR, px = x + 22, py = F - 240, s = 1.28;
+    const pillows = `<rect x="${x + 20}" y="${F - 196}" width="140" height="82" rx="30" fill="#fff" stroke="#111" stroke-width="1.6" transform="rotate(-8 ${x + 90} ${F - 155})"/>`
+      + `<rect x="${x + 26}" y="${F - 138}" width="146" height="56" rx="22" fill="#fff6f0" stroke="#111" stroke-width="1.6"/>`;
     // over her face, in the bust's own units (100×120): a cold towel on the forehead, a thermometer in the mouth
     const extras = `<g transform="translate(${px} ${py}) scale(${s})">`
       + `<rect x="27" y="17" width="46" height="13" rx="5" fill="#e9f6ff" stroke="#111" stroke-width="1.4" transform="rotate(-4 50 23)"/>`
@@ -74,7 +74,7 @@ class HannahWindowWall extends HannahWallScene {
       + `<path d="M54 63 L80 74" stroke="#111" stroke-width="5" stroke-linecap="round"/><path d="M54 63 L80 74" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`
       + `<circle cx="80" cy="74" r="2.6" fill="#e0566f"/>`
       + '</g>';
-    const achoo = this.anim('float', this.text(px + 140, py + 36, 'achoo!', { size: 20, display: true, fill: c.trim, anchor: 'middle' }), { dur: 4.5, delay: 1.2 });
+    const achoo = this.anim('float', this.text(px + 170, py + 40, 'achoo!', { size: 20, display: true, fill: c.trim, anchor: 'middle' }), { dur: 4.5, delay: 1.2 });
     const blanket = `<path d="M${x + 22} ${F - 96} q60 -14 120 -4 H${x + 336} V${F - 34} H${x + 16} q-6 -34 6 -62z" fill="${c.cover}" stroke="#111" stroke-width="1.8"/>`
       + `<path d="M${x + 22} ${F - 96} q60 -14 120 -4 H${x + 336}" fill="none" stroke="#fff6f0" stroke-width="8"/>`
       + `<path d="M${x + 22} ${F - 96} q60 -14 120 -4 H${x + 336}" fill="none" stroke="#111" stroke-width="1.4"/>`;
@@ -114,7 +114,7 @@ class HannahWindowWall extends HannahWallScene {
   /** Used tissues on the floor by the bed. */
   #tissues() {
     const F = HannahWallScene.FLOOR;
-    return [[470, F + 22, 1], [520, F + 40, 0.8], [700, F + 30, 0.9]].map(([x, y, k]) =>
+    return [[400, F + 24, 1], [450, F + 44, 0.8], [600, F + 30, 0.9]].map(([x, y, k]) =>
       `<path d="M${x - 12 * k} ${y} q-4 -12 6 -16 q8 -8 16 0 q10 2 6 14 q-4 8 -14 6 q-10 4 -14 -4z" fill="#fff" stroke="#111" stroke-width="1.3"/>`
       + `<path d="M${x - 4 * k} ${y - 8} q4 4 8 -2" stroke="#bbb" stroke-width="1.2" fill="none"/>`).join('');
   }
@@ -123,12 +123,12 @@ class HannahWindowWall extends HannahWallScene {
     const c = this.colors, F = HannahWallScene.FLOOR;
     return [
       this.herShell(c, [[120, 110, -8], [860, 100, 10], [960, 260, -4]]),
-      this.#window(440, 70, 220, 200, c),
-      `<ellipse cx="560" cy="${F + 46}" rx="190" ry="30" fill="${c.rug}" stroke="#111" stroke-width="2"/>`,
-      this.#bed(80, c),
-      this.#nightstand(760, c),
+      this.#window(660, 70, 220, 200, c),
+      `<ellipse cx="640" cy="${F + 46}" rx="200" ry="30" fill="${c.rug}" stroke="#111" stroke-width="2"/>`,
+      this.#bed(60, c),
+      this.#nightstand(450, c),
       this.sick ? this.#tissues() : '',
-      this.plant(960, c),
+      this.plant(1000, c),
       this.nightVeil()
     ].join('');
   }

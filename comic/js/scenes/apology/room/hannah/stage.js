@@ -3,7 +3,7 @@
    pink headphones on a hook, song books, a framed record and an ON AIR light that glows when the lights are on. */
 class HannahStageWall extends HannahWallScene {
   static label = 'Stage';
-  static focus = [280, 920];
+  static focus = [300, 820];   // phones: the mic, the ring light and the sign
   static alt = "Hannah's stage: a microphone on a stand and a ring light on a round rug, karaoke speakers, "
     + 'pink headphones, a framed record and a sign that says "Sing your heart out".';
 

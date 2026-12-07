@@ -17,6 +17,8 @@ Round 3, from the user ("make her room full screen too, just like Gab's; like a 
 
 Round 4, from the user ("add Hannah in her house, her current status is sick"): Hannah is in bed on the Window wall, sick: eyes shut, fevered cheeks, a cold towel on her forehead, a thermometer, the blanket pulled up, an "achoo!" now and then; medicine, a glass of water, tissues and a "Get well soon ♥" card ✱ on the nightstand, used tissues on the floor. The room now opens facing her. Her status is one setting (`HannahRoom.STATUS`) so it can change when she's better.
 
+Round 5, from the user ("adjust her house in mobile view too"): on phones each wall shows a closer view of its main things (the bed wall: Hannah, her bed and the nightstand, now beside the bed; the stage: mic, ring light and sign; the desk: shelf and desk; the door: door, scarf, corkboard, beanbag), Hannah is drawn a bit bigger, and the line at the bottom wraps.
+
 The clickable things are still to come.
 
 What we know she likes: **singing**. Everything else below is my guess and is marked ✱. Change or drop it. The questions at the end decide the rest.
