@@ -1,17 +1,19 @@
 /* The map of the neighbourhood, opened by the round map button in Gab's room (MapView, js/core/MapView.js).
    Plan: map-plan.md. One 900×560 drawing seen from above: a grid of streets (a main road through the middle),
    blocks full of little houses, a park with a pond and a basketball court, trees, clouds drifting over,
-   and Gab's house with a pin. The same houses every time (a seeded list).
+   Gab's house with a pin, and far from it, across the main road, Hannah's (she loves singing: a pink house,
+   a record for a window, notes rising, a microphone in the yard). The same houses every time (a seeded list).
    Mood: 1 grey, 2 warming, 3 full colour; at night everything darkens, windows and street lamps light up.
    Nothing is clickable yet: each house is <g class="map-house" data-house="N"> so it can become a button later.
    args: { mood, night } from Room. */
 class MapScene extends RoomWallScene {
   static size = [900, 560];
-  static alt = 'A map of the neighbourhood from above: streets full of little houses, a park with a pond, and Gab\'s house with a pin on it.';
+  static alt = 'A map of the neighbourhood from above: streets full of little houses, a park with a pond, Gab\'s house with a pin on it, and far away across the main road Hannah\'s pink house with music notes rising from it.';
   static ROADS_Y = [[136, 28], [280, 40], [436, 28]];   // y, height (the middle one is the main road)
   static ROADS_X = [[196, 28], [440, 40], [696, 28]];   // x, width
   static PARK = [2, 2];                                  // the block (row, col) that is the park
   static HOME = [1, 1];                                  // Gab's block
+  static HER = [0, 3];                                   // Hannah's block: far from his, across the main road
 
   /** Colours for the mood; at night mixed toward the dark. */
   get colors() {
@@ -19,13 +21,16 @@ class MapScene extends RoomWallScene {
       null,
       { grass: '#8f948f', park: '#9aa09a', road: '#5d6066', line: '#c9cbd0', walk: '#a9acaf', tree: '#6f7a72', water: '#8a97a8',
         walls: ['#c9c9c9', '#b5b8bc', '#d6d4d0'], roofs: ['#6f7378', '#868a90', '#5b5f66', '#7a7570'],
-        glass: '#d0d4d8', home: '#8c7f86', pin: '#b06a6a', cloud: '#e4e6ea' },
+        glass: '#d0d4d8', home: '#8c7f86', pin: '#b06a6a', cloud: '#e4e6ea',
+        her: '#b9b2bd', herRoof: '#7d7484', note: '#d6d0da' },
       { grass: '#a9b88a', park: '#b6c79a', road: '#6b6670', line: '#efe3cf', walk: '#c9bfae', tree: '#6f9a6a', water: '#8fb0c8',
         walls: ['#efe3cf', '#e2d6c2', '#f2e8da'], roofs: ['#b87a6a', '#a88a5e', '#7f8fa8', '#9a7a8e', '#c49a6c'],
-        glass: '#c9def0', home: '#c9707e', pin: '#e0566f', cloud: '#fff6ea' },
+        glass: '#c9def0', home: '#c9707e', pin: '#e0566f', cloud: '#fff6ea',
+        her: '#ecc3d6', herRoof: '#9a6fb0', note: '#f2b8d0' },
       { grass: '#7ec46a', park: '#93d67c', road: '#5a5a66', line: '#fff27a', walk: '#d9d2c4', tree: '#3f9a4f', water: '#5fb4e8',
         walls: ['#fff6e8', '#ffe9c7', '#f4e4c1', '#e9f4ff'], roofs: ['#e0566f', '#4767a0', '#e0a400', '#ff6f61', '#4fa36a', '#8e5bd0'],
-        glass: '#bfe3ff', home: '#e0566f', pin: '#ff6f61', cloud: '#ffffff' }
+        glass: '#bfe3ff', home: '#e0566f', pin: '#ff6f61', cloud: '#ffffff',
+        her: '#ffb3d1', herRoof: '#8e5bd0', note: '#ff6f8f' }
     ][Math.min(3, Math.max(1, this.mood))];
     if (!this.night) return c;
     const dark = v => Array.isArray(v) ? v.map(dark) : MapScene.mix(v, '#10142e', 0.55);
@@ -120,17 +125,53 @@ class MapScene extends RoomWallScene {
       + this.text(x, y + 23, label, { size: 15, display: true, fill: '#a3304b', anchor: 'middle', spacing: 1 }) + '</g>';
   }
 
+  /** Hannah's house: she loves singing. A pink house, a purple roof with a round window like a record,
+      music notes rising from the chimney, a microphone on its stand in the yard, and its name under it. */
+  #hers(x, y, c) {
+    const s = 1.5, win = this.night ? '#ffd36e' : c.glass, ink = '#111';
+    const house = `<g transform="translate(${x} ${y}) scale(${s})">`
+      + '<ellipse cx="2" cy="1" rx="23" ry="4" fill="#00000026"/>'
+      // the chimney, then the walls and the roof
+      + `<rect x="8" y="-42" width="6" height="12" fill="${c.herRoof}" stroke="${ink}" stroke-width="1.2"/>`
+      + `<rect x="-17" y="-23" width="34" height="23" fill="${c.her}" stroke="${ink}" stroke-width="1.4"/>`
+      + `<path d="M-21 -22 L0 -41 L21 -22Z" fill="${c.herRoof}" stroke="${ink}" stroke-width="1.4" stroke-linejoin="round"/>`
+      // a round window like a vinyl record in the gable
+      + `<circle cx="0" cy="-29" r="5" fill="#222" stroke="${ink}" stroke-width="1"/><circle cx="0" cy="-29" r="3.2" fill="none" stroke="#555" stroke-width=".6"/>`
+      + `<circle cx="0" cy="-29" r="1.6" fill="${c.note}"/>`
+      // an arched door, two windows with a note on each
+      + `<path d="M-4 0 v-8 a4 4 0 0 1 8 0 v8z" fill="${c.herRoof}" stroke="${ink}" stroke-width="1"/>`
+      + [-11, 11].map(wx => `<rect x="${wx - 3.5}" y="-18" width="7" height="7" rx="1" fill="${win}" stroke="${ink}" stroke-width="1"/>`
+        + `<text x="${wx}" y="-12.6" font-size="6" fill="${c.herRoof}" text-anchor="middle">♪</text>`).join('')
+      // flower boxes under the windows
+      + [-11, 11].map(wx => `<rect x="${wx - 4.5}" y="-11" width="9" height="2.5" fill="#8a6a55"/><circle cx="${wx - 2}" cy="-11.5" r="1.3" fill="${c.note}"/><circle cx="${wx + 2}" cy="-11.5" r="1.3" fill="#fff27a"/>`).join('')
+      + '</g>';
+    // the microphone on its stand, in the yard to her right
+    const mx = x + 38;
+    const mic = `<path d="M${mx} ${y} v-26" stroke="#333" stroke-width="2"/><path d="M${mx - 7} ${y} h14" stroke="#333" stroke-width="2.4" stroke-linecap="round"/>`
+      + `<rect x="${mx - 3.5}" y="${y - 38}" width="7" height="12" rx="3.5" fill="#444" stroke="${ink}" stroke-width="1.2"/>`
+      + `<path d="M${mx - 3.5} ${y - 33} h7" stroke="#999" stroke-width="1"/>`;
+    // notes floating up from the chimney, one after another
+    const notes = ['♪', '♫', '♪', '♬'].map((n, i) => this.anim('float',
+      this.text(x + 17 + (i % 2 ? 9 : -2), y - 68, n, { size: 17, display: true, fill: c.note, anchor: 'middle' }), { dur: 3.2, delay: i * 0.8 })).join('');
+    const label = "HANNAH'S HOUSE ♪", lw = 136;
+    return `<g class="map-hers">${notes}${house}${mic}`
+      + `<rect x="${x - lw / 2}" y="${y + 6}" width="${lw}" height="22" rx="11" fill="#fff6e8" stroke="${ink}" stroke-width="1.8"/>`
+      + this.text(x, y + 23, label, { size: 15, display: true, fill: '#8e5bd0', anchor: 'middle', spacing: 1 }) + '</g>';
+  }
+
   /** The houses (and a few trees) along the top and bottom of a block. n: the next house number. */
   #block(b, c, rand, n) {
     const { x, y, w, h, row, col } = b, step = 46;
     const count = Math.floor((w - 16) / step), start = x + (w - (count - 1) * step) / 2;
     const home = row === MapScene.HOME[0] && col === MapScene.HOME[1];
+    const hers = row === MapScene.HER[0] && col === MapScene.HER[1];
     const lines = [y + 46, y + h - 10];
     let out = '';
     lines.forEach((by, line) => {
       for (let i = 0; i < count; i++) {
         const hx = start + i * step;
         if (home && (i === 1 || i === 2)) continue;   // Gab's house and his yard
+        if (hers && (line === 1 || i === 1)) continue;   // Hannah's house, its yard and the notes over it
         if (rand() < 0.14) { out += this.#tree(hx, by, c); continue; }
         const pick = a => a[Math.floor(rand() * a.length)];
         const house = this.#house(pick(c.walls), pick(c.roofs), c.glass, { lit: rand() < 0.6 });
@@ -139,6 +180,7 @@ class MapScene extends RoomWallScene {
       }
     });
     if (home) out += this.#home(start + step * 1.5, lines[1], c);
+    if (hers) out += this.#hers(x + w / 2 - 12, lines[1], c);
     return out;
   }
 

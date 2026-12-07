@@ -45,6 +45,15 @@ Only gentle loops, so the map feels alive but stays quiet: clouds drifting over,
 - The button stacks under the door button. On phones the radio's round `.radio-btn` sits at the bottom right (`bottom: 176px`): check the three buttons don't overlap on short screens, and move the map button up (or the radio button down) if they do.
 - The map card scales to the screen width; houses stay small but the map doesn't scroll ✱ (it can get pan/zoom later, when houses become clickable).
 
+### 4. Hannah's house (added)
+
+From the user: "Make one house for Hannah, far from Gab's house… the design is based on what she likes. Hannah likes singing."
+
+- In the top-right block, across the main road from Gab's ✱ (the far corner that has room for a label).
+- Pink walls, a purple roof with a round window like a vinyl record, an arched door, windows with a ♪ and flower boxes ✱.
+- Music notes (♪ ♫ ♬) rising from the chimney, one after another; a microphone on its stand in the yard ✱.
+- Label "HANNAH'S HOUSE ♪". Follows the mood and night like the rest. Not clickable yet.
+
 ## Not in this round
 
 - Clicking houses (later: each house opens something, e.g. Hannah's house, a memory, a photo).
