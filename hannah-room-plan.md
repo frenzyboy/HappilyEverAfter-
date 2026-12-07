@@ -21,7 +21,9 @@ Round 5, from the user ("adjust her house in mobile view too"): on phones each w
 
 Round 6, from the user ("improve the stage, make it more similar to the view on the PC"): the stage pieces are gathered closer (the speakers right beside the rug, the record, sign and ON AIR above), so a phone shows the whole stage the way a computer does; plants and the song books fill the computer's wider sides.
 
-The clickable things are still to come.
+Round 7, from the user ("new images for Hannah's house: next to the trophy add a camera that's clickable; when it zooms, show them in the camera"): her camera stands on the CD shelf beside the trophy. Click it: a big camera zooms up with her photos on its screen (the four from `comic/images/image for hannah rooms/`); ‹ ›, the arrow keys, a swipe or the shutter button go through them, with a flash and a click.
+
+The other clickable things are still to come.
 
 What we know she likes: **singing**. Everything else below is my guess and is marked ✱. Change or drop it. The questions at the end decide the rest.
 

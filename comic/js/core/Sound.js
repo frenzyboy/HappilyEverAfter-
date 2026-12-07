@@ -60,6 +60,8 @@ class Sound {
     creak: (s, t) => { s.tone(180, t, 0.55, 0.08, { type: 'sawtooth', from: 140, to: 260, attack: 0.08 }); s.noise(t + 0.45, 0.08, 0.2, { freq: 300 }); },
     // a paper map unfolding: a few soft crinkles
     rustle: (s, t) => { for (let i = 0; i < 6; i++) s.noise(t + i * 0.07 + (i % 2) * 0.02, 0.07, 0.14, { freq: 1600 + (i % 3) * 500, type: 'bandpass', attack: 0.01 }); },
+    // a camera shutter: a sharp click and its echo
+    shutter: (s, t) => { s.noise(t, 0.025, 0.45, { freq: 3500, type: 'bandpass' }); s.noise(t + 0.07, 0.03, 0.3, { freq: 2200, type: 'bandpass' }); },
     none: () => {}
   };
 

@@ -1,5 +1,6 @@
 /* Hannah's room, the left wall: her desk (a lamp, a lyrics notebook, the mirror with photo strips, and Gab's white
-   lilies once she has opened the surprise), a tall shelf of CDs and song books with a little trophy on top,
+   lilies once she has opened the surprise), a tall shelf of CDs and song books with a little trophy and her camera on top
+   (a button: data-act="camera", HannahRoom opens CameraView),
    a framed page of sheet music and a plant. */
 class HannahDeskWall extends HannahWallScene {
   static label = 'Desk';
@@ -56,7 +57,20 @@ class HannahDeskWall extends HannahWallScene {
       + `<rect x="${tx - 4}" y="${ty - 14}" width="8" height="8" fill="#e0b440" stroke="#111" stroke-width="1.2"/>`
       + `<rect x="${tx - 14}" y="${ty - 7}" width="28" height="7" fill="${c.trim}" stroke="#111" stroke-width="1.2"/>`
       + this.text(tx, ty - 26, '★', { size: 14, fill: '#fff6c4', anchor: 'middle' });
-    return out;
+    return out + this.#camera(x + w - 52, top, c);
+  }
+
+  /** Her camera, standing on the shelf (its bottom at y) beside the trophy: click it to see her photos. */
+  #camera(cx, y, c) {
+    const art = `<rect x="${cx - 30}" y="${y - 40}" width="60" height="40" rx="7" fill="#2f2b36" stroke="#111" stroke-width="1.8"/>`
+      + `<rect x="${cx - 30}" y="${y - 30}" width="60" height="18" fill="${c.cover}" stroke="#111" stroke-width="1.2"/>`
+      + `<rect x="${cx - 24}" y="${y - 47}" width="16" height="8" rx="2" fill="#2f2b36" stroke="#111" stroke-width="1.4"/>`
+      + `<rect x="${cx + 14}" y="${y - 45}" width="10" height="6" rx="2" fill="#ff6f61" stroke="#111" stroke-width="1.2"/>`
+      + `<circle cx="${cx}" cy="${y - 20}" r="15" fill="#3b3646" stroke="#111" stroke-width="1.8"/>`
+      + `<circle cx="${cx}" cy="${y - 20}" r="9" fill="#1b1922" stroke="#666" stroke-width="1.4"/>`
+      + `<circle cx="${cx - 3}" cy="${y - 23}" r="3" fill="#9fd4ff" opacity=".8"/>`
+      + `<rect x="${cx + 18}" y="${y - 37}" width="8" height="5" rx="1" fill="#fff6c4" stroke="#111" stroke-width=".8"/>`;
+    return this.button('camera', "Look at Hannah's camera", art, { cls: 'svg-camera' });
   }
 
   /** A framed page of sheet music. */

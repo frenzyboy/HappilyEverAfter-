@@ -249,6 +249,48 @@
   .map-card { padding: 8px 8px 0; } .map-line { font-size: 14px; } .map-zoom { top: 5px; right: 5px; gap: 4px; } .map-zoom button { width: 30px; height: 30px; font-size: 17px; } }
 @media (prefers-reduced-motion: reduce) { .map-house, .map-cloud, .hroom-lyrics { animation: none; } .hroom-turn { transition: none; } }
 
+/* Hannah's camera (CameraView): a big camera, her photo on its screen */
+.svg-camera { cursor: pointer; }
+.svg-camera:hover, .svg-camera:focus-visible { filter: brightness(1.15) drop-shadow(0 0 6px #ffd27a); outline: none; }
+.camview { display: flex; align-items: center; justify-content: center; padding: 24px 12px; background: rgba(10, 8, 14, .78); z-index: 5; }
+.cam { position: relative; padding: 0 16px 16px; border: 3px solid #111; border-radius: 22px; background: linear-gradient(#3a3543, #2a2631);
+       box-shadow: 0 24px 50px rgba(0, 0, 0, .6), inset 0 2px 0 rgba(255, 255, 255, .12); }
+.cam-top { position: relative; height: 34px; }
+.cam-dial { position: absolute; left: 18px; top: -16px; width: 52px; height: 22px; border: 3px solid #111; border-radius: 6px 6px 0 0;
+            background: repeating-linear-gradient(90deg, #4a4555 0 4px, #2a2631 4px 7px); }
+.cam-flashlamp { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); width: 56px; height: 18px; border: 2px solid #111; border-radius: 4px;
+                 background: linear-gradient(#fff9dc, #e6dcae); }
+.cam-shutter { position: absolute; right: 24px; top: -18px; width: 44px; height: 22px; padding: 0; border: 3px solid #111; border-radius: 10px 10px 0 0;
+               background: #ff6f61; cursor: pointer; }
+.cam-shutter:active { transform: translateY(3px); }
+.cam-back { display: flex; gap: 16px; align-items: stretch; }
+.cam-screen { position: relative; width: min(380px, 62vw, calc((100svh - 150px) * .78)); aspect-ratio: 4 / 5; border: 6px solid #111; border-radius: 10px;
+              background: #000; overflow: hidden; touch-action: pan-y; }
+.cam-photo { display: block; width: 100%; height: 100%; object-fit: contain; }
+.cam-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; padding: 20px; text-align: center;
+             color: #ffe6ef; font: italic 700 16px var(--comic); }
+.cam-photo[hidden], .cam-empty[hidden] { display: none; }
+.cam-hud { position: absolute; left: 8px; top: 6px; color: #fff; font: 700 13px var(--comic); text-shadow: 0 1px 2px #000; opacity: .85; }
+.cam-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.cam-flash.on { animation: cam-flash .45s ease-out; }
+@keyframes cam-flash { from { opacity: .95; } to { opacity: 0; } }
+.cam-pad { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 12px; min-width: 110px; padding: 6px 0; }
+.cam-brand { color: #ffb3d1; font: 400 20px var(--display); letter-spacing: 2px; }
+.cam-dpad { display: flex; gap: 8px; }
+.cam-dpad button { width: 46px; height: 46px; border-radius: 50%; border: 3px solid #111; background: #ffe6ef; color: #5b2f7a; font: 700 26px/1 var(--comic);
+                   cursor: pointer; box-shadow: 0 3px 0 #111; }
+.cam-dpad button:hover { background: #fff27a; }
+.cam-count { margin: 0; color: #ffe6ef; font: 700 15px var(--comic); }
+.cam-close { padding: 8px 14px; border-radius: 999px; cursor: pointer; border: 2px solid #ffe6ef; background: transparent; color: #ffe6ef; font: 700 14px var(--comic); }
+.cam-close:hover { background: rgba(255, 255, 255, .1); }
+.camview button:focus-visible { outline: 3px solid #fff27a; outline-offset: 3px; }
+@media (max-width: 520px) {
+  .cam-back { flex-direction: column; align-items: center; }
+  .cam-screen { width: min(300px, 80vw, calc((100svh - 260px) * .8)); }
+  .cam-pad { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .cam-flash.on { animation: none; } }
+
 /* Buttons on the ending page */
 .end-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 26px; }
 .end-actions button { padding: 11px 22px; border-radius: 999px; cursor: pointer; border: 3px solid #3a2a24;

@@ -11,9 +11,10 @@ class MapView extends RoomOverlay {
   static CLOSE = 300;      // the view's width when flying to a house
   static HINT = 'Scroll or pinch to zoom, drag to move, tap a house.';
 
-  constructor() {
+  /** hannah: STORY.room.hannah ({ camera: [photos] }), for her room. */
+  constructor(hannah = {}) {
     super();
-    this.hannah = this.child = new HannahRoom();
+    this.hannah = this.child = new HannahRoom(hannah);
   }
 
   render() {

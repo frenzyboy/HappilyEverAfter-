@@ -38,6 +38,15 @@ const APOLOGY = {
       frame: { src: 'images/for display photo.png', caption: { 1: 'I miss this smile', 2: 'That smile ♥', 3: 'My favourite photo ♥' } },
       wall: { src: 'images/image in the wall.png' }
     },
+    // Hannah's house (the map → "Visit her room ♪"): the camera on her CD shelf shows these photos on its screen
+    hannah: {
+      camera: [
+        { src: 'images/image for hannah rooms/Screenshot_20261208-001033_1.png' },
+        { src: 'images/image for hannah rooms/Screenshot_20261208-001051_1.png' },
+        { src: 'images/image for hannah rooms/Screenshot_20261208-001200_1.png' },
+        { src: 'images/image for hannah rooms/Screenshot_20261208-001214_2.png' }
+      ]
+    },
     feeling: '3',   // Gab's own mood to start with: happy (changed in the computer's Settings → My mood)
     // Text in { 1, 2, 3 } changes with the room's mood (1 grey, 2 after the rain, 3 happy); items with moods: [..] show
     // only then. ✱ all wording below is a draft by Claude, to be replaced with Gab's own.

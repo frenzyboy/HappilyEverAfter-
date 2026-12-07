@@ -71,7 +71,7 @@ class Room {
    * @param {object} cfg.photos     real photos drawn in the walls, by key: { frame (the shelf), wall (the corkboard) }: { src, caption } (click: PhotoView)
    * @param {string} cfg.feeling    Gab's own mood to start with: 'auto' (same as the room) | '1' sad | '2' hopeful | '3' happy
    */
-  constructor({ walls = [], start = 0, label = '', hint = '', mood = 1, books = [], pets = [], calendar = {}, computer = {}, thoughts = {}, feeling = 'auto', photos = {} }) {
+  constructor({ walls = [], start = 0, label = '', hint = '', mood = 1, books = [], pets = [], calendar = {}, computer = {}, thoughts = {}, feeling = 'auto', photos = {}, hannah = {} }) {
     // test hook for screenshots: index.html?wall=2&mood=3&hour=22 (nothing is saved)
     const q = new URLSearchParams(location.search);
     if (q.has('wall')) start = +q.get('wall');
@@ -105,7 +105,7 @@ class Room {
     this.radio = new Radio(songs, v => Room.pick(v, this.feeling));
     this.desktop = new Desktop(computer, this.titled);
     this.feeder = pets.length ? new CatFeeder(pets) : null;   // the kitchen door, under the › button
-    this.map = new MapView();                                   // the map of the neighbourhood, under the door button
+    this.map = new MapView(hannah);                                   // the map of the neighbourhood, under the door button
     this.reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 

@@ -4,15 +4,18 @@
    rotated by --a, 90° a turn, with ‹ ›, the ←/→ keys, a swipe or the compass dots. At rest it lies flat
    (.settled: no 3D transforms) so whatever is drawn on the wall faced can be clicked later.
    The walls are HannahWallScene subclasses (js/scenes/apology/room/hannah/), in the room's mood, day/night and
-   weather; Gab's lilies are on her desk once the surprise has been opened. ✕, Esc or a click outside goes back to the map. */
+   weather; Gab's lilies are on her desk once the surprise has been opened. Her camera on the CD shelf (data-act="camera")
+   opens CameraView, her photos on its screen. ✕, Esc or a click outside goes back to the map. */
 class HannahRoom extends RoomOverlay {
   static WALLS = () => [HannahStageWall, HannahDeskWall, HannahDoorWall, HannahWindowWall];   // front, left, back, right
   static LINE = "Hannah's room ♪";
   /** How Hannah is now ('sick': in bed with a fever). The walls draw her that way; the room opens facing her. */
   static STATUS = 'sick';
 
-  constructor() {
+  /** config: { camera: [{ src }] }: the photos on her camera (CD shelf, Desk wall). */
+  constructor(config = {}) {
     super();
+    this.camera = this.child = new CameraView(config.camera || []);
     this.face = 0;
     this.angle = 0;
   }
@@ -32,7 +35,7 @@ class HannahRoom extends RoomOverlay {
         <button type="button" class="hroom-back" data-close>‹ Back to the map</button>
         <p class="hroom-name" aria-live="polite"></p>
       </div>
-    </div>`;
+    </div>${this.camera.render()}`;
   }
 
   bind(root, { sound, redraw } = {}) {
@@ -46,6 +49,13 @@ class HannahRoom extends RoomOverlay {
     this.el.querySelectorAll('[data-face]').forEach(b => b.addEventListener('click', () => this.turnTo(+b.dataset.face)));
     this.turnEl.addEventListener('transitionend', e => { if (e.target === this.turnEl) this.#settle(); });
     this.#swipe();
+    // things drawn on the walls that can be clicked (data-act): the camera
+    this.camera.bind(root, { sound });
+    const act = el => { if (el?.dataset.act === 'camera') this.camera.open(el); };
+    this.box.addEventListener('click', e => act(e.target.closest('[data-act]')));
+    this.box.addEventListener('keydown', e => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[data-act]')) { e.preventDefault(); act(e.target); }
+    });
     addEventListener('resize', () => { if (this.isOpen) { this.#size(); this.#fit(); } });
   }
 
@@ -67,6 +77,11 @@ class HannahRoom extends RoomOverlay {
     this.#place(false);
     this.sound?.play('chime');
     this.el.querySelector('[data-close]').focus({ preventScroll: true });
+  }
+
+  close(animate) {
+    this.camera.close(false);
+    super.close(animate);
   }
 
   /** dir 1: turn left (the wall on your left comes round), -1: turn right. */
