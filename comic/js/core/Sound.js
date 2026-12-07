@@ -58,6 +58,8 @@ class Sound {
     breeze: (s, t) => { s.noise(t, 0.04, 0.35, { freq: 2400, type: 'bandpass' }); s.noise(t + 0.08, 1.1, 0.16, { freq: 500, to: 1400, type: 'lowpass', attack: 0.3 }); },
     // a door swinging on old hinges
     creak: (s, t) => { s.tone(180, t, 0.55, 0.08, { type: 'sawtooth', from: 140, to: 260, attack: 0.08 }); s.noise(t + 0.45, 0.08, 0.2, { freq: 300 }); },
+    // a paper map unfolding: a few soft crinkles
+    rustle: (s, t) => { for (let i = 0; i < 6; i++) s.noise(t + i * 0.07 + (i % 2) * 0.02, 0.07, 0.14, { freq: 1600 + (i % 3) * 500, type: 'bandpass', attack: 0.01 }); },
     none: () => {}
   };
 

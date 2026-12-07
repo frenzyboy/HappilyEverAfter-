@@ -2,6 +2,7 @@
    ‹ › buttons, ← → keys, a swipe, or the compass dots). Plans: room-plan.md, room-renovation-plan.md.
    Walls are RoomWallScene subclasses (js/scenes/apology/room/), in the order front, left, back, right.
    The round door button under › opens the kitchen door (CatFeeder), where you feed the cats.
+   The round map button under it opens the map of the neighbourhood (MapView).
    Things to click in the walls carry data-act, handled here: book (BookViewer), calendar (CalendarView), window (opens/closes),
    computer (Desktop), cat, door. The room slide is locked (data-lock): the only way on is opening a book.
    Mood: the room's colour mood and window view. Auto follows her progress (Room.progress: 0 not read yet,
@@ -104,6 +105,7 @@ class Room {
     this.radio = new Radio(songs, v => Room.pick(v, this.feeling));
     this.desktop = new Desktop(computer, this.titled);
     this.feeder = pets.length ? new CatFeeder(pets) : null;   // the kitchen door, under the › button
+    this.map = new MapView();                                   // the map of the neighbourhood, under the door button
     this.reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
@@ -187,12 +189,13 @@ class Room {
       <button class="room-turn-btn left" type="button" data-turn="1" aria-label="Turn left">‹</button>
       <button class="room-turn-btn right" type="button" data-turn="-1" aria-label="Turn right">›</button>
       ${this.feeder ? `<button class="room-feed-btn" type="button" data-feed aria-label="Open the kitchen door and feed the cats" title="Feed the cats">${Room.DOOR_ICON}</button>` : ''}
+      <button class="room-map-btn${this.feeder ? '' : ' alone'}" type="button" data-map aria-label="Open the map" title="Open the map">${Room.MAP_ICON}</button>
       <nav class="room-compass" aria-label="Walls of the room">${dots}</nav>
       <p class="room-hint" aria-live="polite"></p>
       <p class="room-weather" hidden></p>
       ${this.radio.render()}
     </div>
-    ${this.viewer.render()}${this.calendar.render()}${this.photo.render()}${this.desktop.render()}${this.feeder?.render() || ''}`;
+    ${this.viewer.render()}${this.calendar.render()}${this.photo.render()}${this.desktop.render()}${this.feeder?.render() || ''}${this.map.render()}`;
   }
 
   /** onRead(key): open a readable book (key: its `book`); sound: the reader's Sound; redraw(el): upgrade avatars in el; onSound: the mute changed. */
@@ -221,6 +224,8 @@ class Room {
     this.radio.autoplay();
     this.feeder?.bind(this.slide, { sound });
     this.el.querySelector('[data-feed]')?.addEventListener('click', e => this.feeder.open(e.currentTarget, { mood: this.mood, night: this.night }));
+    this.map.bind(this.slide, { sound });
+    this.el.querySelector('[data-map]').addEventListener('click', e => this.map.open(e.currentTarget, { mood: this.mood, night: this.night }));
     // every button drawn in the walls
     this.el.addEventListener('click', e => this.#act(e.target.closest('[data-act]')));
     this.el.addEventListener('keydown', e => {
@@ -248,12 +253,17 @@ class Room {
 
   /** Is the room the slide in view? */
   get active() { return document.body.classList.contains('reader-locked') && !document.querySelector('dialog[open]'); }
-  get overlayOpen() { return this.viewer.isOpen || this.calendar.isOpen || this.photo.isOpen || this.desktop.isOpen || !!this.feeder?.isOpen; }
+  get overlayOpen() { return this.viewer.isOpen || this.calendar.isOpen || this.photo.isOpen || this.desktop.isOpen || !!this.feeder?.isOpen || this.map.isOpen; }
 
   /** The kitchen door button's icon: a little door with a paw on it. */
   static DOOR_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="3" width="18" height="27" rx="2" fill="#8a6a55" stroke="#3a2a24" stroke-width="2.4"/>'
     + '<circle cx="21" cy="17" r="1.8" fill="#e0a400"/><g fill="#f4e4c1"><ellipse cx="15" cy="12" rx="3.4" ry="2.8"/><circle cx="11.6" cy="8.4" r="1.3"/><circle cx="14" cy="6.8" r="1.3"/><circle cx="16.6" cy="6.8" r="1.3"/><circle cx="18.8" cy="8.4" r="1.3"/></g>'
     + '<rect x="11" y="22" width="9" height="6" rx="1.5" fill="#6b4f3e"/></svg>';
+
+  /** The map button's icon: a folded map with a red pin. */
+  static MAP_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 7 l8 -3 l10 3 l8 -3 v21 l-8 3 l-10 -3 l-8 3z" fill="#f4e4c1" stroke="#3a2a24" stroke-width="2.2" stroke-linejoin="round"/>'
+    + '<path d="M11 4 v21 M21 7 v21" stroke="#3a2a24" stroke-width="1.6"/><path d="M5 18 q6 -4 10 0 t12 -2" stroke="#4fa36a" stroke-width="2" fill="none"/>'
+    + '<path d="M16 17 c-4 -5 -5 -7 -5 -9 a5 5 0 0 1 10 0 c0 2 -1 4 -5 9z" fill="#ff6f61" stroke="#3a2a24" stroke-width="1.6"/><circle cx="16" cy="8" r="1.8" fill="#fff"/></svg>';
 
   /** Redraw the walls in the mood now (after Settings, or coming back after reading). */
   refresh() {

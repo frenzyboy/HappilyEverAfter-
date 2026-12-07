@@ -4,7 +4,7 @@ Follows `room-renovation-plan.md`. This round, from the user:
 
 > A new button, map, same as the cat room. When the button is clicked the map shows. That's all for now: the map is full of houses, but not clickable for now.
 
-Lines marked ✱ are my wording or my reading of the request. Change or drop them.
+**Built** (all the ✱ choices below went in as written). Lines marked ✱ are my wording or my reading of the request. Change or drop them.
 
 ## What she sees
 
