@@ -1,0 +1,65 @@
+# Hannah's room (plan)
+
+Follows `map-plan.md`. From the user:
+
+> Make a plan for what Hannah's room looks like.
+
+What we know she likes: **singing**. Everything else below is my guess and is marked ✱. Change or drop it. The questions at the end decide the rest.
+
+## How she gets there
+
+1. On the map, click **Hannah's house**. The map flies in on it, as it does now.
+2. A new button appears in the line under the map: **"Visit her room ♪"** ✱. Gab's house could get "Back to my room" later.
+3. Her room opens over the map like the kitchen door opens over Gab's room: it zooms out of her house. ✕, Esc or a click outside goes back to the map.
+
+## What it looks like
+
+**One wide wall** ✱ (1100×620, the same size as one of Gab's walls), not four you turn between. It's smaller to build, and it can become four walls later if she likes it.
+
+| Where | What | Singing touch |
+|---|---|---|
+| **Middle: her little stage** | A round rug as a stage, a **microphone on a stand**, a ring light, fairy lights along the wall above it | The heart of the room |
+| **Left: the music corner** | A **karaoke speaker** with a small screen, a pair of **pink headphones** on a hook, a stack of song books | Lyrics scroll on the screen ✱ |
+| **Wall above** | A framed **vinyl record** (like the window on her house), music-note decals, a hand-lettered sign **"Sing your heart out ♪"** ✱ | |
+| **Right: bed and window** | A bed with pastel pink and lilac covers, a plushie or two ✱, a window with the real Quezon City weather and day/night (as in Gab's room) | |
+| **Desk by the window** | A lamp, a notebook of song lyrics, a mirror with photo strips ✱ | |
+| **Gab's lilies** ✱ | The vase of white lilies from the surprise, on her desk, **only once she has opened the surprise** (`Room.progress` 2) | Ties her room to the apology book |
+
+**Colours:** her colours from the map house: pink walls, purple trim, warm yellow lights. They follow the room's mood like everything else: grey in mood 1, warming in 2, full colour in 3. At night the fairy lights and the ring light glow.
+
+**Motion (gentle loops):** notes drifting up from the speaker, fairy lights twinkling, the curtain moving a little.
+
+## Is Hannah in it?
+
+Pick one (question 2 below):
+
+- **A. The room is empty** ✱ (my pick): it's her room, waiting for her. Gab is visiting the map, not her home, so she isn't shown.
+- **B. She's there, singing** into the mic, eyes closed, notes rising (her comic avatar, Adventurer `long09`).
+
+## Things to click (a later round, listed here so the drawing leaves room for them)
+
+- **Microphone:** notes burst out and a short sung melody plays (made with Web Audio, like the other sounds).
+- **Karaoke speaker:** plays the songs on the radio (reusing `Radio`) and shows a scrolling title.
+- **Headphones:** a little "♪ her favourite song" card ✱ (needs the song from you).
+- **Lilies:** zoom in, with Gab's message from the surprise.
+- **Window:** opens, like Gab's window.
+
+## How it's built
+
+| Piece | File |
+|---|---|
+| `HannahRoomScene extends RoomWallScene` (the wall) | `comic/js/scenes/apology/room/hannah.js` |
+| `HannahRoom extends RoomOverlay` (opens over the map, zoom out of her house) | `comic/js/core/HannahRoom.js` |
+| "Visit her room" button, shown when Hannah's house is picked | `MapView.js` |
+| Styles (overlay, her palette, motion) | `css/room.css` |
+| Load order | after `MapView.js` / `room/map.js` in `index.html` |
+
+Apology book only: no changes to `story.md` or `script.md`.
+
+## Questions for you
+
+1. **What else does she like?** Favourite colour, hobbies, a favourite singer or kind of music, an instrument (guitar? keyboard?), pets, plushies, a favourite snack or flower. Each one can become something in the room.
+2. **Is she in the room** (B) or not (A)?
+3. **One wall now, or four walls** you turn between like Gab's room?
+4. **A real song?** Is there a song she loves (or one you sing together) for the headphones or the karaoke screen?
+5. **The lilies on her desk** after the surprise: yes or no?
