@@ -3,7 +3,7 @@
    pink headphones on a hook, song books, a framed record and an ON AIR light that glows when the lights are on. */
 class HannahStageWall extends HannahWallScene {
   static label = 'Stage';
-  static focus = [300, 820];   // phones: the mic, the ring light and the sign
+  static focus = [225, 875];   // phones: the whole stage, speakers to ON AIR, as on a computer
   static alt = "Hannah's stage: a microphone on a stand and a ring light on a round rug, karaoke speakers, "
     + 'pink headphones, a framed record and a sign that says "Sing your heart out".';
 
@@ -16,17 +16,21 @@ class HannahStageWall extends HannahWallScene {
 
   draw() {
     const c = this.colors;
+    // the whole stage sits between x 225 and 875 (its phone view), the speakers close in at the rug's sides;
+    // plants and the song books fill the wide (desktop) sides
     return [
-      this.herShell(c, [[330, 236, -10], [700, 200, 12], [300, 70, 8], [880, 250, -6]]),
-      this.fairy(330, 870, 46),
-      this.vinyl(150, 130, c),
-      this.sign(560, 190, 'Sing your heart out ♪', c),
-      this.#onAir(945, 120),
-      this.headphones(256, 236, c),
-      this.speaker(70, c),
-      this.songBooks(214, c),
-      this.stage(500, c),
-      this.speaker(880, c, { lyrics: false }),
+      this.herShell(c, [[110, 120, 8], [430, 250, -10], [690, 250, 12], [990, 130, -6]]),
+      this.fairy(250, 850, 46),
+      this.vinyl(318, 128, c),
+      this.sign(550, 190, 'Sing your heart out ♪', c),
+      this.#onAir(782, 128),
+      this.headphones(178, 236, c),
+      this.songBooks(120, c),
+      this.plant(70, c),
+      this.speaker(250, c),
+      this.stage(510, c),
+      this.speaker(720, c, { lyrics: false }),
+      this.plant(1010, c),
       this.nightVeil()
     ].join('');
   }

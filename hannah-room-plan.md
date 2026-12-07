@@ -19,6 +19,8 @@ Round 4, from the user ("add Hannah in her house, her current status is sick"): 
 
 Round 5, from the user ("adjust her house in mobile view too"): on phones each wall shows a closer view of its main things (the bed wall: Hannah, her bed and the nightstand, now beside the bed; the stage: mic, ring light and sign; the desk: shelf and desk; the door: door, scarf, corkboard, beanbag), Hannah is drawn a bit bigger, and the line at the bottom wraps.
 
+Round 6, from the user ("improve the stage, make it more similar to the view on the PC"): the stage pieces are gathered closer (the speakers right beside the rug, the record, sign and ON AIR above), so a phone shows the whole stage the way a computer does; plants and the song books fill the computer's wider sides.
+
 The clickable things are still to come.
 
 What we know she likes: **singing**. Everything else below is my guess and is marked ✱. Change or drop it. The questions at the end decide the rest.
