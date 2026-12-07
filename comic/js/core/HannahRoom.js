@@ -1,6 +1,6 @@
 /* Hannah's room: "Visit her room ♪" on the map (MapView, once her house is picked) opens it over the map,
    zooming out of her house. Plan: hannah-room-plan.md. Like Gab's room it is four walls you turn between:
-   a CSS 3D box inside the card (the camera in its middle: perspective = half the box's width, --rw), .hroom-turn
+   full screen, a CSS 3D box (the camera in its middle: perspective = half the screen's width, --rw), .hroom-turn
    rotated by --a, 90° a turn, with ‹ ›, the ←/→ keys, a swipe or the compass dots. At rest it lies flat
    (.settled: no 3D transforms) so whatever is drawn on the wall faced can be clicked later.
    The walls are HannahWallScene subclasses (js/scenes/apology/room/hannah/), in the room's mood, day/night and
@@ -22,17 +22,13 @@ class HannahRoom extends RoomOverlay {
     const walls = this.walls.map((W, k) => `<div class="hroom-wall" data-k="${k}" style="--k:${k}"><div class="hroom-art"></div></div>`).join('');
     const dots = this.walls.map((W, k) => `<button type="button" data-face="${k}" aria-label="Face the ${esc(W.label.toLowerCase())}"><i></i><span>${esc(W.label)}</span></button>`).join('');
     return `<div class="room-overlay hroom" hidden role="dialog" aria-label="Hannah's room">
-      <div class="hroom-card">
-        <div class="hroom-box">
-          <div class="hroom-turn">${walls}</div>
-          <button class="hroom-turn-btn left" type="button" data-turn="1" aria-label="Turn left">‹</button>
-          <button class="hroom-turn-btn right" type="button" data-turn="-1" aria-label="Turn right">›</button>
-          <nav class="hroom-compass" aria-label="Walls of her room">${dots}</nav>
-        </div>
-        <div class="map-bar">
-          <p class="map-line" aria-live="polite"></p>
-          <button type="button" class="map-close" data-close>‹ Back to the map</button>
-        </div>
+      <div class="hroom-box">
+        <div class="hroom-turn">${walls}</div>
+        <button class="hroom-turn-btn left" type="button" data-turn="1" aria-label="Turn left">‹</button>
+        <button class="hroom-turn-btn right" type="button" data-turn="-1" aria-label="Turn right">›</button>
+        <nav class="hroom-compass" aria-label="Walls of her room">${dots}</nav>
+        <button type="button" class="hroom-back" data-close>‹ Back to the map</button>
+        <p class="hroom-name" aria-live="polite"></p>
       </div>
     </div>`;
   }
@@ -42,12 +38,12 @@ class HannahRoom extends RoomOverlay {
     this.attach(root.querySelector('.hroom'), { ArrowLeft: () => this.turn(1), ArrowRight: () => this.turn(-1) });
     this.box = this.el.querySelector('.hroom-box');
     this.turnEl = this.el.querySelector('.hroom-turn');
-    this.line = this.el.querySelector('.map-line');
+    this.line = this.el.querySelector('.hroom-name');
     this.el.querySelectorAll('[data-turn]').forEach(b => b.addEventListener('click', () => this.turn(+b.dataset.turn)));
     this.el.querySelectorAll('[data-face]').forEach(b => b.addEventListener('click', () => this.turnTo(+b.dataset.face)));
     this.turnEl.addEventListener('transitionend', e => { if (e.target === this.turnEl) this.#settle(); });
     this.#swipe();
-    addEventListener('resize', () => this.isOpen && this.#size());
+    addEventListener('resize', () => { if (this.isOpen) { this.#size(); this.#fit(); } });
   }
 
   /** from: her house on the map. state: { mood, night, weather }. Opens facing her stage. */
@@ -59,8 +55,9 @@ class HannahRoom extends RoomOverlay {
     });
     this.face = 0;
     this.angle = 0;
-    this.reveal(from, this.el.querySelector('.hroom-card'));
+    this.reveal(from, this.box);
     this.#size();
+    this.#fit();
     this.#place(false);
     this.sound?.play('chime');
     this.el.querySelector('[data-close]').focus({ preventScroll: true });
@@ -80,6 +77,18 @@ class HannahRoom extends RoomOverlay {
   }
 
   #size() { this.box.style.setProperty('--rw', `${this.box.clientWidth}px`); }
+
+  /** Each wall shown whole (meet); on tall screens (phones) only its focus range, so things stay big enough. */
+  #fit() {
+    const tall = innerWidth / innerHeight < 1.25;
+    this.el.querySelectorAll('.hroom-wall').forEach(wall => {
+      const svg = wall.querySelector('svg'), W = this.walls[+wall.dataset.k];
+      if (!svg) return;
+      const [w, h] = W.size, [x0, x1] = W.focus;
+      svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+      svg.setAttribute('viewBox', tall ? `${x0} 0 ${x1 - x0} ${h}` : `0 0 ${w} ${h}`);
+    });
+  }
 
   #place(animate) {
     this.el.querySelectorAll('.hroom-wall').forEach(w => {

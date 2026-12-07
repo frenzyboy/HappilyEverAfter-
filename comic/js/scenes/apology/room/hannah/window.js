@@ -3,6 +3,7 @@
    and an alarm clock, and a rug. */
 class HannahWindowWall extends HannahWallScene {
   static label = 'Window';
+  static focus = [60, 700];
   static alt = "Hannah's bed with a plushie bunny under a window, a nightstand with a lamp.";
 
   #window(x, y, w, h, c) {

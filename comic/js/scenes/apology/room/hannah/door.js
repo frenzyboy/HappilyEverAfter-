@@ -2,6 +2,7 @@
    a wardrobe with a hat box on top, a corkboard of concert tickets and sheet music, and a beanbag to sit and listen in. */
 class HannahDoorWall extends HannahWallScene {
   static label = 'Door';
+  static focus = [330, 1000];
   static alt = "Hannah's door with her name on it, a wardrobe, a corkboard of concert tickets and a beanbag.";
 
   #door(x, c) {

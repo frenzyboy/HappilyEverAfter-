@@ -197,16 +197,16 @@
              font: 400 19px var(--display); letter-spacing: 1.5px; box-shadow: 3px 3px 0 #111; }
 .map-visit:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 #111; }
 /* Hannah's room, over the map (HannahRoom + HannahRoomScene) */
-.hroom { display: flex; align-items: center; justify-content: center; padding: 56px 12px 24px; background: rgba(10, 8, 14, .6); }
-.hroom-card { width: min(980px, 96vw, calc((100svh - 160px) * 1100 / 620)); padding: 12px 12px 0; border: 3px solid #111; border-radius: 10px;
-              background: #ffe6ef; box-shadow: 0 24px 50px rgba(0, 0, 0, .6); }
-/* four walls in a 3D box inside the card, like Gab's room: perspective = half the box's width (--rw, set by HannahRoom) */
-.hroom-box { position: relative; aspect-ratio: 1100 / 620; overflow: hidden; border: 3px solid #8e5bd0; border-radius: 4px; background: #2a2030;
-             perspective: calc(var(--rw, 900px) / 2); touch-action: pan-y; --rw: 900px; }
+/* full screen, like Gab's room: four walls in a 3D box, each wall three screens tall (its drawing in the middle
+   third, wall and floor running on) and clipped at the corners; perspective = half the screen's width (--rw, set by HannahRoom) */
+.hroom { padding: 0; background: #2a2030; overflow: hidden; }
+.hroom-box { position: absolute; inset: 0; overflow: hidden; perspective: calc(var(--rw, 100vw) / 2); touch-action: pan-y; --rw: 100vw; }
+.hroom-box::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+                    background: radial-gradient(ellipse at 50% 55%, transparent 55%, rgba(60, 20, 50, .28)); }
 .hroom-turn { position: absolute; inset: 0; transform-style: preserve-3d;
               transform: translateZ(calc(var(--rw) / 2)) rotateY(calc(var(--a, 0) * 1deg)); transition: transform .9s cubic-bezier(.6, 0, .3, 1); }
 .hroom-turn.no-anim { transition: none; }
-.hroom-wall { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; visibility: hidden;
+.hroom-wall { position: absolute; left: 0; top: -100%; width: 100%; height: 300%; overflow: hidden; backface-visibility: hidden; visibility: hidden;
               transform: rotateY(calc(var(--k) * 90deg)) translateZ(calc(var(--rw) / -2)); }
 .hroom-wall.seen { visibility: visible; }
 .hroom-wall:not(.facing) { pointer-events: none; }
@@ -214,12 +214,18 @@
 .hroom-box.settled { perspective: none; }
 .hroom-box.settled .hroom-turn { transform: none; transition: none; transform-style: flat; }
 .hroom-box.settled .hroom-wall.facing { transform: none; }
-.hroom-art, .hroom-art svg { display: block; width: 100%; height: 100%; }
-.hroom-turn-btn { position: absolute; z-index: 2; top: 50%; transform: translateY(-50%); width: 46px; height: 46px; border-radius: 50%; cursor: pointer;
+.hroom-art { position: absolute; left: 0; right: 0; top: 33.3333%; height: 33.3333%; }
+.hroom-art svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.hroom-back { position: absolute; z-index: 3; top: 12px; left: 12px; padding: 8px 16px; border-radius: 999px; cursor: pointer; border: 3px solid #111;
+              background: rgba(255, 230, 239, .94); color: #5b2f7a; font: 700 15px var(--comic); box-shadow: 3px 3px 0 #111; }
+.hroom-back:hover { background: #fff27a; }
+.hroom-name { position: absolute; z-index: 2; left: 50%; bottom: 18px; transform: translateX(-50%); margin: 0; padding: 8px 18px; border-radius: 999px;
+              background: rgba(40, 20, 50, .7); color: #ffe6ef; font: italic 700 15px/1.2 var(--comic); pointer-events: none; white-space: nowrap; }
+.hroom-turn-btn { position: absolute; z-index: 2; top: 50%; transform: translateY(-50%); width: 54px; height: 54px; border-radius: 50%; cursor: pointer;
                   border: 3px solid #111; background: rgba(255, 230, 239, .92); color: #5b2f7a; font: 700 28px/1 var(--comic); box-shadow: 3px 3px 0 #111; }
-.hroom-turn-btn.left { left: 10px; } .hroom-turn-btn.right { right: 10px; }
+.hroom-turn-btn.left { left: 14px; } .hroom-turn-btn.right { right: 14px; }
 .hroom-turn-btn:hover { background: #fff27a; }
-.hroom-compass { position: absolute; z-index: 2; top: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; padding: 4px 8px; border-radius: 999px;
+.hroom-compass { position: absolute; z-index: 2; top: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; padding: 4px 8px; border-radius: 999px;
                  background: rgba(40, 20, 50, .6); }
 .hroom-compass button { display: flex; align-items: center; gap: 6px; padding: 4px 10px; border: 0; border-radius: 999px; cursor: pointer;
                         background: transparent; color: #ffe6ef; font: 700 13px var(--comic); opacity: .75; }
@@ -239,7 +245,7 @@
 @keyframes map-pop { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: none; } }
 .map-cloud { animation: map-cloud var(--t) linear var(--d) infinite; }
 @keyframes map-cloud { from { transform: translateX(calc(-160px - var(--x))); } to { transform: translateX(calc(1100px - var(--x))); } }
-@media (max-width: 520px) { .hroom-turn-btn { width: 36px; height: 36px; font-size: 22px; } .hroom-compass button span { display: none; } .hroom-compass button { padding: 5px 7px; }
+@media (max-width: 520px) { .hroom-turn-btn { top: auto; bottom: 64px; transform: none; width: 46px; height: 46px; font-size: 24px; } .hroom-compass { top: 60px; } .hroom-compass button span { display: none; } .hroom-compass button { padding: 5px 7px; }
   .map-card { padding: 8px 8px 0; } .map-line { font-size: 14px; } .map-zoom { top: 5px; right: 5px; gap: 4px; } .map-zoom button { width: 30px; height: 30px; font-size: 17px; } }
 @media (prefers-reduced-motion: reduce) { .map-house, .map-cloud, .hroom-lyrics { animation: none; } .hroom-turn { transition: none; } }
 

@@ -13,6 +13,8 @@ Follows `map-plan.md`. From the user:
 | **Door** (behind) | Her door with a "♪ Hannah ♪" plaque; a wardrobe with a hat box ✱; her scarf on a hook ✱; a corkboard of concert tickets ✱; a beanbag ✱ |
 | **Window** (right) | The window with the weather; her bed with the bunny; a nightstand with a lamp, her phone and an alarm clock; a rug |
 
+Round 3, from the user ("make her room full screen too, just like Gab's; like a new page, but in Hannah's house"): her room fills the screen like Gab's room. "‹ Back to the map" sits top left, the compass on top, ‹ › at the sides, the wall's name at the bottom; on phones each wall shows its middle part.
+
 The clickable things are still to come.
 
 What we know she likes: **singing**. Everything else below is my guess and is marked ✱. Change or drop it. The questions at the end decide the rest.

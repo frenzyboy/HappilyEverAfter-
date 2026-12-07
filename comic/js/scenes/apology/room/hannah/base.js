@@ -9,6 +9,7 @@
 class HannahWallScene extends RoomWallScene {
   static size = [1100, 620];
   static label = 'Wall';
+  static focus = [0, 1100];   // the part kept on tall screens (phones): x from, x to
   static FLOOR = 470;
 
   get colors() {
@@ -28,18 +29,18 @@ class HannahWallScene extends RoomWallScene {
   /** Wall, wainscot, floor and a few note decals (decals: [[x, y, rotate], …]). They run past the edges for the turn. */
   herShell(c, decals = []) {
     const F = HannahWallScene.FLOOR;
-    return `<rect x="-300" y="-300" width="1700" height="${F + 300}" fill="${c.wall}"/>`
-      + `<rect x="-300" y="${F - 90}" width="1700" height="90" fill="${c.wall2}"/>`
-      + `<rect x="-300" y="${F - 94}" width="1700" height="6" fill="${c.trim}"/>`
-      + `<rect x="-300" y="${F - 6}" width="1700" height="8" fill="#00000040"/>`
-      + `<rect x="-300" y="${F}" width="1700" height="400" fill="${c.floor}"/>`
-      + `<path d="M-300 ${F + 50} H1400 M-300 ${F + 100} H1400" stroke="#00000018" stroke-width="2"/>`
+    return `<rect x="-3000" y="-3000" width="7100" height="${F + 3000}" fill="${c.wall}"/>`
+      + `<rect x="-3000" y="${F - 90}" width="7100" height="90" fill="${c.wall2}"/>`
+      + `<rect x="-3000" y="${F - 94}" width="7100" height="6" fill="${c.trim}"/>`
+      + `<rect x="-3000" y="${F - 6}" width="7100" height="8" fill="#00000040"/>`
+      + `<rect x="-3000" y="${F}" width="7100" height="3000" fill="${c.floor}"/>`
+      + `<path d="M-3000 ${F + 50} H4100 M-3000 ${F + 100} H4100" stroke="#00000018" stroke-width="2"/>`
       + decals.map(([x, y, r], i) =>
         `<text x="${x}" y="${y}" font-size="${i % 2 ? 26 : 32}" fill="${c.trim}" opacity=".35" text-anchor="middle" transform="rotate(${r} ${x} ${y})">${i % 2 ? '♫' : '♪'}</text>`).join('');
   }
 
   /** A dim blue veil over the whole wall at night (the lamps' glows sit under it, so they still read warm). */
-  nightVeil() { return this.night ? '<rect x="-300" y="-300" width="1700" height="1220" fill="#0b0f2a" opacity=".12"/>' : ''; }
+  nightVeil() { return this.night ? '<rect x="-3000" y="-3000" width="7100" height="7000" fill="#0b0f2a" opacity=".12"/>' : ''; }
 
   /** The framed record on the wall. */
   vinyl(x, y, c) {

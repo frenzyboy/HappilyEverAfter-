@@ -3,6 +3,7 @@
    a framed page of sheet music and a plant. */
 class HannahDeskWall extends HannahWallScene {
   static label = 'Desk';
+  static focus = [70, 700];
   static alt = "Hannah's desk with a lamp, a notebook of lyrics and a mirror with photo strips, a shelf of CDs and a framed page of music.";
 
   #desk(x, c) {
