@@ -70,7 +70,10 @@ class HannahDeskWall extends HannahWallScene {
       + `<circle cx="${cx}" cy="${y - 20}" r="9" fill="#1b1922" stroke="#666" stroke-width="1.4"/>`
       + `<circle cx="${cx - 3}" cy="${y - 23}" r="3" fill="#9fd4ff" opacity=".8"/>`
       + `<rect x="${cx + 18}" y="${y - 37}" width="8" height="5" rx="1" fill="#fff6c4" stroke="#111" stroke-width=".8"/>`;
-    return this.button('camera', "Look at Hannah's camera", art, { cls: 'svg-camera' });
+    // a big see-through tap area round it (the camera itself is small on phones), and a twinkle so it reads as clickable
+    const hit = `<rect x="${cx - 50}" y="${y - 92}" width="100" height="122" fill="#fff" fill-opacity="0"/>`;
+    const spark = this.anim('twinkle', this.text(cx + 36, y - 50, '✦', { size: 20, fill: '#fff27a', anchor: 'middle' }), { dur: 1.6 });
+    return this.button('camera', "Look at Hannah's camera", hit + art + spark, { cls: 'svg-camera' });
   }
 
   /** A framed page of sheet music. */
