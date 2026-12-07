@@ -8,7 +8,8 @@ class AvataaarsStyle extends AvatarStyle {
     sad:     { eyes: 'default',   eyebrows: 'sadConcernedNatural',  mouth: 'sad' },
     calm:    { eyes: 'closed',    eyebrows: 'defaultNatural',       mouth: 'twinkle' },
     wow:     { eyes: 'surprised', eyebrows: 'raisedExcitedNatural', mouth: 'disbelief' },
-    love:    { eyes: 'hearts',    eyebrows: 'raisedExcitedNatural', mouth: 'smile' }
+    love:    { eyes: 'hearts',    eyebrows: 'raisedExcitedNatural', mouth: 'smile' },
+    sick:    { eyes: 'closed',    eyebrows: 'sadConcernedNatural',  mouth: 'concerned' }
   };
 
   constructor() {

@@ -8,6 +8,8 @@
 class HannahRoom extends RoomOverlay {
   static WALLS = () => [HannahStageWall, HannahDeskWall, HannahDoorWall, HannahWindowWall];   // front, left, back, right
   static LINE = "Hannah's room ♪";
+  /** How Hannah is now ('sick': in bed with a fever). The walls draw her that way; the room opens facing her. */
+  static STATUS = 'sick';
 
   constructor() {
     super();
@@ -33,8 +35,9 @@ class HannahRoom extends RoomOverlay {
     </div>`;
   }
 
-  bind(root, { sound } = {}) {
+  bind(root, { sound, redraw } = {}) {
     this.sound = sound;
+    this.redraw = redraw;
     this.attach(root.querySelector('.hroom'), { ArrowLeft: () => this.turn(1), ArrowRight: () => this.turn(-1) });
     this.box = this.el.querySelector('.hroom-box');
     this.turnEl = this.el.querySelector('.hroom-turn');
@@ -48,13 +51,16 @@ class HannahRoom extends RoomOverlay {
 
   /** from: her house on the map. state: { mood, night, weather }. Opens facing her stage. */
   open(from, { mood, night, weather }) {
-    const args = { mood, night, weather, lilies: Room.progress >= 2 };
+    const args = { mood, night, weather, lilies: Room.progress >= 2, status: HannahRoom.STATUS };
     this.el.querySelectorAll('.hroom-wall').forEach(w => {
       const W = this.walls[+w.dataset.k];
       w.querySelector('.hroom-art').innerHTML = new W(args).render(W.alt).replace('role="img"', 'role="group"');
     });
-    this.face = 0;
-    this.angle = 0;
+    this.redraw?.(this.el);   // her avatar
+    // face the wall she is on (her bed, by the window), else the stage
+    const k = Math.max(0, this.walls.findIndex(W => W.hasHer)), n = this.walls.length;
+    this.face = k;
+    this.angle = k === n - 1 ? 90 : -90 * k;
     this.reveal(from, this.box);
     this.#size();
     this.#fit();
@@ -113,7 +119,8 @@ class HannahRoom extends RoomOverlay {
       this.settleTimer = setTimeout(() => this.#settle(), 1000);
     }
     this.el.querySelectorAll('[data-face]').forEach(b => b.setAttribute('aria-current', String(+b.dataset.face === this.face)));
-    this.line.textContent = `${HannahRoom.LINE} ${this.walls[this.face].label}`;
+    const W = this.walls[this.face], note = W.note?.(HannahRoom.STATUS);
+    this.line.textContent = `${HannahRoom.LINE} ${W.label}${note ? ` · ${note}` : ''}`;
   }
 
   /** After a turn only the wall faced stays drawn, and it lies flat (browsers don't hit-test well inside 3D). */

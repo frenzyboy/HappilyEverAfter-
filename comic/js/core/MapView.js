@@ -37,7 +37,7 @@ class MapView extends RoomOverlay {
   }
 
   /** sound: the reader's Sound. */
-  bind(root, { sound } = {}) {
+  bind(root, { sound, redraw } = {}) {
     this.sound = sound;
     const pan = (dx, dy) => () => this.#set({ ...this.view, x: this.view.x + dx * this.view.w / 6, y: this.view.y + dy * this.view.h / 6 });
     this.attach(root.querySelector('.map-view'), {
@@ -47,7 +47,7 @@ class MapView extends RoomOverlay {
     this.art = this.el.querySelector('.map-art');
     this.line = this.el.querySelector('.map-line');
     this.visit = this.el.querySelector('.map-visit');
-    this.hannah.bind(root, { sound });
+    this.hannah.bind(root, { sound, redraw });
     this.visit.addEventListener('click', () => this.picked && this.hannah.open(this.picked, this.state));
     this.el.querySelectorAll('[data-zoom]').forEach(b => b.addEventListener('click', () => {
       const z = b.dataset.zoom;

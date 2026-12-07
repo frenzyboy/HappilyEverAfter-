@@ -7,7 +7,8 @@ class OpenPeepsStyle extends AvatarStyle {
     sad:     'solemn',
     calm:    'calm',
     wow:     'awe',
-    love:    'lovingGrin1'
+    love:    'lovingGrin1',
+    sick:    'tired'
   };
 
   constructor() {

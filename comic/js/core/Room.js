@@ -224,7 +224,7 @@ class Room {
     this.radio.autoplay();
     this.feeder?.bind(this.slide, { sound });
     this.el.querySelector('[data-feed]')?.addEventListener('click', e => this.feeder.open(e.currentTarget, { mood: this.mood, night: this.night }));
-    this.map.bind(this.slide, { sound });
+    this.map.bind(this.slide, { sound, redraw });
     this.el.querySelector('[data-map]').addEventListener('click', e => this.map.open(e.currentTarget, { mood: this.mood, night: this.night, weather: this.weather }));
     // every button drawn in the walls
     this.el.addEventListener('click', e => this.#act(e.target.closest('[data-act]')));

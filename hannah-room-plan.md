@@ -15,6 +15,8 @@ Follows `map-plan.md`. From the user:
 
 Round 3, from the user ("make her room full screen too, just like Gab's; like a new page, but in Hannah's house"): her room fills the screen like Gab's room. "‹ Back to the map" sits top left, the compass on top, ‹ › at the sides, the wall's name at the bottom; on phones each wall shows its middle part.
 
+Round 4, from the user ("add Hannah in her house, her current status is sick"): Hannah is in bed on the Window wall, sick: eyes shut, fevered cheeks, a cold towel on her forehead, a thermometer, the blanket pulled up, an "achoo!" now and then; medicine, a glass of water, tissues and a "Get well soon ♥" card ✱ on the nightstand, used tissues on the floor. The room now opens facing her. Her status is one setting (`HannahRoom.STATUS`) so it can change when she's better.
+
 The clickable things are still to come.
 
 What we know she likes: **singing**. Everything else below is my guess and is marked ✱. Change or drop it. The questions at the end decide the rest.

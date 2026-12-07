@@ -50,6 +50,10 @@ class SharedDefs {
     <g id="f-calm">
       <path d="M37 46 Q41 50 45 46 M55 46 Q59 50 63 46 M44 56 Q50 61 56 56" stroke="#222" stroke-width="2" stroke-linecap="round" fill="none"/>
     </g>
+    <g id="f-sick">
+      <path d="M37 47 Q41 50 45 47 M55 47 Q59 50 63 47 M37 41 L45 39 M55 39 L63 41 M44 59 Q47 56 50 59 Q53 62 56 59" stroke="#222" stroke-width="2" stroke-linecap="round" fill="none"/>
+      <ellipse cx="36" cy="54" rx="5" ry="3" fill="#ff8fa3" opacity=".7"/><ellipse cx="64" cy="54" rx="5" ry="3" fill="#ff8fa3" opacity=".7"/>
+    </g>
     <g id="f-wow">
       <circle cx="41" cy="46" r="3.3" fill="#222"/><circle cx="59" cy="46" r="3.3" fill="#222"/>
       <ellipse cx="50" cy="58" rx="3.5" ry="4.5" fill="#222"/>

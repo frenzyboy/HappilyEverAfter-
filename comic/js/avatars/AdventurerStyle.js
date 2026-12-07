@@ -8,7 +8,8 @@ class AdventurerStyle extends AvatarStyle {
     sad:     { eyes: 'variant16', eyebrows: 'variant14', mouth: 'variant04' },
     calm:    { eyes: 'variant20', eyebrows: 'variant12', mouth: 'variant02' },
     wow:     { eyes: 'variant23', eyebrows: 'variant12', mouth: 'variant07' },
-    love:    { eyes: 'variant23', eyebrows: 'variant12', mouth: 'variant27', blush: true }
+    love:    { eyes: 'variant23', eyebrows: 'variant12', mouth: 'variant27', blush: true },
+    sick:    { eyes: 'variant20', eyebrows: 'variant14', mouth: 'variant04', blush: true }   // eyes shut, worried brows, fevered cheeks
   };
 
   constructor() {
