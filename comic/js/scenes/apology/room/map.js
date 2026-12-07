@@ -4,7 +4,8 @@
    Gab's house with a pin, and far from it, across the main road, Hannah's (she loves singing: a pink house,
    a record for a window, notes rising, a microphone in the yard). The same houses every time (a seeded list).
    Mood: 1 grey, 2 warming, 3 full colour; at night everything darkens, windows and street lamps light up.
-   Nothing is clickable yet: each house is <g class="map-house" data-house="N"> so it can become a button later.
+   Every house is a button (.map-spot, data-house, data-name, data-note, data-at: its middle on the map);
+   MapView zooms to the one clicked and shows its name and note.
    args: { mood, night } from Room. */
 class MapScene extends RoomWallScene {
   static size = [900, 560];
@@ -114,15 +115,29 @@ class MapScene extends RoomWallScene {
     ].join('');
   }
 
+  static NOTES = {
+    gab: "Gab's house. Where I sit and write to you.",
+    hannah: "Hannah's house ♪ Where the singing comes from.",
+    house: "A neighbour's house. Nothing here yet…"
+  };
+
+  /** A house you can click: MapView reads its data. tab: reachable by Tab (only the two that matter). */
+  spot(id, name, note, x, y, markup, { cls = '', tab = false } = {}) {
+    const e = Svg.esc;
+    return `<g class="map-spot ${cls}" data-house="${e(id)}" data-name="${e(name)}" data-note="${e(note)}" data-at="${x.toFixed(0)} ${y.toFixed(0)}"`
+      + ` role="button" tabindex="${tab ? 0 : -1}" aria-label="${e(name)}">${markup}</g>`;
+  }
+
   /** Gab's house: bigger, his roof colour, a pin with a heart bobbing over it and its name under it. */
   #home(x, y, c) {
     const label = "GAB'S HOUSE", lw = 104;
     const pin = `<path d="M${x} ${y - 66} c-14 -16 -16 -22 -16 -30 a16 16 0 0 1 32 0 c0 8 -2 14 -16 30z" fill="${c.pin}" stroke="#111" stroke-width="2"/>`
       + this.text(x, y - 90, '♥', { size: 18, display: true, fill: '#fff', anchor: 'middle' });
-    return `<g class="map-home"><g transform="translate(${x} ${y})">${this.#house(c.walls[0], c.home, c.glass, { lit: true, scale: 1.45 })}</g>`
+    return this.spot('gab', "Gab's house", MapScene.NOTES.gab, x, y - 30,
+      `<g transform="translate(${x} ${y})">${this.#house(c.walls[0], c.home, c.glass, { lit: true, scale: 1.45 })}</g>`
       + this.anim('bob', pin, { dur: 1.6 })
       + `<rect x="${x - lw / 2}" y="${y + 6}" width="${lw}" height="22" rx="11" fill="#fff6e8" stroke="#111" stroke-width="1.8"/>`
-      + this.text(x, y + 23, label, { size: 15, display: true, fill: '#a3304b', anchor: 'middle', spacing: 1 }) + '</g>';
+      + this.text(x, y + 23, label, { size: 15, display: true, fill: '#a3304b', anchor: 'middle', spacing: 1 }), { cls: 'map-home', tab: true });
   }
 
   /** Hannah's house: she loves singing. A pink house, a purple roof with a round window like a record,
@@ -154,9 +169,9 @@ class MapScene extends RoomWallScene {
     const notes = ['♪', '♫', '♪', '♬'].map((n, i) => this.anim('float',
       this.text(x + 17 + (i % 2 ? 9 : -2), y - 68, n, { size: 17, display: true, fill: c.note, anchor: 'middle' }), { dur: 3.2, delay: i * 0.8 })).join('');
     const label = "HANNAH'S HOUSE ♪", lw = 136;
-    return `<g class="map-hers">${notes}${house}${mic}`
+    return this.spot('hannah', "Hannah's house", MapScene.NOTES.hannah, x + 8, y - 30, notes + house + mic
       + `<rect x="${x - lw / 2}" y="${y + 6}" width="${lw}" height="22" rx="11" fill="#fff6e8" stroke="${ink}" stroke-width="1.8"/>`
-      + this.text(x, y + 23, label, { size: 15, display: true, fill: '#8e5bd0', anchor: 'middle', spacing: 1 }) + '</g>';
+      + this.text(x, y + 23, label, { size: 15, display: true, fill: '#8e5bd0', anchor: 'middle', spacing: 1 }), { cls: 'map-hers', tab: true });
   }
 
   /** The houses (and a few trees) along the top and bottom of a block. n: the next house number. */
@@ -176,7 +191,8 @@ class MapScene extends RoomWallScene {
         const pick = a => a[Math.floor(rand() * a.length)];
         const house = this.#house(pick(c.walls), pick(c.roofs), c.glass, { lit: rand() < 0.6 });
         const d = (0.35 + (row * 2 + line) * 0.07 + i * 0.02).toFixed(2);
-        out += `<g transform="translate(${hx.toFixed(1)} ${by})"><g class="map-house" data-house="${n.i++}" style="--d:${d}s">${house}</g></g>`;
+        out += `<g transform="translate(${hx.toFixed(1)} ${by})">${this.spot(String(n.i++), "A neighbour's house", MapScene.NOTES.house, hx, by - 18,
+          `<g class="map-house" style="--d:${d}s">${house}</g>`)}</g>`;
       }
     });
     if (home) out += this.#home(start + step * 1.5, lines[1], c);

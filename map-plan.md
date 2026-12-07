@@ -54,10 +54,21 @@ From the user: "Make one house for Hannah, far from Gab's house… the design is
 - Music notes (♪ ♫ ♬) rising from the chimney, one after another; a microphone on its stand in the yard ✱.
 - Label "HANNAH'S HOUSE ♪". Follows the mood and night like the rest. Not clickable yet.
 
+### 5. Zoom and click (added)
+
+From the user: "Make the map zoomable and clickable."
+
+- **Zoom:** mouse wheel (round the pointer), pinch on phones, + − ⟲ buttons top right of the map, or the + − 0 keys. 1× to 5×. Drag (or the arrow keys) to move round once zoomed in.
+- **Click a house:** the map glides in on it, the house glows yellow, and the line under the map says whose it is ✱:
+  - Gab's house: "Where I sit and write to you."
+  - Hannah's house: "Where the singing comes from." (a little chime)
+  - Any other house: "A neighbour's house. Nothing here yet…"
+- The hint line before a pick: "Scroll or pinch to zoom, drag to move, tap a house." ✱
+
 ## Not in this round
 
-- Clicking houses (later: each house opens something, e.g. Hannah's house, a memory, a photo).
-- Pan / zoom, a real map, live location.
+- Houses opening something bigger (a memory, a photo, a scene).
+- A real map, live location.
 - No changes to `story.md` / `script.md` (room changes are apology book only).
 
 ## Checking
