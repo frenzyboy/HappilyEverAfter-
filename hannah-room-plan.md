@@ -4,6 +4,8 @@ Follows `map-plan.md`. From the user:
 
 > Make a plan for what Hannah's room looks like.
 
+**Built** (round 1) with the defaults: the room is empty (A), one wall, Gab's lilies on her desk after the surprise, no song yet. The clickable things are still to come.
+
 What we know she likes: **singing**. Everything else below is my guess and is marked ✱. Change or drop it. The questions at the end decide the rest.
 
 ## How she gets there

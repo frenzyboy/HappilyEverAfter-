@@ -14,7 +14,7 @@ class RoomOverlay {
     el.addEventListener('click', e => { if (e.target === el) this.close(); });
     el.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => this.close()));
     document.addEventListener('keydown', e => {
-      if (!this.isOpen) return;
+      if (!this.isOpen || this.child?.isOpen) return;   // one opened over this one takes the keys
       const fn = { Escape: () => this.close(), ...keys }[e.key];
       if (fn && !(e.target.matches?.('input, textarea') && e.key !== 'Escape')) { e.preventDefault(); e.stopImmediatePropagation(); fn(); }
     });

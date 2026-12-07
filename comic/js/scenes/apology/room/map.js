@@ -5,7 +5,7 @@
    a record for a window, notes rising, a microphone in the yard). The same houses every time (a seeded list).
    Mood: 1 grey, 2 warming, 3 full colour; at night everything darkens, windows and street lamps light up.
    Every house is a button (.map-spot, data-house, data-name, data-note, data-at: its middle on the map);
-   MapView zooms to the one clicked and shows its name and note.
+   MapView zooms to the one clicked and shows its name and note; data-visit (Hannah's) adds a button into the house.
    args: { mood, night } from Room. */
 class MapScene extends RoomWallScene {
   static size = [900, 560];
@@ -122,9 +122,9 @@ class MapScene extends RoomWallScene {
   };
 
   /** A house you can click: MapView reads its data. tab: reachable by Tab (only the two that matter). */
-  spot(id, name, note, x, y, markup, { cls = '', tab = false } = {}) {
+  spot(id, name, note, x, y, markup, { cls = '', tab = false, visit = '' } = {}) {
     const e = Svg.esc;
-    return `<g class="map-spot ${cls}" data-house="${e(id)}" data-name="${e(name)}" data-note="${e(note)}" data-at="${x.toFixed(0)} ${y.toFixed(0)}"`
+    return `<g class="map-spot ${cls}" data-house="${e(id)}" data-name="${e(name)}" data-note="${e(note)}" data-at="${x.toFixed(0)} ${y.toFixed(0)}"${visit ? ` data-visit="${e(visit)}"` : ''}`
       + ` role="button" tabindex="${tab ? 0 : -1}" aria-label="${e(name)}">${markup}</g>`;
   }
 
@@ -171,7 +171,7 @@ class MapScene extends RoomWallScene {
     const label = "HANNAH'S HOUSE ♪", lw = 136;
     return this.spot('hannah', "Hannah's house", MapScene.NOTES.hannah, x + 8, y - 30, notes + house + mic
       + `<rect x="${x - lw / 2}" y="${y + 6}" width="${lw}" height="22" rx="11" fill="#fff6e8" stroke="${ink}" stroke-width="1.8"/>`
-      + this.text(x, y + 23, label, { size: 15, display: true, fill: '#8e5bd0', anchor: 'middle', spacing: 1 }), { cls: 'map-hers', tab: true });
+      + this.text(x, y + 23, label, { size: 15, display: true, fill: '#8e5bd0', anchor: 'middle', spacing: 1 }), { cls: 'map-hers', tab: true, visit: 'Visit her room ♪' });
   }
 
   /** The houses (and a few trees) along the top and bottom of a block. n: the next house number. */

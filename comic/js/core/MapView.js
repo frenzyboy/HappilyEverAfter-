@@ -2,13 +2,19 @@
    The drawing is MapScene (js/scenes/apology/room/map.js), in the room's mood and day/night.
    Zoom: the wheel (round the pointer), a pinch, the + − ⟲ buttons or the + − 0 keys; drag (or the arrow keys)
    to move round once zoomed in. Zooming changes the SVG's viewBox, so the drawing stays sharp.
-   Every house is a button (.map-spot): a click zooms to it, marks it (.picked) and shows its name and note. */
+   Every house is a button (.map-spot): a click zooms to it, marks it (.picked) and shows its name and note.
+   A house with data-visit (Hannah's) also gets a button that opens HannahRoom over the map. */
 class MapView extends RoomOverlay {
   static W = 900;
   static H = 560;
   static MIN = 180;        // the narrowest view (5× zoom)
   static CLOSE = 300;      // the view's width when flying to a house
   static HINT = 'Scroll or pinch to zoom, drag to move, tap a house.';
+
+  constructor() {
+    super();
+    this.hannah = this.child = new HannahRoom();
+  }
 
   render() {
     return `<div class="room-overlay map-view" hidden role="dialog" aria-label="The map of the neighbourhood">
@@ -23,10 +29,11 @@ class MapView extends RoomOverlay {
         </div>
         <div class="map-bar">
           <p class="map-line" aria-live="polite"></p>
+          <button type="button" class="map-visit" hidden></button>
           <button type="button" class="map-close" data-close>✕ Close</button>
         </div>
       </div>
-    </div>`;
+    </div>${this.hannah.render()}`;
   }
 
   /** sound: the reader's Sound. */
@@ -39,6 +46,9 @@ class MapView extends RoomOverlay {
     });
     this.art = this.el.querySelector('.map-art');
     this.line = this.el.querySelector('.map-line');
+    this.visit = this.el.querySelector('.map-visit');
+    this.hannah.bind(root, { sound });
+    this.visit.addEventListener('click', () => this.picked && this.hannah.open(this.picked, this.state));
     this.el.querySelectorAll('[data-zoom]').forEach(b => b.addEventListener('click', () => {
       const z = b.dataset.zoom;
       if (z === 'reset') { this.#fly(this.#whole()); this.#unpick(); } else this.#zoom(z === 'in' ? 1.6 : 1 / 1.6);
@@ -58,12 +68,14 @@ class MapView extends RoomOverlay {
     });
   }
 
-  /** Open from the map button, drawn in the room's mood and day/night now, showing the whole map. */
-  open(from, { mood, night }) {
+  /** Open from the map button, drawn in the room's mood, day/night and weather now, showing the whole map. */
+  open(from, { mood, night, weather }) {
+    this.state = { mood, night, weather };
     this.art.innerHTML = new MapScene({ mood, night }).render(MapScene.alt);
     this.svg = this.art.querySelector('svg');
     this.picked = null;
     this.line.textContent = MapView.HINT;
+    this.visit.hidden = true;
     this.#set(this.#whole());
     this.reveal(from, this.el.querySelector('.map-card'));
     this.sound?.play('rustle');
@@ -72,6 +84,7 @@ class MapView extends RoomOverlay {
 
   close(animate) {
     cancelAnimationFrame(this.flying);
+    this.hannah.close(false);
     super.close(animate);
   }
 
@@ -170,6 +183,7 @@ class MapView extends RoomOverlay {
     this.picked?.classList.remove('picked');
     this.picked = null;
     this.line.textContent = MapView.HINT;
+    this.visit.hidden = true;
   }
 
   /** A house was clicked: fly to it, mark it, say whose it is. */
@@ -180,6 +194,8 @@ class MapView extends RoomOverlay {
     const [x, y] = s.dataset.at.split(' ').map(Number), w = Math.min(this.view.w, MapView.CLOSE), h = w * MapView.H / MapView.W;
     this.#fly({ x: x - w / 2, y: y - h / 2, w });
     this.line.innerHTML = `<b>${Svg.esc(s.dataset.name)}</b> · ${Svg.esc(s.dataset.note.replace(new RegExp(`^${s.dataset.name}[.♪ ]*`), ''))}`;
+    this.visit.hidden = !s.dataset.visit;
+    this.visit.textContent = s.dataset.visit || '';
     this.sound?.play(s.dataset.house === 'hannah' ? 'chime' : 'click');
   }
 }
