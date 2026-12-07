@@ -26,11 +26,13 @@ class RoomOverlay {
     if (this.reduce || !from || !target?.animate) return;
     const a = from.getBoundingClientRect(), b = target.getBoundingClientRect();
     const dx = a.left + a.width / 2 - (b.left + b.width / 2), dy = a.top + a.height / 2 - (b.top + b.height / 2);
-    target.animate([
+    const zoom = target.animate([
       { transform: `translate(${dx}px, ${dy}px) scale(${Math.max(0.05, a.width / b.width)}, ${Math.max(0.05, a.height / b.height)})`, opacity: 0.4 },
       { transform: 'none', opacity: 1 }
     ], { duration: 650, easing: 'cubic-bezier(.5, 0, .2, 1)' });
-    this.el.animate([{ backgroundColor: 'rgba(10, 8, 14, 0)' }, { backgroundColor: getComputedStyle(this.el).backgroundColor }], { duration: 450 });
+    const fade = this.el.animate([{ backgroundColor: 'rgba(10, 8, 14, 0)' }, { backgroundColor: getComputedStyle(this.el).backgroundColor }], { duration: 450 });
+    // make sure the zoom ends: while it runs the browser hit-tests the scaled-down card, so clicks inside it miss
+    setTimeout(() => { zoom.finish(); fade.finish(); }, 700);
   }
 
   close(animate = true) {

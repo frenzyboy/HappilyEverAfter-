@@ -71,7 +71,11 @@ class HannahRoom extends RoomOverlay {
     const k = Math.max(0, this.walls.findIndex(W => W.hasHer)), n = this.walls.length;
     this.face = k;
     this.angle = k === n - 1 ? 90 : -90 * k;
-    this.reveal(from, this.box);
+    // fade in, not zoom: a transform animation on the 3D box leaves the browser hit-testing a tiny, scaled-down
+    // room (the camera and anything else on the walls couldn't be clicked), so the box itself never animates
+    this.el.hidden = false;
+    if (!this.reduce && this.el.animate) this.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' });
+    setTimeout(() => this.box.getAnimations().forEach(a => a.finish?.()), 500);
     this.#size();
     this.#fit();
     this.#place(false);
