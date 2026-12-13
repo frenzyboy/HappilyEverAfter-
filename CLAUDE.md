@@ -9,7 +9,7 @@ A short story, *Happily Ever After?* (Gab and Hannah), written part by part with
 - `story.md` is the prose: the source of truth for the story text, one `## Part N` section per part.
 - **Every change goes into all three: `story.md`, `script.md` and the comic** (the user asked for this). Never change one without the others.
 - `comic-style.md` is the style guide (cast looks, colour moods, motifs, panel sizes, lettering, motion). Follow it for every new or revised page, and update it when a new convention is set.
-- `script.md` is the comic script (pages, panels, captions, dialogue). The comic follows it; `comic-plan.md` is the rebuild plan. Built from the script: Parts 1–5 (pages 1–25). Part 6 is still an older one-page version to be rebuilt.
+- `script.md` is the comic script (pages, panels, captions, dialogue). The comic follows it; `comic-plan.md` is the rebuild plan. Built from the script: Parts 1–6 (pages 1–30). Part 7 (The Calls) is still an older one-page version to be rebuilt.
 - `comic/` is the web comic: plain HTML/CSS/JS with no build step or dependencies to install. Open `comic/index.html` directly in a browser.
 
 ## Apology book (current focus)

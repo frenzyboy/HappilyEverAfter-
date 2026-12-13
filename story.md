@@ -82,6 +82,38 @@ She laughed, but he could hear that she was smiling. When the call ended, his ro
 
 ## Part 6
 
+The next day, Gab joined the room on Discord, and she was there. Her name glowed at the top of the list.
+
+"Hello, Cel..." He stopped. "W-wait, what was your name again? I can't pronounce it. Hahaha. Sorry, but hello to you!"
+
+She turned on her mic. "It's Celestia! Hahahaha."
+
+"Ayy, hahahaha. I can't pronounce it."
+
+Then, as always, his questions came all at once. "By the way, where are you from? How old are you? Are you still studying, or are you already working? Do you play Dota too?"
+
+"Yaaah! Calm down first!" she laughed. "One question at a time, please. You're asking so many questions. I'm not applying for a job here. Hahahaha."
+
+"Ayy, you're right. Sorry, hehe." He couldn't help it. "But how old are you?"
+
+"I'm already 20. Why?"
+
+"Nothing! So what do you usually do here? How's Discord been for you so far?"
+
+"Nothing much. I just raid random rooms." She waited a beat. "Just kidding. I'm just exploring, so I left my friends for a while. Haha."
+
+Gab laughed out loud. "Ayy, hahaha! So now we're having a random chat."
+
+"Hey! What game is that? Is that ML?"
+
+He laughed again. "It's Dota."
+
+"Ayy, sorry! I thought it was ML because they look alike. Hahahaha. By the way, your character is so cute! I think there's a hero like that in ML."
+
+And then she was off, rambling about one random thing after another. Gab just listened, grinning at his screen.
+
+## Part 7
+
 Soon they were chatting every day, and before long, they started calling each other.
 
 It never felt strange to him. If anything, it made him even happier, because she loved to talk. She told him about her day, the little things that made her laugh, and the songs she was practising. He listened to all of it, glad just to hear someone's voice on the other end.

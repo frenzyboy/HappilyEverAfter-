@@ -520,18 +520,105 @@ The grid starts to loosen: panels tilt, overlap and warm in colour as the page g
 - CAPTION: When the call ended, his room was quiet again.
 - CAPTION: This time, it didn't feel empty.
 
-## Part 6: The Calls
+## Part 6: Celestia
+
+*The next day, on Discord. He can't pronounce her name, asks everything at once, and she calls his Dota "ML". She starts rambling, and he just listens.*
+
+### Page 26 (title page)
+
+**Panel 1 (full page).** Gab's monitor: the Discord voice room. His name, and below it a gold name that glows: Celestia. A little mic icon beside it, muted.
+
+- CAPTION: The next day, she was there.
+- SUBTITLE: Part 6: Celestia
+
+### Page 27
+
+**Panel 1.** Gab at his desk, headset on, squinting at the name on screen.
+
+- GAB: Hello, Cel… w-wait, what was your name again? I can't pronounce it, hahaha. Sorry, but hello to you!
+
+**Panel 2.** Close on her name: the mic icon turns green with a click. Her gold balloon.
+
+- SFX: CLICK
+- HANNAH: It's Celestia! HAHAHAHA.
+
+**Panel 3.** Gab laughing, hand on the back of his head.
+
+- GAB: Ayy, hahahaha, I can't pronounce it.
+
+### Page 28
+
+**Panel 1 (wide).** Rapid fire: Gab's questions pop one after another, piling up.
+
+- GAB: Btw, where are you from?
+- GAB: How old are you?
+- GAB: Still studying or already working?
+- GAB: Do you play Dota too?
+
+**Panel 2.** Hannah in her room on her headset, hands up.
+
+- HANNAH: Yaaah!! Calm down first! One question at a time, please!
+- HANNAH: I'm not applying for a job here, HAHAHAHA.
+
+**Panel 3.** Gab, sheepish, then sneaking one more in.
+
+- GAB: Ayy, you're right. Sorry, hehe.
+- GAB: …But how old are you?
+
+**Panel 4.** Hannah, an eyebrow up.
+
+- HANNAH: I'm already 20, why?
+
+### Page 29
+
+**Panel 1.** Gab, quickly changing the subject.
+
+- GAB: Nothing! So what do you usually do here? How's Discord so far?
+
+**Panel 2.** Hannah, a mischievous grin.
+
+- HANNAH: Nothing much. I just raid random rooms.
+- HANNAH: JK! I'm just exploring. I left my friends for a while, haha.
+
+**Panel 3.** Gab laughs out loud.
+
+- SFX: HAHAHA!
+- GAB: Ayy, hahaha! So we're having a random chat now.
+
+### Page 30
+
+**Panel 1.** Hannah leans toward her screen, pointing.
+
+- HANNAH: Hey!! What game is that? Is that ML?
+
+**Panel 2.** His monitor: a game map with lanes and a small round hero. Gab laughing.
+
+- GAB: It's Dota.
+
+**Panel 3.** Hannah, waving her hands.
+
+- HANNAH: Ayy, sorry! I thought it was ML, they look alike HAHAHA.
+- HANNAH: Btw, your character is so cute!
+
+**Panel 4 (wide, last panel, split).** Left: Hannah talking on and on, small balloons popping round her. Right: Gab, chin in his hand, grinning at his screen.
+
+- HANNAH: …and there's this hero in ML that looks just like it—
+- HANNAH: wait, wait, and then—
+- CAPTION: And then she was off, rambling about everything.
+- CAPTION: He just listened, grinning.
+
+## Part 7: The Calls
 
 *Chats turn into calls, and calls turn into moments they share. Gab's days stop feeling like a loop.*
 
-### Page 26 (title page)
+### Page 31 (title page)
 
 **Panel 1 (full page).** A phone screen fills the page. The chat thread with Hannah scrolls endlessly upward, messages stacked from morning to midnight, day after day. Date stamps fly past: MON, TUE, WED, THU...
 
 - CAPTION: Soon they were chatting every day.
-- SUBTITLE: Part 6: The Calls
+- SUBTITLE: Part 7: The Calls
 
-### Page 27
+### Page 32
 
 **Panel 1.** Gab typing late at night. A new button appears at the top of the chat: an incoming call from Hannah.
 
@@ -555,7 +642,7 @@ The grid starts to loosen: panels tilt, overlap and warm in colour as the page g
 - CAPTION: It never felt strange.
 - CAPTION: If anything, it made him happier.
 
-### Page 28 (her stories)
+### Page 33 (her stories)
 
 Hannah's stories are drawn as small "storybook" inset panels in a softer, sketchier style, floating around Gab as he listens.
 
@@ -577,7 +664,7 @@ Hannah's stories are drawn as small "storybook" inset panels in a softer, sketch
 - HANNAH (off-panel): Wait, what time is it?!
 - GAB: Doesn't matter. Keep going.
 
-### Page 29 (moments they share)
+### Page 34 (moments they share)
 
 **Panel 1 (split).** Left: a sunset photo from Hannah's window. Right: the same orange sky from Gab's window. The two photos sit side by side like a pair.
 
@@ -598,7 +685,7 @@ Hannah's stories are drawn as small "storybook" inset panels in a softer, sketch
 - HANNAH (soft): Can I sing you something? Just for you.
 - GAB: ...Yeah.
 
-### Page 30
+### Page 35
 
 **Panel 1 (large).** The first note. Golden musical ribbons pour out of the phone and wrap around Gab, brighter than the first time he heard her covers. His eyes are closed.
 
