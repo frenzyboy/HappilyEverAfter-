@@ -165,9 +165,21 @@ class Room {
     el.textContent = `${icon} ${Room.PLACE.name} · ${word}${temp} · ${this.night ? 'Night' : 'Day'}`;
   }
 
-  /** The room's light: classes on the slide for day/night and the weather (css/room.css dims the walls). */
+  /** Are the lights on? As switched (the bulb button), else on by day and off at night. */
+  get bright() { return this.lights ? this.lights === 'on' : !this.night; }
+
+  /** The room's light: classes on the slide for day/night, the weather and the light switch (css/room.css dims the
+      walls: .lights-on takes the night's dimming away, .lights-off darkens the room even by day). */
   #light() {
     this.slide.classList.toggle('night', this.night);
+    this.slide.classList.toggle('lights-on', this.lights === 'on');
+    this.slide.classList.toggle('lights-off', this.lights === 'off');
+    const b = this.el?.querySelector('[data-lights]'), on = this.bright;
+    if (b) {
+      b.setAttribute('aria-pressed', String(on));
+      b.setAttribute('aria-label', on ? 'Turn the lights off' : 'Turn the lights on');
+      b.title = on ? 'Lights off' : 'Lights on';
+    }
     this.slide.classList.remove('wx-clear', 'wx-cloudy', 'wx-rain', 'wx-storm');
     if (this.weather) this.slide.classList.add(`wx-${this.weather}`);
   }
@@ -190,6 +202,7 @@ class Room {
       <button class="room-turn-btn right" type="button" data-turn="-1" aria-label="Turn right">›</button>
       ${this.feeder ? `<button class="room-feed-btn" type="button" data-feed aria-label="Open the kitchen door and feed the cats" title="Feed the cats">${Room.DOOR_ICON}</button>` : ''}
       <button class="room-map-btn${this.feeder ? '' : ' alone'}" type="button" data-map aria-label="Open the map" title="Open the map">${Room.MAP_ICON}</button>
+      <button class="room-light-btn${this.feeder ? '' : ' alone'}" type="button" data-lights aria-pressed="false" aria-label="Lights">${RoomOverlay.BULB}</button>
       <nav class="room-compass" aria-label="Walls of the room">${dots}</nav>
       <p class="room-hint" aria-live="polite"></p>
       <p class="room-weather" hidden></p>
@@ -228,6 +241,12 @@ class Room {
     this.el.querySelector('[data-feed]')?.addEventListener('click', e => this.feeder.open(e.currentTarget, { mood: this.mood, night: this.night }));
     this.map.bind(this.slide, { sound, redraw });
     this.el.querySelector('[data-map]').addEventListener('click', e => this.map.open(e.currentTarget, { mood: this.mood, night: this.night, weather: this.weather }));
+    // the light switch: flips the lights from how they are now (this visit only)
+    this.el.querySelector('[data-lights]').addEventListener('click', () => {
+      this.lights = this.bright ? 'off' : 'on';
+      this.sound?.play('click');
+      this.#light();
+    });
     // every button drawn in the walls
     this.el.addEventListener('click', e => this.#act(e.target.closest('[data-act]')));
     this.el.addEventListener('keydown', e => {

@@ -7,6 +7,8 @@
    A subclass sets static WALLS (a function: the wall classes, front, left, back, right), LINE (the name pill),
    CLS (a class unique to its overlay), BACK (the back button's words), LABEL (aria), and may override
    args(state), startFace(args), extra() (markup after the overlay), onBind() and act(el) (a [data-act] clicked).
+   The light switch (a bulb button, .hroom-light-btn): flips the lights from how they are (on by day, off at night)
+   and redraws the walls with args.lights 'on' | 'off' (HannahWallScene reads it); state.lights carries it in.
    Esc, ✕ or a click outside goes back to what it was opened over. */
 class FourWallRoom extends RoomOverlay {
   static WALLS = () => [];
@@ -32,6 +34,7 @@ class FourWallRoom extends RoomOverlay {
         <div class="hroom-turn">${walls}</div>
         <button class="hroom-turn-btn left" type="button" data-turn="1" aria-label="Turn left">‹</button>
         <button class="hroom-turn-btn right" type="button" data-turn="-1" aria-label="Turn right">›</button>
+        <button class="hroom-light-btn" type="button" data-lights aria-pressed="false" aria-label="Lights">${RoomOverlay.BULB}</button>
         <nav class="hroom-compass" aria-label="Walls of the room">${dots}</nav>
         <button type="button" class="hroom-back" data-close>${esc(K.BACK)}</button>
         <p class="hroom-name" aria-live="polite"></p>
@@ -52,6 +55,12 @@ class FourWallRoom extends RoomOverlay {
     this.el.querySelectorAll('[data-turn]').forEach(b => b.addEventListener('click', () => this.turn(+b.dataset.turn)));
     this.el.querySelectorAll('[data-face]').forEach(b => b.addEventListener('click', () => this.turnTo(+b.dataset.face)));
     this.turnEl.addEventListener('transitionend', e => { if (e.target === this.turnEl) this.#settle(); });
+    this.lightBtn = this.el.querySelector('[data-lights]');
+    this.lightBtn.addEventListener('click', () => {
+      this.lights = this.bright ? 'off' : 'on';
+      this.sound?.play('click');
+      this.#paint();
+    });
     this.#swipe();
     // things drawn on the walls that can be clicked ([data-act])
     this.box.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el) this.act(el); });
@@ -70,16 +79,31 @@ class FourWallRoom extends RoomOverlay {
   /** The wall faced on opening. */
   startFace() { return 0; }
 
-  /** Open over `from`; state: { mood, night, weather }. */
-  open(from, state) {
-    const args = this.args(state);
-    this.state = state;
+  /** Are the lights on? As switched, else on by day and off at night. */
+  get bright() { return this.lights ? this.lights === 'on' : !this.state?.night; }
+
+  /** Draw the walls (in the light as it is) and set the switch. */
+  #paint() {
+    const args = { ...this.args(this.state), lights: this.lights || undefined };
     this.status = args.status;
     this.el.querySelectorAll('.hroom-wall').forEach(w => {
       const W = this.walls[+w.dataset.k];
       w.querySelector('.hroom-art').innerHTML = new W(args).render(W.alt).replace('role="img"', 'role="group"');
     });
     this.redraw?.(this.el);   // avatars
+    if (this.box) this.#fit();
+    const on = this.bright;
+    this.lightBtn.setAttribute('aria-pressed', String(on));
+    this.lightBtn.setAttribute('aria-label', on ? 'Turn the lights off' : 'Turn the lights on');
+    this.lightBtn.title = on ? 'Lights off' : 'Lights on';
+    return args;
+  }
+
+  /** Open over `from`; state: { mood, night, weather, lights? }. */
+  open(from, state) {
+    this.state = state;
+    this.lights = state.lights || null;
+    const args = this.#paint();
     const k = this.startFace(args), n = this.walls.length;
     this.face = k;
     this.angle = k === n - 1 ? 90 : -90 * k;

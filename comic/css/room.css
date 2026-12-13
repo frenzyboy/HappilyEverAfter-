@@ -51,6 +51,18 @@
 .room-map-btn svg { display: block; width: 100%; height: 100%; }
 .room-map-btn:hover { background: #fff27a; }
 .room-map-btn:hover svg { animation: hop .6s ease-in-out; }
+/* the light switch (a bulb), a round button under the map's: lit (aria-pressed) when the lights are on */
+.room-light-btn, .hroom-light-btn { position: absolute; z-index: 2; right: 14px; top: calc(50% + 176px); width: 54px; height: 54px; padding: 7px; border-radius: 50%; cursor: pointer;
+                  border: 3px solid #111; background: rgba(244, 228, 193, .9); box-shadow: 3px 3px 0 #111; }
+.room-light-btn.alone { top: calc(50% + 110px); }
+.hroom-light-btn { top: calc(50% + 44px); }
+.room-light-btn svg, .hroom-light-btn svg { display: block; width: 100%; height: 100%; }
+.room-light-btn:hover, .hroom-light-btn:hover { background: #fff27a; }
+.bulb-glass { fill: #cfcbd4; transition: fill .3s; }
+.bulb-rays { opacity: 0; transition: opacity .3s; }
+[aria-pressed="true"] .bulb-glass { fill: #ffd94d; }
+[aria-pressed="true"] .bulb-rays { opacity: 1; }
+[aria-pressed="true"].room-light-btn, [aria-pressed="true"].hroom-light-btn { box-shadow: 3px 3px 0 #111, 0 0 18px rgba(255, 217, 77, .8); }
 .room-compass { position: absolute; z-index: 2; top: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; padding: 4px 8px; border-radius: 999px;
                 background: rgba(16, 14, 22, .6); }
 .room-compass button { display: flex; align-items: center; gap: 6px; padding: 4px 10px; border: 0; border-radius: 999px; cursor: pointer;
@@ -245,7 +257,7 @@
 @keyframes map-pop { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: none; } }
 .map-cloud { animation: map-cloud var(--t) linear var(--d) infinite; }
 @keyframes map-cloud { from { transform: translateX(calc(-160px - var(--x))); } to { transform: translateX(calc(1100px - var(--x))); } }
-@media (max-width: 520px) { .hroom-turn-btn { top: auto; bottom: 64px; transform: none; width: 46px; height: 46px; font-size: 24px; } .hroom-compass { top: 60px; } .hroom-name { white-space: normal; width: max-content; max-width: 70vw; text-align: center; font-size: 13px; } .hroom-compass button span { display: none; } .hroom-compass button { padding: 5px 7px; }
+@media (max-width: 520px) { .hroom-turn-btn { top: auto; bottom: 64px; transform: none; width: 46px; height: 46px; font-size: 24px; } .hroom-compass { top: 60px; } .hroom-name { white-space: normal; width: max-content; max-width: 70vw; text-align: center; font-size: 13px; } .hroom-compass button span { display: none; } .hroom-light-btn { top: auto; bottom: 120px; width: 46px; height: 46px; padding: 6px; } .hroom-compass button { padding: 5px 7px; }
   .map-card { padding: 8px 8px 0; } .map-line { font-size: 14px; } .map-zoom { top: 5px; right: 5px; gap: 4px; } .map-zoom button { width: 30px; height: 30px; font-size: 17px; } }
 @media (prefers-reduced-motion: reduce) { .map-house, .map-cloud, .hroom-lyrics { animation: none; } .hroom-turn { transition: none; } }
 
@@ -336,6 +348,7 @@
   .room-turn-btn { top: auto; bottom: 64px; transform: none; width: 46px; height: 46px; font-size: 26px; }
   .room-feed-btn { top: auto; bottom: 120px; width: 46px; height: 46px; padding: 6px; }
   .room-map-btn, .room-map-btn.alone { top: auto; bottom: 232px; width: 46px; height: 46px; padding: 6px; }
+  .room-light-btn, .room-light-btn.alone { top: auto; bottom: 288px; width: 46px; height: 46px; padding: 6px; }
   .room-compass button span { display: none; }
   .room-compass button { padding: 6px 8px; }
   .room-hint { white-space: normal; width: max-content; max-width: 70vw; text-align: center; font-size: 13px; }
@@ -355,6 +368,10 @@
 .room-slide.wx-storm .room-art { filter: brightness(.86) saturate(.85); }
 .room-slide.night .room-art { filter: brightness(.8) saturate(.9); }
 .room-slide.night.wx-rain .room-art, .room-slide.night.wx-storm .room-art { filter: brightness(.74) saturate(.85); }
+/* the light switch: on, the night's dimming goes (the window still shows the night); off, the room goes dark */
+.room-slide.lights-on .room-art, .room-slide.night.lights-on .room-art { filter: none; }
+.room-slide.lights-off .room-art { filter: brightness(.62) saturate(.85); }
+.room-slide.night.lights-off .room-art { filter: brightness(.5) saturate(.8); }
 .room-art { transition: filter 1.5s ease; }
 /* the weather sign, top left */
 .room-weather { position: absolute; z-index: 2; top: 12px; left: 12px; margin: 0; padding: 6px 12px; border-radius: 999px;

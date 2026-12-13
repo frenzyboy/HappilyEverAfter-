@@ -11,8 +11,7 @@ class StudioWallScene extends HannahWallScene {
       { wall: '#6e5a7e', wall2: '#5f4d6e', floor: '#5a4a5a', trim: '#9a6fb0', cover: '#c9a6e0', accent: '#e58aac', rug: '#7d5f8e', wood: '#8a6448', glass: '#b9d4ea', foam: '#4a3a5a', foam2: '#3b2e4a' },
       { wall: '#6b4f8f', wall2: '#5a417c', floor: '#5a4668', trim: '#ff6f8f', cover: '#ffb3d1', accent: '#ff6f8f', rug: '#8e5bd0', wood: '#9a6a48', glass: '#c4e4ff', foam: '#3f2f5c', foam2: '#302348' }
     ][Math.min(3, Math.max(1, this.mood))];
-    if (!this.night) return c;
-    return Object.fromEntries(Object.entries(c).map(([k, v]) => [k, MapScene.mix(v, '#10142e', 0.3)]));
+    return this.shade(c, 0.3);
   }
 
   /** Acoustic foam: cols × rows wedge tiles from (x, y), each 44 square, the ridges turning every other tile. */

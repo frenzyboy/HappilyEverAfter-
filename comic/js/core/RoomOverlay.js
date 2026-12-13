@@ -2,6 +2,12 @@
    A subclass renders its markup (an element with class room-overlay, hidden) and calls attach(el, keys) in bind().
    open: zoom(from, target) grows `target` out of the clicked thing; Esc, ✕ or a click on the backdrop closes it. */
 class RoomOverlay {
+  /** The light switch's icon (Gab's room, Hannah's rooms): a bulb, lit by css when its button is aria-pressed. */
+  static BULB = '<svg viewBox="0 0 40 40" aria-hidden="true"><g class="bulb-rays" stroke="#e0a400" stroke-width="2.6" stroke-linecap="round">'
+    + '<path d="M20 2 v4 M6 8 l3 3 M34 8 l-3 3 M2 20 h4 M34 20 h4"/></g>'
+    + '<path class="bulb-glass" d="M20 8 a10 10 0 0 0 -6 18 c1.6 1.4 2 3 2 5 h8 c0 -2 .4 -3.6 2 -5 a10 10 0 0 0 -6 -18z" stroke="#111" stroke-width="2"/>'
+    + '<path d="M16 33 h8 M16.5 36 h7" stroke="#111" stroke-width="2.4" stroke-linecap="round"/></svg>';
+
   constructor() {
     this.reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }

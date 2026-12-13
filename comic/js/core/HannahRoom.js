@@ -51,10 +51,11 @@ class HannahRoom extends FourWallRoom {
 
   /** Her door swings open (.open), then the studio behind it opens; once open, a click goes straight in. */
   #door(el) {
-    if (el.classList.contains('open')) return this.studio.open(el, this.state);
+    const state = { ...this.state, lights: this.lights };   // the studio's lights as they are here
+    if (el.classList.contains('open')) return this.studio.open(el, state);
     el.classList.add('open');
     this.sound?.play('click');
-    setTimeout(() => { if (this.isOpen) this.studio.open(el, this.state); }, this.reduce ? 0 : 650);
+    setTimeout(() => { if (this.isOpen) this.studio.open(el, state); }, this.reduce ? 0 : 650);
   }
 
   close(animate) {

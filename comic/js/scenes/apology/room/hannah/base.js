@@ -20,12 +20,20 @@ class HannahWallScene extends RoomWallScene {
       { wall: '#e8cdd8', wall2: '#d9b8c9', floor: '#b99a8a', trim: '#9a6fb0', cover: '#ecc3d6', accent: '#e58aac', rug: '#c9a6e0', wood: '#a8785a', glass: '#d7e6f2' },
       { wall: '#ffd6e7', wall2: '#ffc2da', floor: '#f0b89a', trim: '#8e5bd0', cover: '#ffb3d1', accent: '#ff6f8f', rug: '#c9a6f0', wood: '#b9825c', glass: '#e4f2ff' }
     ][Math.min(3, Math.max(1, this.mood))];
-    if (!this.night) return c;
-    return Object.fromEntries(Object.entries(c).map(([k, v]) => [k, MapScene.mix(v, '#10142e', 0.45)]));
+    return this.shade(c, 0.45);
   }
 
-  /** Lights are on: at night, or in full colour. */
-  get lit() { return this.night || this.mood === 3; }
+  /** The light switch (FourWallRoom): 'on' | 'off', or undefined (as the time of day has it). */
+  get lights() { return this.args.lights; }
+
+  /** Colours in the room's light: darker at night (by `night`), lit up by the switch, darker still switched off. */
+  shade(c, night) {
+    const k = this.lights === 'on' ? 0 : this.lights === 'off' ? (this.night ? night + 0.15 : 0.35) : this.night ? night : 0;
+    return k ? Object.fromEntries(Object.entries(c).map(([key, v]) => [key, MapScene.mix(v, '#10142e', k)])) : c;
+  }
+
+  /** Lamps and lights glow: at night or in full colour, unless switched off; always when switched on. */
+  get lit() { return this.lights === 'on' || (this.lights !== 'off' && (this.night || this.mood === 3)); }
 
   /** Wall, wainscot, floor and a few note decals (decals: [[x, y, rotate], …]). They run past the edges for the turn. */
   herShell(c, decals = []) {
@@ -42,11 +50,14 @@ class HannahWallScene extends RoomWallScene {
 
   /** A dim blue veil over the whole wall at night (the lamps' glows sit under it, so they still read warm). */
   /** A faint dark wash over the wall at night. It lets clicks through, or nothing under it (the camera) could be clicked. */
-  nightVeil() { return this.night ? '<rect x="-3000" y="-3000" width="7100" height="7000" fill="#0b0f2a" opacity=".12" pointer-events="none"/>' : ''; }
+  nightVeil() {
+    const o = this.lights === 'on' ? 0 : this.lights === 'off' ? 0.22 : this.night ? 0.12 : 0;
+    return o ? `<rect x="-3000" y="-3000" width="7100" height="7000" fill="#0b0f2a" opacity="${o}" pointer-events="none"/>` : '';
+  }
 
   /** A little table lamp standing at (x, y): glows at night. */
   tableLamp(x, y, c, name = 'hlamp') {
-    return (this.night ? this.softGlow(x, y - 40, 70, name, { opacity: 0.5 }) : '')
+    return (this.lights === 'on' || (this.night && this.lights !== 'off') ? this.softGlow(x, y - 40, 70, name, { opacity: 0.5 }) : '')
       + `<path d="M${x - 16} ${y} h32 M${x} ${y} V${y - 44}" stroke="#333" stroke-width="4" stroke-linecap="round"/>`
       + `<path d="M${x - 20} ${y - 44} L${x - 12} ${y - 72} H${x + 12} L${x + 20} ${y - 44}Z" fill="${c.cover}" stroke="#111" stroke-width="1.6"/>`;
   }
