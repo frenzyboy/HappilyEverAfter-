@@ -1,9 +1,9 @@
 /* Hannah's room, the back wall: her door (a "♪ Hannah ♪" name plaque, a heart; click it: it swings open on her studio), a hook with her scarf,
-   a wardrobe with a hat box on top, a corkboard of concert tickets and sheet music, and a beanbag to sit and listen in. */
+   a low bookshelf (a lava lamp, a plushie cat) under a garland of polaroids, a corkboard of concert tickets and sheet music, and a beanbag to sit and listen in. */
 class HannahDoorWall extends HannahWallScene {
   static label = 'Door';
   static focus = [440, 990];   // phones: her door, the scarf, the corkboard, the beanbag
-  static alt = "Hannah's door with her name on it, a wardrobe, a corkboard of concert tickets and a beanbag.";
+  static alt = "Hannah's door with her name on it, a bookshelf under a string of polaroids, a corkboard of concert tickets and a beanbag.";
 
   /** Her door, a button (data-act="door"): it swings open (.open, css/room.css) on the studio behind it, then
       HannahRoom opens StudioRoom. Behind the panel: the studio's foam walls and its red "REC" light. */
@@ -43,18 +43,33 @@ class HannahDoorWall extends HannahWallScene {
       }).join('') + `<ellipse cx="${x}" cy="${y + 6}" rx="16" ry="8" fill="${c.accent}" stroke="#111" stroke-width="1.6"/>`, { dur: 5 });
   }
 
-  #wardrobe(x, c) {
-    const F = HannahWallScene.FLOOR, w = 230, top = F - 290;
-    return `<rect x="${x}" y="${top}" width="${w}" height="290" rx="6" fill="${c.wood}" stroke="#111" stroke-width="2"/>`
-      + `<rect x="${x + 12}" y="${top + 12}" width="${w / 2 - 16}" height="250" rx="4" fill="${MapScene.mix(c.wood, '#ffffff', 0.12)}" stroke="#111" stroke-width="1.4"/>`
-      + `<rect x="${x + w / 2 + 4}" y="${top + 12}" width="${w / 2 - 16}" height="250" rx="4" fill="${MapScene.mix(c.wood, '#ffffff', 0.12)}" stroke="#111" stroke-width="1.4"/>`
-      + `<path d="M${x + w / 2 - 12} ${top + 120} v40 M${x + w / 2 + 12} ${top + 120} v40" stroke="#e0b440" stroke-width="5" stroke-linecap="round"/>`
-      // a little mirror on one door, the hat box on top
-      + `<rect x="${x + w / 2 + 22}" y="${top + 30}" width="${w / 2 - 52}" height="76" rx="30" fill="${c.glass}" stroke="#111" stroke-width="1.4"/>`
-      + `<ellipse cx="${x + 70}" cy="${top - 4}" rx="48" ry="10" fill="${c.accent}" stroke="#111" stroke-width="1.6"/>`
-      + `<path d="M${x + 22} ${top - 4} v-34 h96 v34" fill="${c.accent}" stroke="#111" stroke-width="1.6"/>`
-      + `<ellipse cx="${x + 70}" cy="${top - 38}" rx="48" ry="10" fill="${c.cover}" stroke="#111" stroke-width="1.6"/>`
-      + `<path d="M${x + 22} ${top - 20} h96" stroke="#fff6e8" stroke-width="4"/>`;
+  /** A low bookshelf (novels, a lava lamp, a plushie cat) under a garland of polaroids pegged on a string, x to x + 230. */
+  #shelf(x, c) {
+    const F = HannahWallScene.FLOOR, w = 230, top = F - 150;
+    const spines = ['#4767a0', c.accent, '#ffd36e', c.trim, '#4fa36a', '#ff9a6b', c.rug, '#fff6e8'];
+    const books = [top + 14, top + 82].map((ry, r) => spines.map((f, i) => {
+      const bw = 14 + (i % 3) * 3, bx = x + 14 + spines.slice(0, i).reduce((a, _, k) => a + 14 + (k % 3) * 3 + 3, 0);
+      return bx + bw > x + w - 12 ? '' : `<rect x="${bx}" y="${ry + (i % 2) * 4}" width="${bw}" height="${52 - (i % 2) * 4}" fill="${spines[(i + r * 3) % spines.length]}" stroke="#111" stroke-width="1"/>`;
+    }).join('')).join('');
+    const lava = `<path d="M${x + 40} ${top} l8 -56 h16 l8 56z" fill="#3a3346" stroke="#111" stroke-width="1.4"/>`
+      + `<path d="M${x + 49} ${top - 50} h14 l6 44 h-26z" fill="${this.lit ? '#ff9ac0' : c.cover}" opacity=".9"/>`
+      + this.anim('float', `<ellipse cx="${x + 56}" cy="${top - 20}" rx="5" ry="7" fill="${this.lit ? '#ffd36e' : c.accent}"/>`, { dur: 4 })
+      + `<rect x="${x + 44}" y="${top - 64}" width="24" height="10" rx="3" fill="#3a3346" stroke="#111"/>`;
+    const cat = `<ellipse cx="${x + 170}" cy="${top - 18}" rx="24" ry="18" fill="#c9c4cc" stroke="#111" stroke-width="1.4"/>`
+      + `<path d="M${x + 152} ${top - 30} l4 -16 l10 10 M${x + 188} ${top - 30} l-4 -16 l-10 10" fill="#c9c4cc" stroke="#111" stroke-width="1.4"/>`
+      + `<circle cx="${x + 162}" cy="${top - 22}" r="2" fill="#111"/><circle cx="${x + 178}" cy="${top - 22}" r="2" fill="#111"/><path d="M${x + 167} ${top - 15} q3 3 6 0" stroke="#111" fill="none"/>`;
+    const garland = `<path d="M${x - 10} 120 Q${x + w / 2} 170 ${x + w + 10} 120" stroke="#555" stroke-width="1.6" fill="none"/>`
+      + [[0.12, -6], [0.37, 4], [0.62, -3], [0.87, 6]].map(([t, r], k) => {
+        const px = x - 10 + t * (w + 20), py = 120 + 50 * 4 * t * (1 - t) * 0.5 + 4;
+        return `<g transform="rotate(${r} ${px} ${py})"><rect x="${px - 20}" y="${py}" width="40" height="46" fill="#fff" stroke="#111" stroke-width="1.2"/>`
+          + `<rect x="${px - 16}" y="${py + 4}" width="32" height="30" fill="${[c.rug, c.cover, '#9fd4ff', c.accent][k]}"/>`
+          + `<rect x="${px - 3}" y="${py - 6}" width="6" height="12" rx="1" fill="${c.wood}"/></g>`;
+      }).join('');
+    return garland
+      + `<rect x="${x}" y="${top}" width="${w}" height="150" rx="4" fill="${c.wood}" stroke="#111" stroke-width="2"/>`
+      + `<rect x="${x + 8}" y="${top + 8}" width="${w - 16}" height="134" fill="${MapScene.mix(c.wood, '#111111', 0.3)}"/>`
+      + `<rect x="${x + 6}" y="${top + 70}" width="${w - 12}" height="8" fill="${c.wood}" stroke="#111" stroke-width="1"/>`
+      + books + lava + cat;
   }
 
   #corkboard(x, y, c) {
@@ -88,7 +103,7 @@ class HannahDoorWall extends HannahWallScene {
     const c = this.colors;
     return [
       this.herShell(c, [[420, 110, -8], [700, 330, 10], [1000, 90, -6]]),
-      this.#wardrobe(110, c),
+      this.#shelf(110, c),
       this.#door(465, c),
       this.#scarf(690, 190, c),
       this.#corkboard(760, 110, c),

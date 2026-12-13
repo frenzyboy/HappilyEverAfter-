@@ -1,10 +1,11 @@
 /* Hannah's studio, the right wall: her instruments. A neon "Hannah's Studio ♪" sign (lit at night or in full
-   colour), an acoustic and a pink electric guitar on stands, a ukulele on wall hooks, a keyboard on an X stand,
-   an amp (its cable runs to the electric guitar) and a cajón (box drum). */
+   colour), a cajón (box drum), a ukulele on wall hooks, her pink electric guitar on a stand, a keyboard on an X stand,
+   an amp (its cable runs to the guitar) and a record player on a low cabinet of records. (Her acoustic guitar leans
+   on the couch, Covers wall.) */
 class StudioInstrumentsWall extends StudioWallScene {
   static label = 'Instruments';
   static focus = [120, 1000];   // phones: all the instruments
-  static alt = "Her instruments: two guitars on stands, a ukulele on the wall, a keyboard, an amp, a box drum and a neon sign that says Hannah's Studio.";
+  static alt = "Her instruments: a pink guitar on a stand, a ukulele on the wall, a keyboard, an amp, a box drum, a record player and a neon sign that says Hannah's Studio.";
 
   #neon(x, y, c) {
     const on = this.lit, col = on ? '#ff8fb1' : '#8a7a84';
@@ -47,6 +48,20 @@ class StudioInstrumentsWall extends StudioWallScene {
       + `<circle cx="${x + 35}" cy="${F - 34}" r="10" fill="#2a1d14"/>`;
   }
 
+  /** A record player on a low cabinet of records, x to x + 140. */
+  #records(x, c) {
+    const F = HannahWallScene.FLOOR, top = F - 90;
+    const spines = [c.accent, '#4767a0', '#ffd36e', c.trim, '#4fa36a', '#ff9a6b', c.rug, '#222'];
+    return `<rect x="${x}" y="${top}" width="140" height="90" rx="4" fill="${c.wood}" stroke="#111" stroke-width="2"/>`
+      + `<rect x="${x + 8}" y="${top + 10}" width="124" height="72" fill="${MapScene.mix(c.wood, '#111111', 0.35)}"/>`
+      + spines.map((f, i) => `<rect x="${x + 12 + i * 15}" y="${top + 16 + (i % 3) * 2}" width="12" height="${64 - (i % 3) * 2}" fill="${f}" stroke="#111" stroke-width=".8"/>`).join('')
+      + `<rect x="${x + 6}" y="${top - 26}" width="128" height="26" rx="4" fill="#26212e" stroke="#111" stroke-width="1.6"/>`
+      + `<ellipse cx="${x + 56}" cy="${top - 26}" rx="44" ry="9" fill="#1d1a22" stroke="#111" stroke-width="1.4"/>`
+      + `<ellipse cx="${x + 56}" cy="${top - 26}" rx="12" ry="3" fill="${c.accent}"/>`
+      + `<path d="M${x + 118} ${top - 30} L${x + 108} ${top - 40} L${x + 80} ${top - 28}" stroke="#d9d6de" stroke-width="3" fill="none" stroke-linecap="round"/>`
+      + this.anim('float', this.text(x + 56, top - 50, '♪', { size: 22, display: true, fill: c.accent, anchor: 'middle' }), { dur: 3 });
+  }
+
   draw() {
     const c = this.colors, F = HannahWallScene.FLOOR, pink = { ...c, wood: c.accent };
     return [
@@ -56,13 +71,12 @@ class StudioInstrumentsWall extends StudioWallScene {
       // the ukulele on wall hooks
       `<rect x="330" y="196" width="16" height="8" rx="2" fill="#222"/>`,
       this.guitar(338, 300, c, { scale: 0.55 }),
-      // two guitars on stands
-      this.#stand(220), this.guitar(220, F - 54, c, { rotate: -6 }),
+      this.#cajon(185, c),
       this.#stand(430), this.guitar(430, F - 54, pink, { rotate: 6 }),
       this.#keyboard(500, c),
       this.#amp(780, c),
       `<path d="M450 ${F - 30} q120 60 330 10" stroke="#222" stroke-width="3" fill="none"/>`,
-      this.#cajon(930, c),
+      this.#records(930, c),
       ['♪', '♫', '♪'].map((n, i) => this.anim('float', this.text(600 + i * 50, 300, n, { size: 26, display: true, fill: c.accent, anchor: 'middle' }), { dur: 3.4, delay: i * 1.1 })).join(''),
       this.nightVeil()
     ].join('');

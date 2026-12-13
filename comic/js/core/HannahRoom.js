@@ -4,15 +4,15 @@
    the surprise has been opened. Things to click ([data-act]): her camera on the CD shelf opens CameraView, her photos
    on its screen; her bedroom door swings open and leads into her recording studio (StudioRoom). */
 class HannahRoom extends FourWallRoom {
-  static WALLS = () => [HannahStageWall, HannahDeskWall, HannahDoorWall, HannahWindowWall];   // front, left, back, right
+  static WALLS = () => [HannahClosetWall, HannahDeskWall, HannahDoorWall, HannahWindowWall];   // front, left, back, right
   static LINE = "Hannah's room ♪";
   static CLS = 'hroom-hannah';
   static BACK = '‹ Back to the map';
   static LABEL = "Hannah's room";
   /** How Hannah is: set in Gab's computer (Settings → "Hannah is…", localStorage hannah-status). The walls draw her
-      that way (healthy: on the couch with her guitar, Stage wall; sick: in bed, Window wall) and the room opens facing her. */
+      that way (healthy: at her vanity, Closet wall; sick: in bed, Window wall) and the room opens facing her. */
   static STATUSES = [
-    { value: 'healthy', icon: '😊', name: 'Healthy', note: 'Home, singing with her guitar' },
+    { value: 'healthy', icon: '😊', name: 'Healthy', note: 'Home, doing her make-up' },
     { value: 'sick', icon: '🤒', name: 'Sick', note: 'In bed with a fever' }
   ];
   static KEY = 'hannah-status';
@@ -41,7 +41,7 @@ class HannahRoom extends FourWallRoom {
 
   args(state) { return { ...state, lilies: Room.progress >= 2, status: HannahRoom.status }; }
 
-  /** Face the wall she is on (the couch on the stage wall, or her bed by the window). */
+  /** Face the wall she is on (her vanity in the closet corner, or her bed by the window). */
   startFace(args) { return Math.max(0, this.walls.findIndex(W => W.hasHer?.(args.status))); }
 
   act(el) {

@@ -3,7 +3,7 @@
    Hannah is here (hasHer) when args.status is 'sick' (HannahRoom.status, set in Gab's computer's Settings): she sits up in bed against her pillows,
    eyes shut, a cold towel on her forehead and a thermometer in her mouth, the blanket pulled up, an "achoo!" now
    and then; medicine, water, tissues and a "Get well soon ♥" card on the nightstand, used tissues on the floor.
-   When she's well the bed is made, with the bunny, her phone and an alarm clock (she's on the Stage wall). */
+   When she's well the bed is made, with the bunny, her phone and an alarm clock (she's at her vanity, Closet wall). */
 class HannahWindowWall extends HannahWallScene {
   static label = 'Window';
   static hasHer(status) { return status === 'sick'; }

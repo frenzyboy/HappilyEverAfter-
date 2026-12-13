@@ -1,9 +1,12 @@
 /* Hannah's studio, the back wall: the door back to her bedroom (a button, data-act="exit"), a wall of her covers
-   in frames, a gold record for "1,000 plays", and a whiteboard with her plan for the next cover. */
+   in frames, each with its song's title (StudioCoversWall.SONGS), the couch under them with her guitar leaning on it,
+   a gold record for "24M plays", and a whiteboard with her plan for the next cover. */
 class StudioCoversWall extends StudioWallScene {
   static label = 'Covers';
   static focus = [150, 1050];   // phones: the door, her covers and the whiteboard
-  static alt = 'A wall of her song covers in frames, a gold record, a whiteboard with her plan for the next cover, and the door back to her room.';
+  static alt = 'A wall of her song covers in frames, a couch with her guitar under them, a gold record, a whiteboard with her plan for the next cover, and the door back to her room.';
+  /** The songs on her framed covers (from Gab's music folder, comic/voice record/). */
+  static SONGS = ['Bugambilya', 'Heather', 'Co-Pilot', 'Syempre', 'The Gift', 'Thinking of You'];
 
   /** The door back to her room: a button. */
   #door(x, c) {
@@ -19,7 +22,7 @@ class StudioCoversWall extends StudioWallScene {
     return this.button('exit', 'Go back to her room', art, { cls: 'svg-hdoor' });
   }
 
-  /** One framed cover: simple cover art (a moon, a heart, notes…) and its number. */
+  /** One framed cover: simple cover art (a moon, a heart, notes…) and its song's title. */
   #cover(x, y, i, c) {
     const fills = [c.accent, '#4767a0', '#ffd36e', c.rug, '#4fa36a', '#ff9a6b'], s = 96, cx = x + s / 2, cy = y + s / 2 - 6;
     const art = [
@@ -32,8 +35,8 @@ class StudioCoversWall extends StudioWallScene {
     ][i];
     return `<rect x="${x - 6}" y="${y - 6}" width="${s + 12}" height="${s + 12}" fill="#fff6e8" stroke="#111" stroke-width="1.6"/>`
       + `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${fills[i]}" stroke="#111" stroke-width="1.2"/>` + art
-      + `<rect x="${x}" y="${y + s - 18}" width="${s}" height="18" fill="#00000055"/>`
-      + this.text(cx, y + s - 5, `Cover #${i + 1}`, { size: 12, weight: 700, fill: '#fff', anchor: 'middle' });
+      + `<rect x="${x}" y="${y + s - 18}" width="${s}" height="18" fill="#00000066"/>`
+      + this.text(cx, y + s - 5, StudioCoversWall.SONGS[i], { size: 11, weight: 700, fill: '#fff', anchor: 'middle' });
   }
 
   #goldRecord(x, y) {
@@ -42,7 +45,7 @@ class StudioCoversWall extends StudioWallScene {
       + [40, 32, 24].map(r => `<circle cx="${x}" cy="${y - 14}" r="${r}" fill="none" stroke="#b9922e" stroke-width="1.4"/>`).join('')
       + `<circle cx="${x}" cy="${y - 14}" r="12" fill="#fff6e8"/>`
       + this.anim('twinkle', `<path d="M${x - 26} ${y - 40} l4 8 8 4 -8 4 -4 8 -4 -8 -8 -4 8 -4z" fill="#fff"/>`, { dur: 2 })
-      + this.text(x, y + 60, '1,000 plays ♪', { size: 15, display: true, fill: '#ffd36e', anchor: 'middle', spacing: 1 });
+      + this.text(x, y + 60, '24M plays ♪', { size: 15, display: true, fill: '#ffd36e', anchor: 'middle', spacing: 1 });
   }
 
   #whiteboard(x, y, c) {
@@ -60,7 +63,8 @@ class StudioCoversWall extends StudioWallScene {
       this.herShell(c),
       `<ellipse cx="560" cy="${F + 40}" rx="230" ry="30" fill="${c.rug}" stroke="#111" stroke-width="2"/>`,
       this.#door(170, c),
-      [0, 1, 2, 3, 4, 5].map(i => this.#cover(410 + (i % 3) * 122, 80 + Math.floor(i / 3) * 128, i, c)).join(''),
+      [0, 1, 2, 3, 4, 5].map(i => this.#cover(410 + (i % 3) * 122, 50 + Math.floor(i / 3) * 118, i, c)).join(''),
+      this.couch(460, c),
       this.#goldRecord(890, 150),
       this.#whiteboard(800, 270, c),
       this.plant(1040, c),

@@ -1,11 +1,11 @@
-/* Hannah's room, the left wall: her desk (a lamp, a lyrics notebook, the mirror with photo strips, and Gab's white
+/* Hannah's room, the left wall: her desk (a lamp, a lyrics notebook, a clock with photo strips, and Gab's white
    lilies once she has opened the surprise), a tall shelf of CDs and song books with a little trophy and her camera on top
    (a button: data-act="camera", HannahRoom opens CameraView),
    a framed page of sheet music and a plant. */
 class HannahDeskWall extends HannahWallScene {
   static label = 'Desk';
   static focus = [80, 650];    // phones: the shelf and the desk
-  static alt = "Hannah's desk with a lamp, a notebook of lyrics and a mirror with photo strips, a shelf of CDs and a framed page of music.";
+  static alt = "Hannah's desk with a lamp, a notebook of lyrics and a clock with photo strips, a shelf of CDs and a framed page of music.";
 
   #desk(x, c) {
     const F = HannahWallScene.FLOOR, top = F - 84, w = 190;
@@ -13,12 +13,16 @@ class HannahDeskWall extends HannahWallScene {
       + `<path d="M${x + 66} ${top - 4} l28 -6 v-30 l-28 6z M${x + 122} ${top - 4} l-28 -6 v-30 l28 6z" fill="#fff6e8" stroke="#111" stroke-width="1.2"/>`
       + `<path d="M${x + 72} ${top - 18} l16 -3 M${x + 72} ${top - 26} l16 -3 M${x + 100} ${top - 21} l16 3 M${x + 100} ${top - 29} l16 3" stroke="${c.trim}" stroke-width="1.4"/>`
       + this.text(x + 108, top - 34, '♪', { size: 12, fill: c.accent, anchor: 'middle' });
+    // a round wall clock over the desk, a photo strip taped each side (her vanity mirror is in the closet corner)
     const mx = x + 90, my = top - 150;
-    const mirror = `<ellipse cx="${mx}" cy="${my}" rx="46" ry="58" fill="${c.accent}" stroke="#111" stroke-width="2"/>`
-      + `<ellipse cx="${mx}" cy="${my}" rx="37" ry="49" fill="${c.glass}" stroke="#111" stroke-width="1.2"/>`
-      + `<path d="M${mx - 20} ${my - 28} l14 -12 M${mx - 22} ${my - 14} l24 -22" stroke="#ffffffaa" stroke-width="3" stroke-linecap="round"/>`
-      + [[mx + 36, my - 10, 10], [mx - 52, my + 4, -8]].map(([px, py, r]) => `<g transform="rotate(${r} ${px} ${py})">`
+    const clock = `<circle cx="${mx}" cy="${my}" r="46" fill="${c.accent}" stroke="#111" stroke-width="2"/>`
+      + `<circle cx="${mx}" cy="${my}" r="37" fill="#fffdf6" stroke="#111" stroke-width="1.2"/>`
+      + [0, 1, 2, 3].map(k => { const a = k * Math.PI / 2; return `<circle cx="${(mx + Math.sin(a) * 30).toFixed(1)}" cy="${(my - Math.cos(a) * 30).toFixed(1)}" r="2.6" fill="${c.trim}"/>`; }).join('')
+      + this.text(mx, my - 12, '♪', { size: 12, fill: c.trim, anchor: 'middle' })
+      + `<path d="M${mx} ${my} L${mx - 14} ${my - 12} M${mx} ${my} L${mx + 6} ${my - 26}" stroke="#111" stroke-width="3" stroke-linecap="round"/><circle cx="${mx}" cy="${my}" r="3" fill="#111"/>`
+      + [[mx + 58, my - 26, 10], [mx - 76, my - 20, -8]].map(([px, py, r]) => `<g transform="rotate(${r} ${px} ${py})">`
         + `<rect x="${px}" y="${py}" width="18" height="52" fill="#fff" stroke="#111" stroke-width="1.2"/>`
+        + `<rect x="${px + 2}" y="${py - 5}" width="14" height="8" fill="#fff6c4" opacity=".8"/>`
         + [0, 1, 2].map(k => `<rect x="${px + 3}" y="${py + 3 + k * 16}" width="12" height="13" fill="${[c.cover, c.rug, c.accent][k]}"/>`).join('') + '</g>').join('');
     const vx = x + w - 28;
     const lilies = this.args.lilies
@@ -30,7 +34,7 @@ class HannahDeskWall extends HannahWallScene {
     const chair = `<rect x="${x + 60}" y="${top - 30}" width="70" height="60" rx="10" fill="${c.cover}" stroke="#111" stroke-width="1.8"/>`
       + `<rect x="${x + 52}" y="${top + 26}" width="86" height="14" rx="6" fill="${c.cover}" stroke="#111" stroke-width="1.8"/>`
       + `<path d="M${x + 62} ${top + 40} V${F} M${x + 128} ${top + 40} V${F}" stroke="#333" stroke-width="5"/>`;
-    return mirror + chair
+    return clock + chair
       + `<rect x="${x}" y="${top}" width="${w}" height="12" rx="3" fill="${c.wood}" stroke="#111" stroke-width="1.8"/>`
       + `<path d="M${x + 12} ${top + 12} V${F} M${x + w - 12} ${top + 12} V${F}" stroke="${MapScene.mix(c.wood, '#111111', 0.3)}" stroke-width="8"/>`
       + this.tableLamp(x + 30, top, c) + book + lilies;

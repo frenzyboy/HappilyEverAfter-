@@ -2,10 +2,11 @@
    Plan: hannah-room-plan.md. Four walls you turn between, like Gab's room; each wall is one 1100×620 drawing,
    a HannahWallScene subclass in this folder (stage.js, desk.js, door.js, window.js), listed in HannahRoom.WALLS.
    This base holds her colours and the room's shared pieces. She loves singing, so everything leans that way.
-   She isn't in the room: it's her room, waiting for her.
+   Hannah is in it: at her vanity (Closet wall) when she's well, in bed (Window wall) when sick (HannahRoom.status).
+   Her music things (mic, speakers, couch, guitars) are in her studio, through the door (studio/).
    Her colours (pink walls, purple trim) follow the mood: 1 grey, 2 warming, 3 full colour; night darkens the room
-   and lights the lamps. Nothing is clickable yet.
-   args: { mood, night, weather, lilies } */
+   and lights the lamps. Clickable: her camera (Desk wall) and her door (Door wall).
+   args: { mood, night, weather, lilies, status } */
 class HannahWallScene extends RoomWallScene {
   static size = [1100, 620];
   static label = 'Wall';
@@ -43,97 +44,25 @@ class HannahWallScene extends RoomWallScene {
   /** A faint dark wash over the wall at night. It lets clicks through, or nothing under it (the camera) could be clicked. */
   nightVeil() { return this.night ? '<rect x="-3000" y="-3000" width="7100" height="7000" fill="#0b0f2a" opacity=".12" pointer-events="none"/>' : ''; }
 
-  /** The framed record on the wall. */
-  vinyl(x, y, c) {
-    return `<rect x="${x - 58}" y="${y - 58}" width="116" height="116" rx="4" fill="#fff6e8" stroke="#c9a040" stroke-width="7"/>`
-      + `<rect x="${x - 58}" y="${y - 58}" width="116" height="116" rx="4" fill="none" stroke="#111" stroke-width="1.6"/>`
-      + `<circle cx="${x}" cy="${y}" r="44" fill="#1d1a22" stroke="#111" stroke-width="1.6"/>`
-      + [36, 29, 22].map(r => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#3b3644" stroke-width="1.2"/>`).join('')
-      + `<circle cx="${x}" cy="${y}" r="14" fill="${c.accent}"/><circle cx="${x}" cy="${y}" r="2.5" fill="#fff6e8"/>`
-      + `<path d="M${x - 30} ${y - 24} q10 -10 22 -12" stroke="#ffffff40" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-  }
-
-  /** A karaoke speaker standing on the floor at x; lyrics: words scroll on its screen. Notes drift up from it. */
-  speaker(x, c, { lyrics = true } = {}) {
-    const F = HannahWallScene.FLOOR, top = F - 180, clip = this.uid('lyrics');
-    const lyric = '♪ la la la… sing it with me… ♪ la la la… ';
-    const screen = lyrics
-      ? `<defs><clipPath id="${clip}"><rect x="${x + 12}" y="${top + 12}" width="106" height="38" rx="4"/></clipPath></defs>`
-        + `<rect x="${x + 12}" y="${top + 12}" width="106" height="38" rx="4" fill="#1d1a2a" stroke="#111" stroke-width="1.4"/>`
-        + `<g clip-path="url(#${clip})"><g class="hroom-lyrics">`
-        + this.text(x + 16, top + 37, lyric + lyric, { size: 15, fill: this.lit ? '#9cff9a' : '#6e8a6e', weight: 700 }) + '</g></g>'
-      : `<circle cx="${x + 65}" cy="${top + 32}" r="18" fill="#25212e" stroke="#111" stroke-width="1.4"/>`;
-    return `<rect x="${x}" y="${top}" width="130" height="180" rx="12" fill="#3a3346" stroke="#111" stroke-width="2"/>`
-      + screen
-      + `<circle cx="${x + 65}" cy="${top + 105}" r="40" fill="#25212e" stroke="${c.accent}" stroke-width="4"/>`
-      + `<circle cx="${x + 65}" cy="${top + 105}" r="18" fill="#3a3346" stroke="#111" stroke-width="1.4"/>`
-      + `<circle cx="${x + 65}" cy="${top + 160}" r="10" fill="#25212e" stroke="#111" stroke-width="1.4"/>`
-      + ['♪', '♫', '♪'].map((n, i) => this.anim('float',
-        this.text(x + 40 + i * 28, top - 12, n, { size: 26, display: true, fill: c.accent, anchor: 'middle' }), { dur: 3.4, delay: i * 1.1 + (lyrics ? 0 : 0.5) })).join('');
-  }
-
-  headphones(x, y, c) {
-    return `<rect x="${x - 4}" y="${y - 6}" width="8" height="12" fill="${c.wood}" stroke="#111" stroke-width="1.2"/>`
-      + `<path d="M${x - 26} ${y + 46} V${y + 26} a26 26 0 0 1 52 0 V${y + 46}" fill="none" stroke="#111" stroke-width="9" stroke-linecap="round"/>`
-      + `<path d="M${x - 26} ${y + 46} V${y + 26} a26 26 0 0 1 52 0 V${y + 46}" fill="none" stroke="${c.accent}" stroke-width="5" stroke-linecap="round"/>`
-      + [-1, 1].map(s => `<rect x="${x + s * 26 - 9}" y="${y + 36}" width="18" height="28" rx="8" fill="${c.cover}" stroke="#111" stroke-width="1.6"/>`).join('');
-  }
-
-  /** A stack of song books on the surface at y (default the floor). */
-  songBooks(x, c, y = HannahWallScene.FLOOR) {
-    return [[c.trim, 70, 0], [c.accent, 62, 4], ['#4767a0', 74, -3]].map(([fill, w, dx], i) =>
-      `<rect x="${x + dx}" y="${y - 14 * (i + 1)}" width="${w}" height="14" rx="2" fill="${fill}" stroke="#111" stroke-width="1.4"/>`
-      + `<path d="M${x + dx + 8} ${y - 14 * i - 7} h${w - 22}" stroke="#ffffff70" stroke-width="2"/>`).join('');
-  }
-
-  /** The little stage: a round rug, the microphone on its stand at x, the ring light beside it. */
-  stage(x, c) {
-    const F = HannahWallScene.FLOOR, rx = x + 100;
-    const ring = (this.lit ? this.softGlow(rx, 270, 90, 'ringlight', { opacity: 0.55 }) : '')
-      + `<path d="M${rx} ${F + 14} V318 M${rx - 22} ${F + 18} L${rx} ${F + 4} L${rx + 22} ${F + 18}" stroke="#333" stroke-width="4" fill="none" stroke-linecap="round"/>`
-      + `<circle cx="${rx}" cy="270" r="46" fill="none" stroke="#111" stroke-width="14"/>`
-      + `<circle cx="${rx}" cy="270" r="46" fill="none" stroke="${this.lit ? '#fffbe8' : '#d8d6d2'}" stroke-width="9"/>`;
-    const mic = `<path d="M${x} ${F + 26} V300" stroke="#2a2a2a" stroke-width="5" stroke-linecap="round"/>`
-      + `<path d="M${x - 26} ${F + 34} L${x} ${F + 20} L${x + 26} ${F + 34}" stroke="#2a2a2a" stroke-width="4" fill="none" stroke-linecap="round"/>`
-      + `<path d="M${x} 300 l14 -20" stroke="#2a2a2a" stroke-width="5" stroke-linecap="round"/>`
-      + `<g transform="rotate(35 ${x + 20} 272)"><rect x="${x + 11}" y="242" width="18" height="40" rx="9" fill="#3b3b44" stroke="#111" stroke-width="1.8"/>`
-      + `<rect x="${x + 11}" y="242" width="18" height="18" rx="9" fill="#9aa0aa" stroke="#111" stroke-width="1.6"/>`
-      + `<path d="M${x + 13} 251 h14 M${x + 20} 244 v14" stroke="#5d6370" stroke-width="1.2"/>`
-      + `<rect x="${x + 11}" y="264" width="18" height="4" fill="${c.accent}"/></g>`
-      + `<path d="M${x + 4} ${F + 24} q30 22 80 12 t90 18" stroke="#2a2a2a" stroke-width="3" fill="none"/>`;
-    return `<ellipse cx="${x + 40}" cy="${F + 36}" rx="160" ry="36" fill="${c.rug}" stroke="#111" stroke-width="2"/>`
-      + `<ellipse cx="${x + 40}" cy="${F + 36}" rx="128" ry="26" fill="none" stroke="#ffffff66" stroke-width="3" stroke-dasharray="10 8"/>`
-      + ring + mic;
-  }
-
-  /** A hanging wooden sign with hand-lettered words. */
-  sign(x, y, words, c, { w = 256 } = {}) {
-    return `<path d="M${x - 60} ${y - 52} L${x} ${y - 82} L${x + 60} ${y - 52}" stroke="#555" stroke-width="1.6" fill="none"/>`
-      + `<circle cx="${x}" cy="${y - 82}" r="4" fill="#888" stroke="#111"/>`
-      + `<rect x="${x - w / 2}" y="${y - 54}" width="${w}" height="62" rx="8" fill="${c.wood}" stroke="#111" stroke-width="2"/>`
-      + `<rect x="${x - w / 2 + 8}" y="${y - 46}" width="${w - 16}" height="46" rx="5" fill="#fff6e8" stroke="#111" stroke-width="1.2"/>`
-      + this.text(x, y - 14, words, { size: 25, display: true, fill: c.trim, anchor: 'middle', spacing: 1 });
-  }
-
-  /** Fairy lights along the wall from x0 to x1: lit in mood 2 and 3. */
-  fairy(x0, x1, y) {
-    const on = this.mood > 1, colors = ['#ffd34e', '#ff6f8f', '#7cd3ff', '#c9a6f0'];
-    let wire = `M${x0} ${y}`, bulbs = '';
-    const n = Math.round((x1 - x0) / 22);
-    for (let i = 0; i <= n; i++) {
-      const bx = x0 + (x1 - x0) * i / n, by = y + 16 * Math.sin(Math.PI * ((i % 6) / 6));
-      wire += ` L${bx.toFixed(1)} ${by.toFixed(1)}`;
-      const bulb = `<circle cx="${bx.toFixed(1)}" cy="${(by + 6).toFixed(1)}" r="5" fill="${on ? colors[i % 4] : '#9a9aa0'}" stroke="#333" stroke-width=".8"/>`;
-      bulbs += on ? this.anim('twinkle', bulb, { delay: (i % 5) * 0.3, dur: 1.8 }) : bulb;
-    }
-    return `<path d="${wire}" stroke="#333" stroke-width="1.4" fill="none"/>${bulbs}`;
-  }
-
   /** A little table lamp standing at (x, y): glows at night. */
   tableLamp(x, y, c, name = 'hlamp') {
     return (this.night ? this.softGlow(x, y - 40, 70, name, { opacity: 0.5 }) : '')
       + `<path d="M${x - 16} ${y} h32 M${x} ${y} V${y - 44}" stroke="#333" stroke-width="4" stroke-linecap="round"/>`
       + `<path d="M${x - 20} ${y - 44} L${x - 12} ${y - 72} H${x + 12} L${x + 20} ${y - 44}Z" fill="${c.cover}" stroke="#111" stroke-width="1.6"/>`;
+  }
+
+  /** A comfy couch, x to x + 270: back and seat cushions, round arms, a heart pillow; her guitar leaning on it. */
+  couch(x, c) {
+    const F = HannahWallScene.FLOOR, w = 270, seat = F - 74, fill = MapScene.mix(c.trim, '#ffffff', 0.35), dark = MapScene.mix(c.trim, '#111111', 0.15);
+    const back = `<rect x="${x + 14}" y="${F - 170}" width="${w - 28}" height="110" rx="26" fill="${fill}" stroke="#111" stroke-width="2"/>`
+      + `<path d="M${x + w / 2} ${F - 160} V${F - 76}" stroke="${dark}" stroke-width="2"/>`;
+    const front = `<rect x="${x + 10}" y="${seat}" width="${w - 20}" height="40" rx="12" fill="${fill}" stroke="#111" stroke-width="2"/>`
+      + `<path d="M${x + w / 2} ${seat + 4} V${seat + 36}" stroke="${dark}" stroke-width="2"/>`
+      + `<rect x="${x + 6}" y="${seat + 36}" width="${w - 12}" height="22" rx="6" fill="${dark}" stroke="#111" stroke-width="2"/>`
+      + [x + 24, x + w - 32].map(lx => `<rect x="${lx}" y="${F - 16}" width="8" height="16" fill="#3a2a20"/>`).join('')
+      + [x, x + w - 40].map(ax => `<rect x="${ax}" y="${F - 120}" width="40" height="84" rx="18" fill="${fill}" stroke="#111" stroke-width="2"/>`).join('');
+    const pillow = `<path d="M${x + 222} ${seat - 2} c-18 -14 -30 -30 -16 -40 c8 -6 16 -2 16 6 c0 -8 8 -12 16 -6 c14 10 2 26 -16 40z" fill="${c.accent}" stroke="#111" stroke-width="1.6"/>`;
+    return back + front + pillow + this.guitar(x + 150, F - 36, c, { rotate: -12, scale: 0.95 });
   }
 
   /** Her acoustic guitar: the body's middle at (x, y), the neck pointing up, turned by `rotate` degrees. */
