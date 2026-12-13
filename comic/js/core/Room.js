@@ -106,6 +106,7 @@ class Room {
     this.desktop = new Desktop(computer, this.titled);
     this.feeder = pets.length ? new CatFeeder(pets) : null;   // the kitchen door, under the › button
     this.map = new MapView(hannah);                                   // the map of the neighbourhood, under the door button
+    this.game = new GameRoom();                                        // his game room, through the door on the door wall
     this.reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
@@ -208,7 +209,7 @@ class Room {
       <p class="room-weather" hidden></p>
       ${this.radio.render()}
     </div>
-    ${this.viewer.render()}${this.calendar.render()}${this.photo.render()}${this.desktop.render()}${this.feeder?.render() || ''}${this.map.render()}`;
+    ${this.viewer.render()}${this.calendar.render()}${this.photo.render()}${this.desktop.render()}${this.feeder?.render() || ''}${this.map.render()}${this.game.render()}`;
   }
 
   /** onRead(key): open a readable book (key: its `book`); sound: the reader's Sound; redraw(el): upgrade avatars in el; onSound: the mute changed. */
@@ -240,6 +241,7 @@ class Room {
     this.feeder?.bind(this.slide, { sound });
     this.el.querySelector('[data-feed]')?.addEventListener('click', e => this.feeder.open(e.currentTarget, { mood: this.mood, night: this.night }));
     this.map.bind(this.slide, { sound, redraw });
+    this.game.bind(this.slide, { sound, redraw });
     this.el.querySelector('[data-map]').addEventListener('click', e => this.map.open(e.currentTarget, { mood: this.mood, night: this.night, weather: this.weather }));
     // the light switch: flips the lights from how they are now (this visit only)
     this.el.querySelector('[data-lights]').addEventListener('click', () => {
@@ -274,7 +276,7 @@ class Room {
 
   /** Is the room the slide in view? */
   get active() { return document.body.classList.contains('reader-locked') && !document.querySelector('dialog[open]'); }
-  get overlayOpen() { return this.viewer.isOpen || this.calendar.isOpen || this.photo.isOpen || this.desktop.isOpen || !!this.feeder?.isOpen || this.map.isOpen; }
+  get overlayOpen() { return this.viewer.isOpen || this.calendar.isOpen || this.photo.isOpen || this.desktop.isOpen || !!this.feeder?.isOpen || this.map.isOpen || this.game.isOpen; }
 
   /** The kitchen door button's icon: a little door with a paw on it. */
   static DOOR_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="3" width="18" height="27" rx="2" fill="#8a6a55" stroke="#3a2a24" stroke-width="2.4"/>'
@@ -412,9 +414,13 @@ class Room {
     }
     else if (act === 'cat') this.#pet(el);
     else if (act === 'door') {
-      const open = el.classList.toggle('open');
-      el.setAttribute('aria-label', open ? 'Close the door to the gym' : 'Open the door to the gym');
+      // the game room's door swings open, then you walk in (GameRoom); once open, a click goes straight in
+      const state = { mood: this.mood, night: this.night, weather: this.weather, lights: this.lights };
+      if (el.classList.contains('open')) return this.game.open(el, state);
+      el.classList.add('open');
+      el.setAttribute('aria-label', 'Go into the game room');
       this.sound?.play('creak');
+      setTimeout(() => { if (this.active !== false) this.game.open(el, state); }, this.game.reduce ? 0 : 700);
     }
     else if (act === 'window') {
       const open = el.classList.toggle('open');
