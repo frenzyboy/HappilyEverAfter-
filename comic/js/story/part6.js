@@ -1,4 +1,4 @@
-/* Part 6 · The Calls — older single-page version; script.md pages 24–28 replace it. */
+/* Part 6 · The Calls — older single-page version; script.md pages 26–30 replace it. */
 STORY.parts.push({
   number: 6, title: 'The Calls', mood: 3,
   panels: [

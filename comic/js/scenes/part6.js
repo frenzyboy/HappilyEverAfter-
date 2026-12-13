@@ -1,4 +1,4 @@
-/* Part 6 · The Calls — older one-page version; script.md pages 24–28 replace it. */
+/* Part 6 · The Calls — older one-page version; script.md pages 26–30 replace it. */
 
 class IncomingCallScene extends Scene {
   static sound = 'ring';

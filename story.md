@@ -64,6 +64,22 @@ For a while, she didn't reply. Then: "Wait, really? Nobody actually listens to t
 
 She sent back a row of shy emojis. And somehow, after that, talking to her felt even easier.
 
+The next day, they started a call again. It was the first time he had heard her voice since the stream. He was nervous for about five seconds, until she started laughing.
+
+"So," she teased, "two years back, huh?"
+
+He laughed too. There was nothing left to hide. He told her that last night he had played some of her covers from her Instagram highlights, one after another. "You're really good at that," he said. "I mean it."
+
+The line went quiet. "You're just saying that."
+
+"I'm not. I played one of them three times."
+
+She groaned that she hated hearing her own voice. Then, more quietly, she asked which one he liked best. When he told her, she said that one was her favourite too, and that she had almost deleted it.
+
+"Don't," he said. "Don't delete any of them."
+
+She laughed, but he could hear that she was smiling. When the call ended, his room was quiet again. This time, it didn't feel empty.
+
 ## Part 6
 
 Soon they were chatting every day, and before long, they started calling each other.

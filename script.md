@@ -476,18 +476,62 @@ The grid starts to loosen: panels tilt, overlap and warm in colour as the page g
 - CHAT (Hannah): 🙈🙈🙈
 - CAPTION: And somehow, after that, talking to her felt even easier.
 
+### Page 24 (the call)
+
+**Panel 1.** The next afternoon. Gab sits cross-legged on his bed, phone on speaker in front of him, the call screen showing "Hannah · 00:05".
+
+- CAPTION: The next day, they started a call again.
+- SFX: TUT… TUT…
+
+**Panel 2.** Her warm, gold-edged balloon bursts out of the phone. Gab clutches his face, blushing hard.
+
+- HANNAH: Soooo… two years back, huh? Hahaha!
+- CAPTION: He was nervous for about five seconds.
+
+**Panel 3.** Gab laughs, hand behind his head, giving up.
+
+- GAB: Okay, okay! I'll be honest. Last night I played your covers from your Instagram highlights. One after another.
+
+**Panel 4.** Close on Gab, sincere, looking at the phone.
+
+- GAB: You're really good at that. I mean it.
+
+### Page 25
+
+**Panel 1 (split).** Left: Hannah in her room, hugging a pillow, phone at her ear. Right: Gab, firm.
+
+- HANNAH: …You're just saying that.
+- GAB: I'm not. I played one of them three times.
+
+**Panel 2.** Hannah buries her face in the pillow, then peeks out.
+
+- HANNAH: Ugh, I hate hearing my own voice. …Which one did you like best?
+
+**Panel 3.** Hannah, softer, a little music note floating by.
+
+- HANNAH: That one's my favourite too. I almost deleted it.
+
+**Panel 4.** Gab, quick and serious.
+
+- GAB: Don't. Don't delete any of them.
+
+**Panel 5 (wide, last panel).** Evening. Gab lies on his bed, phone on his chest: "Call ended · 2:14:07". He's smiling at the ceiling.
+
+- CAPTION: When the call ended, his room was quiet again.
+- CAPTION: This time, it didn't feel empty.
+
 ## Part 6: The Calls
 
 *Chats turn into calls, and calls turn into moments they share. Gab's days stop feeling like a loop.*
 
-### Page 24 (title page)
+### Page 26 (title page)
 
 **Panel 1 (full page).** A phone screen fills the page. The chat thread with Hannah scrolls endlessly upward, messages stacked from morning to midnight, day after day. Date stamps fly past: MON, TUE, WED, THU...
 
 - CAPTION: Soon they were chatting every day.
 - SUBTITLE: Part 6: The Calls
 
-### Page 25
+### Page 27
 
 **Panel 1.** Gab typing late at night. A new button appears at the top of the chat: an incoming call from Hannah.
 
@@ -511,7 +555,7 @@ The grid starts to loosen: panels tilt, overlap and warm in colour as the page g
 - CAPTION: It never felt strange.
 - CAPTION: If anything, it made him happier.
 
-### Page 26 (her stories)
+### Page 28 (her stories)
 
 Hannah's stories are drawn as small "storybook" inset panels in a softer, sketchier style, floating around Gab as he listens.
 
@@ -533,7 +577,7 @@ Hannah's stories are drawn as small "storybook" inset panels in a softer, sketch
 - HANNAH (off-panel): Wait, what time is it?!
 - GAB: Doesn't matter. Keep going.
 
-### Page 27 (moments they share)
+### Page 29 (moments they share)
 
 **Panel 1 (split).** Left: a sunset photo from Hannah's window. Right: the same orange sky from Gab's window. The two photos sit side by side like a pair.
 
@@ -554,7 +598,7 @@ Hannah's stories are drawn as small "storybook" inset panels in a softer, sketch
 - HANNAH (soft): Can I sing you something? Just for you.
 - GAB: ...Yeah.
 
-### Page 28
+### Page 30
 
 **Panel 1 (large).** The first note. Golden musical ribbons pour out of the phone and wrap around Gab, brighter than the first time he heard her covers. His eyes are closed.
 

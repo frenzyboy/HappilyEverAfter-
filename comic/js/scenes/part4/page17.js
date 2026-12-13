@@ -3,7 +3,7 @@
 
 /**
  * Phone close-ups: their chat, and Hannah's Instagram. Chatting starts in Part 4,
- * so this base loads here and Part 5 (pages 21–23) extends it too.
+ * so this base loads here and Part 5 (pages 21–25) extends it too.
  */
 class PhoneChatScene extends Scene {
   static sound = 'chat';
