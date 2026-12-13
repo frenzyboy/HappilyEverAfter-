@@ -40,7 +40,8 @@ class HannahWallScene extends RoomWallScene {
   }
 
   /** A dim blue veil over the whole wall at night (the lamps' glows sit under it, so they still read warm). */
-  nightVeil() { return this.night ? '<rect x="-3000" y="-3000" width="7100" height="7000" fill="#0b0f2a" opacity=".12"/>' : ''; }
+  /** A faint dark wash over the wall at night. It lets clicks through, or nothing under it (the camera) could be clicked. */
+  nightVeil() { return this.night ? '<rect x="-3000" y="-3000" width="7100" height="7000" fill="#0b0f2a" opacity=".12" pointer-events="none"/>' : ''; }
 
   /** The framed record on the wall. */
   vinyl(x, y, c) {

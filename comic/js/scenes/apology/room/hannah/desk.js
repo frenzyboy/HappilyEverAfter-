@@ -51,13 +51,13 @@ class HannahDeskWall extends HannahWallScene {
         out += `<rect x="${sx}" y="${ry + 60 - hh + (i % 3) * 2}" width="${sw}" height="${hh - (i % 3) * 2}" fill="${spines[(i + r * 2) % spines.length]}" stroke="#111" stroke-width="1"/>`;
       }
     });
-    // the trophy on top
-    const tx = x + w / 2, ty = top;
+    // the trophy on top, at the left end, well clear of the camera at the right end
+    const tx = x + 40, ty = top;
     out += `<path d="M${tx - 16} ${ty - 44} h32 q0 26 -16 30 q-16 -4 -16 -30z" fill="#e0b440" stroke="#111" stroke-width="1.6"/>`
       + `<rect x="${tx - 4}" y="${ty - 14}" width="8" height="8" fill="#e0b440" stroke="#111" stroke-width="1.2"/>`
       + `<rect x="${tx - 14}" y="${ty - 7}" width="28" height="7" fill="${c.trim}" stroke="#111" stroke-width="1.2"/>`
       + this.text(tx, ty - 26, '★', { size: 14, fill: '#fff6c4', anchor: 'middle' });
-    return out + this.#camera(x + w - 52, top, c);
+    return out + this.#camera(x + w - 44, top, c);
   }
 
   /** Her camera, standing on the shelf (its bottom at y) beside the trophy: click it to see her photos. */
@@ -71,7 +71,7 @@ class HannahDeskWall extends HannahWallScene {
       + `<circle cx="${cx - 3}" cy="${y - 23}" r="3" fill="#9fd4ff" opacity=".8"/>`
       + `<rect x="${cx + 18}" y="${y - 37}" width="8" height="5" rx="1" fill="#fff6c4" stroke="#111" stroke-width=".8"/>`;
     // a big see-through tap area round it (the camera itself is small on phones), and a twinkle so it reads as clickable
-    const hit = `<rect x="${cx - 50}" y="${y - 92}" width="100" height="122" fill="#fff" fill-opacity="0"/>`;
+    const hit = `<rect x="${cx - 46}" y="${y - 92}" width="92" height="122" fill="#fff" fill-opacity="0"/>`;
     const spark = this.anim('twinkle', this.text(cx + 36, y - 50, '✦', { size: 20, fill: '#fff27a', anchor: 'middle' }), { dur: 1.6 });
     return this.button('camera', "Look at Hannah's camera", hit + art + spark, { cls: 'svg-camera' });
   }
