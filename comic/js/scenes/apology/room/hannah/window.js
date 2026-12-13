@@ -1,16 +1,16 @@
 /* Hannah's room, the right wall: the window (the weather in Quezon City now, or the mood's, by day or night;
    curtains moving a little), her bed with pastel covers and a plushie bunny, a nightstand with a lamp, and a rug.
-   Hannah is here (hasHer): with args.status 'sick' (HannahRoom.STATUS) she sits up in bed against her pillows,
+   Hannah is here (hasHer) when args.status is 'sick' (HannahRoom.status, set in Gab's computer's Settings): she sits up in bed against her pillows,
    eyes shut, a cold towel on her forehead and a thermometer in her mouth, the blanket pulled up, an "achoo!" now
    and then; medicine, water, tissues and a "Get well soon ♥" card on the nightstand, used tissues on the floor.
-   Without a status the bed is made, with the bunny, her phone and an alarm clock. */
+   When she's well the bed is made, with the bunny, her phone and an alarm clock (she's on the Stage wall). */
 class HannahWindowWall extends HannahWallScene {
   static label = 'Window';
-  static hasHer = true;
+  static hasHer(status) { return status === 'sick'; }
   /** A note for the wall's name pill, by her status. */
   static note(status) { return status === 'sick' ? 'Hannah is sick in bed. Get well soon ♥' : ''; }
   static focus = [40, 590];    // phones: Hannah in bed and the nightstand beside her
-  static alt = "Hannah sick in bed under a window, a cold towel on her forehead, medicine and tissues on the nightstand.";
+  static alt = "Hannah's bed under a window, with a plushie bunny, and a nightstand beside it.";
 
   get sick() { return this.args.status === 'sick'; }
 

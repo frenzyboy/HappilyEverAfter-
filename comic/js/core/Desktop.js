@@ -1,5 +1,5 @@
 /* Gab's computer, zoomed up from the monitor on his desk: a desktop with folders (one click opens one in a
-   window) and Settings, where the room's background (its mood) is picked by hand. The folders are data
+   window) and Settings, where the room's background (its mood), Gab's mood and how Hannah is are picked by hand. The folders are data
    (room.computer in the story), so they're easy to rename, fill or remove. Used by Room.
    Folder kinds: books (the shelf's titled books), photos ({ scene, args?, mood, caption }, or a real picture: { src, caption? }), files
    ({ name, text: string or [lines], crossed? }), music ({ title, note?, src? }: with src, an audio file that really plays), games ({ name, icon }, message), bin (files; can be
@@ -224,6 +224,9 @@ class Desktop extends RoomOverlay {
     return `<fieldset class="pc-set"><legend>My mood</legend>
         <div class="pc-moods">${Desktop.FEELINGS.map(m => radio('gab-mood', m.value, `<b>${esc(m.name)}</b><small>${esc(m.note)}</small>`, feeling === m.value, `<i class="swatch emoji" aria-hidden="true">${m.icon}</i>`)).join('')}</div>
       </fieldset>
+      ${this.hooks.hannah ? `<fieldset class="pc-set"><legend>Hannah is…</legend>
+        <div class="pc-moods">${HannahRoom.STATUSES.map(m => radio('hannah-status', m.value, `<b>${esc(m.name)}</b><small>${esc(m.note)}</small>`, this.hooks.hannah() === m.value, `<i class="swatch emoji" aria-hidden="true">${m.icon}</i>`)).join('')}</div>
+      </fieldset>` : ''}
       <fieldset class="pc-set"><legend>Room background</legend>
         <div class="pc-moods">${Desktop.MOODS.map(m => radio('room-mood', m.value, `<b>${esc(m.name)}</b><small>${esc(m.note)}</small>`, mood === m.value, `<i class="swatch sw-${m.value}" aria-hidden="true"></i>`)).join('')}</div>
       </fieldset>
@@ -291,6 +294,10 @@ class Desktop extends RoomOverlay {
     if (name === 'gab-mood') {
       this.hooks.setFeeling(value);
       this.toast(`My mood: ${Desktop.FEELINGS.find(m => m.value === value).name} ${Desktop.FEELINGS.find(m => m.value === value).icon}`);
+    } else if (name === 'hannah-status') {
+      this.hooks.setHannah(value);
+      const st = HannahRoom.STATUSES.find(m => m.value === value);
+      this.toast(`Hannah is ${st.name.toLowerCase()} ${st.icon}`);
     } else if (name === 'room-mood') {
       this.hooks.setMood(value);
       this.toast(`Room background: ${Desktop.MOODS.find(m => m.value === value).name} ✓`);

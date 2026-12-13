@@ -9,8 +9,18 @@
 class HannahRoom extends RoomOverlay {
   static WALLS = () => [HannahStageWall, HannahDeskWall, HannahDoorWall, HannahWindowWall];   // front, left, back, right
   static LINE = "Hannah's room ♪";
-  /** How Hannah is now ('sick': in bed with a fever). The walls draw her that way; the room opens facing her. */
-  static STATUS = 'sick';
+  /** How Hannah is: set in Gab's computer (Settings → "Hannah is…", localStorage hannah-status). The walls draw her
+      that way (healthy: on the couch with her guitar, Stage wall; sick: in bed, Window wall) and the room opens facing her. */
+  static STATUSES = [
+    { value: 'healthy', icon: '😊', name: 'Healthy', note: 'Home, singing with her guitar' },
+    { value: 'sick', icon: '🤒', name: 'Sick', note: 'In bed with a fever' }
+  ];
+  static KEY = 'hannah-status';
+  static get status() {
+    const v = Room.pref(HannahRoom.KEY);
+    return HannahRoom.STATUSES.some(s => s.value === v) ? v : HannahRoom.STATUSES[0].value;
+  }
+  static set status(v) { Room.pref(HannahRoom.KEY, v); }
 
   /** config: { camera: [{ src }] }: the photos on her camera (CD shelf, Desk wall). */
   constructor(config = {}) {
@@ -61,14 +71,14 @@ class HannahRoom extends RoomOverlay {
 
   /** from: her house on the map. state: { mood, night, weather }. Opens facing her stage. */
   open(from, { mood, night, weather }) {
-    const args = { mood, night, weather, lilies: Room.progress >= 2, status: HannahRoom.STATUS };
+    const args = { mood, night, weather, lilies: Room.progress >= 2, status: HannahRoom.status };
     this.el.querySelectorAll('.hroom-wall').forEach(w => {
       const W = this.walls[+w.dataset.k];
       w.querySelector('.hroom-art').innerHTML = new W(args).render(W.alt).replace('role="img"', 'role="group"');
     });
     this.redraw?.(this.el);   // her avatar
-    // face the wall she is on (her bed, by the window), else the stage
-    const k = Math.max(0, this.walls.findIndex(W => W.hasHer)), n = this.walls.length;
+    // face the wall she is on (the couch on the stage wall, or her bed by the window)
+    const k = Math.max(0, this.walls.findIndex(W => W.hasHer?.(args.status))), n = this.walls.length;
     this.face = k;
     this.angle = k === n - 1 ? 90 : -90 * k;
     // fade in, not zoom: a transform animation on the 3D box leaves the browser hit-testing a tiny, scaled-down
@@ -138,7 +148,7 @@ class HannahRoom extends RoomOverlay {
       this.settleTimer = setTimeout(() => this.#settle(), 1000);
     }
     this.el.querySelectorAll('[data-face]').forEach(b => b.setAttribute('aria-current', String(+b.dataset.face === this.face)));
-    const W = this.walls[this.face], note = W.note?.(HannahRoom.STATUS);
+    const W = this.walls[this.face], note = W.note?.(HannahRoom.status);
     this.line.textContent = `${HannahRoom.LINE} ${W.label}${note ? ` · ${note}` : ''}`;
   }
 

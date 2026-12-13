@@ -215,6 +215,8 @@ class Room {
       feeling: () => this.feelingSetting,
       setFeeling: v => { Room.pref(Room.KEYS.feeling, v); this.refresh(); },
       setMood: v => { Room.pref(Room.KEYS.mood, v); this.forceMood = 0; this.refresh(); },
+      hannah: () => HannahRoom.status,              // how she is in her room (on the map)
+      setHannah: v => { HannahRoom.status = v; },
       sound, redraw, onSound, radio: this.radio
     });
     this.radio.bind(this.el);

@@ -136,6 +136,22 @@ class HannahWallScene extends RoomWallScene {
       + `<path d="M${x - 20} ${y - 44} L${x - 12} ${y - 72} H${x + 12} L${x + 20} ${y - 44}Z" fill="${c.cover}" stroke="#111" stroke-width="1.6"/>`;
   }
 
+  /** Her acoustic guitar: the body's middle at (x, y), the neck pointing up, turned by `rotate` degrees. */
+  guitar(x, y, c, { rotate = 0, scale = 1 } = {}) {
+    const body = MapScene.mix(c.wood, '#ffb060', 0.35), dark = MapScene.mix(c.wood, '#111111', 0.4);
+    return `<g transform="translate(${x} ${y}) rotate(${rotate}) scale(${scale})">`
+      + `<rect x="-6" y="-150" width="12" height="112" rx="2" fill="${dark}" stroke="#111" stroke-width="1.4"/>`
+      + `<path d="M-9 -150 l2 -24 h14 l2 24z" fill="${dark}" stroke="#111" stroke-width="1.4"/>`
+      + [-166, -158].map(py => `<circle cx="-12" cy="${py}" r="2.6" fill="#ddd" stroke="#111"/><circle cx="12" cy="${py}" r="2.6" fill="#ddd" stroke="#111"/>`).join('')
+      + [-130, -110, -90, -70].map(py => `<path d="M-6 ${py} h12" stroke="#c9b88a" stroke-width="1"/>`).join('')
+      + `<path d="M0 -44 c-30 -2 -30 26 -18 34 c-26 6 -30 52 18 52 c48 0 44 -46 18 -52 c12 -8 12 -36 -18 -34z" fill="${body}" stroke="#111" stroke-width="2"/>`
+      + `<circle cx="0" cy="-12" r="9" fill="#2a1d14" stroke="#111" stroke-width="1.2"/>`
+      + `<rect x="-12" y="16" width="24" height="6" rx="2" fill="${dark}"/>`
+      + `<path d="M-3 -168 V19 M0 -168 V19 M3 -168 V19" stroke="#f4ead2" stroke-width=".7"/>`
+      + `<path d="M8 -4 q10 8 6 20 q-6 -6 -14 -4z" fill="${c.accent}" opacity=".85"/>`   // her pick guard, pink
+      + '</g>';
+  }
+
   /** A potted plant on the floor at x. */
   plant(x, c, { y = HannahWallScene.FLOOR, scale = 1 } = {}) {
     const leaf = (a, l) => `<path d="M0 0 q${l * 0.4} ${-l * 0.5} 0 ${-l} q${-l * 0.4} ${l * 0.5} 0 ${l}z" fill="#4fa36a" stroke="#111" stroke-width="1.2" transform="rotate(${a})"/>`;
