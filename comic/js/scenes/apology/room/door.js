@@ -1,10 +1,10 @@
-/* The door wall (behind you at the desk): the room's own door with his hoodie on the hook, a corkboard of
-   photos, the cat's bowl and bed, and the door to his game room. Clicking that door (data-act="door") swings it
-   open on a peek into the game room (RGB light, a screen, figures on a shelf), then Room opens GameRoom. */
+/* The door wall (behind you at the desk): the door to his gym (KNOCK! on it) with his hoodie on the hook, a
+   corkboard of photos, the cat's bowl and bed, and the door to his game room. Clicking a door (data-act="door",
+   data-door="gym" | "game") swings it open on a peek inside, then Room opens GymRoom or GameRoom. */
 class DoorWallScene extends RoomWallScene {
   static label = 'Door';
   static focus = [80, 1080];
-  static alt = "The room's door with a hoodie on the hook, a corkboard of photos, the cat's bowl and bed, and a door marked GAME ROOM.";
+  static alt = "A door marked GYM with KNOCK! on it and a hoodie on the hook, a corkboard of photos, the cat's bowl and bed, and a door marked GAME ROOM.";
 
   #gameDoor() {
     const x = 700, y = 150, w = 172, h = 322, clip = this.uid('game');
@@ -38,6 +38,36 @@ class DoorWallScene extends RoomWallScene {
     return this.button('door', 'Open the door to the game room', body, { cls: 'svg-door', data: { door: 'game' } });
   }
 
+  /** The KNOCK! door: his gym. It swings open (hinge on the right, the knob is on the left) on a peek of the gym
+      (rubber floor, a mirror, a dumbbell rack, a kettlebell), then Room opens GymRoom. */
+  #gymDoor() {
+    const x = 110, y = 150, w = 172, h = 322, clip = this.uid('gym');
+    const peek = [
+      `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#dfe4ea"/>`,
+      `<rect x="${x}" y="${y + h - 70}" width="${w}" height="70" fill="#2b2e33"/>`,
+      `<rect x="${x}" y="${y + 40}" width="${w}" height="10" fill="#ff7a2e"/>`,
+      // a mirror, a dumbbell rack, a kettlebell
+      `<rect x="${x + 20}" y="${y + 70}" width="90" height="150" fill="#bfe0f2" stroke="#8a96a3" stroke-width="4"/><path d="M${x + 34} ${y + 90} l30 -14 M${x + 34} ${y + 116} l50 -26" stroke="#ffffff90" stroke-width="5"/>`,
+      `<rect x="${x + 100}" y="${y + 230}" width="66" height="8" fill="#555"/>`,
+      [0, 1, 2].map(i => `<rect x="${x + 106 + i * 20}" y="${y + 220}" width="6" height="10" fill="#222"/><rect x="${x + 112 + i * 20}" y="${y + 223}" width="6" height="4" fill="#888"/>`).join(''),
+      `<path d="M${x + 44} ${y + h - 6} a18 18 0 1 1 36 0z" fill="#2f323d"/><path d="M${x + 50} ${y + h - 34} a12 10 0 0 1 24 0" fill="none" stroke="#2f323d" stroke-width="5"/>`
+    ].join('');
+    // the door: it swings round its hinge on the right (.door-leaf.hinge-r)
+    const leaf = `<g class="door-leaf hinge-r"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#8a6a55" stroke="#111" stroke-width="2"/>`
+      + `<rect x="${x + 18}" y="${y + 20}" width="${w - 36}" height="120" rx="3" fill="none" stroke="#6b4f3e" stroke-width="3"/><rect x="${x + 18}" y="${y + 160}" width="${w - 36}" height="140" rx="3" fill="none" stroke="#6b4f3e" stroke-width="3"/>`
+      + `<circle cx="${x + 22}" cy="${y + 170}" r="7" fill="#e0a400" stroke="#111" stroke-width="1.4"/>`
+      + `<rect x="${x + 50}" y="${y + 50}" width="70" height="40" rx="4" fill="#f4e4c1" stroke="#3a2a24" stroke-width="1.6"/>`
+      + this.text(x + 85, y + 76, 'KNOCK!', { size: 15, display: true, fill: '#a3304b', anchor: 'middle' })
+      // a dumbbell on the door
+      + `<g transform="translate(${x + 85} ${y + 230})"><rect x="-26" y="-3" width="52" height="6" fill="#555"/><rect x="-34" y="-14" width="10" height="28" rx="2" fill="#2f323d"/><rect x="24" y="-14" width="10" height="28" rx="2" fill="#2f323d"/></g></g>`;
+    const body = `<defs><clipPath id="${clip}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath></defs>`
+      + `<rect x="${x - 12}" y="${y - 12}" width="${w + 24}" height="${h + 12}" fill="#e9e4dc" stroke="#111" stroke-width="2"/>`
+      + `<g clip-path="url(#${clip})">${peek}</g>${leaf}`
+      + `<rect x="${x + w / 2 - 40}" y="${y - 62}" width="80" height="40" rx="6" fill="#2f323d" stroke="#111" stroke-width="2"/>`
+      + this.text(x + w / 2, y - 32, 'GYM', { size: 22, display: true, fill: '#ff9a4e', anchor: 'middle', spacing: 2 });
+    return this.button('door', 'Open the door to the gym', body, { cls: 'svg-door', data: { door: 'gym' } });
+  }
+
   /** The polaroid pinned on the corkboard: room.photos.wall, over her drawing (kept inside the print, shown if the file isn't here). */
   #pinned() {
     const clip = this.uid('pinned');
@@ -52,13 +82,8 @@ class DoorWallScene extends RoomWallScene {
     return [
       this.shell(),
       '<ellipse cx="560" cy="566" rx="340" ry="40" fill="#5d5270" opacity=".4"/>',
-      // the room's door, a hook with his hoodie
-      '<rect x="98" y="138" width="196" height="334" fill="#e9e4dc" stroke="#111" stroke-width="2"/>',
-      '<rect x="110" y="150" width="172" height="322" fill="#8a6a55" stroke="#111" stroke-width="2"/>',
-      '<rect x="128" y="170" width="136" height="120" rx="3" fill="none" stroke="#6b4f3e" stroke-width="3"/><rect x="128" y="310" width="136" height="140" rx="3" fill="none" stroke="#6b4f3e" stroke-width="3"/>',
-      '<circle cx="132" cy="320" r="7" fill="#e0a400" stroke="#111" stroke-width="1.4"/>',
-      '<rect x="160" y="200" width="70" height="40" rx="4" fill="#f4e4c1" stroke="#3a2a24" stroke-width="1.6"/>',
-      this.text(195, 226, 'KNOCK!', { size: 15, display: true, fill: '#a3304b', anchor: 'middle' }),
+      // the door to his gym (KNOCK! on it), a hook with his hoodie
+      this.#gymDoor(),
       '<path d="M320 196 h20" stroke="#333" stroke-width="5" stroke-linecap="round"/>',
       '<path d="M330 198 Q300 220 302 300 Q306 340 330 344 Q356 340 360 300 Q362 220 330 198Z" style="fill:var(--shirt)" stroke="#111" stroke-width="1.8"/>',
       '<path d="M314 240 q16 10 32 0" stroke="#00000040" stroke-width="3" fill="none"/>',

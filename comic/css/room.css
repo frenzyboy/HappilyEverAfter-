@@ -83,9 +83,11 @@
 .svg-cat.awake .cat-say { opacity: 1; }
 .svg-cat .cat-body { transform-box: fill-box; transform-origin: 50% 100%; }
 .svg-cat.awake .cat-body { animation: hop .6s ease-in-out 2; }
-/* the gym door swings open on its hinge */
+/* the game room and gym doors swing open on their hinges (the gym's on the right) */
 .door-leaf { transform-box: fill-box; transform-origin: 0 50%; transition: transform .7s cubic-bezier(.5, 0, .3, 1.2), filter .2s; }
+.door-leaf.hinge-r { transform-origin: 100% 50%; }
 .svg-door.open .door-leaf { transform: scaleX(.14) skewY(-6deg); }
+.svg-door.open .door-leaf.hinge-r { transform: scaleX(.14) skewY(6deg); }
 .svg-door:not(.open) .a-sway { animation-play-state: paused; }
 /* the bedroom window: its panes swing out on their outer hinges, and the curtains blow in while it's open */
 .svg-window .pane { transform-box: fill-box; transition: transform .7s cubic-bezier(.5, 0, .3, 1.2), filter .2s; }
