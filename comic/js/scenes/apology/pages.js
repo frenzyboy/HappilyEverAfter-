@@ -21,10 +21,10 @@ class SorryTitleScene extends Scene {
 
 /** Base for the apology pages: the hurtful words, drawn as a jagged balloon scribbled out in red. */
 class ApologyScene extends Scene {
-  /** Warm light fading to nothing (a gradient, so it never turns muddy over the grey). */
-  softGlow(cx, cy, r, name, { opacity = 0.7 } = {}) {
+  /** Warm light (or `color`) fading to nothing (a gradient, so it never turns muddy over the grey). */
+  softGlow(cx, cy, r, name, { opacity = 0.7, color = '#ffd36e' } = {}) {
     const id = this.uid(name);
-    return `<defs><radialGradient id="${id}"><stop offset="0" stop-color="#ffd36e" stop-opacity="${opacity}"/><stop offset="1" stop-color="#ffd36e" stop-opacity="0"/></radialGradient></defs>`
+    return `<defs><radialGradient id="${id}"><stop offset="0" stop-color="${color}" stop-opacity="${opacity}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient></defs>`
       + this.anim('glow', `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${id})"/>`, { dur: 2.4 });
   }
 

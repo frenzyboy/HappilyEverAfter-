@@ -1,14 +1,23 @@
-/* Hannah's room, the back wall: her door (a "♪ Hannah ♪" name plaque, a heart), a hook with her scarf,
+/* Hannah's room, the back wall: her door (a "♪ Hannah ♪" name plaque, a heart; click it: it swings open on her studio), a hook with her scarf,
    a wardrobe with a hat box on top, a corkboard of concert tickets and sheet music, and a beanbag to sit and listen in. */
 class HannahDoorWall extends HannahWallScene {
   static label = 'Door';
   static focus = [440, 990];   // phones: her door, the scarf, the corkboard, the beanbag
   static alt = "Hannah's door with her name on it, a wardrobe, a corkboard of concert tickets and a beanbag.";
 
+  /** Her door, a button (data-act="door"): it swings open (.open, css/room.css) on the studio behind it, then
+      HannahRoom opens StudioRoom. Behind the panel: the studio's foam walls and its red "REC" light. */
   #door(x, c) {
     const F = HannahWallScene.FLOOR, w = 170, top = F - 320;
-    return `<rect x="${x - 12}" y="${top - 12}" width="${w + 24}" height="332" fill="${c.trim}" stroke="#111" stroke-width="2"/>`
-      + `<rect x="${x}" y="${top}" width="${w}" height="320" fill="${c.cover}" stroke="#111" stroke-width="2"/>`
+    const foam = Array.from({ length: 4 }, (_, r) => Array.from({ length: 3 }, (_, k) =>
+      `<rect x="${x + 22 + k * 44}" y="${top + 60 + r * 56}" width="38" height="50" rx="4" fill="#2c2438" stroke="#1a1522" stroke-width="2"/>`
+      + `<path d="M${x + 26 + k * 44} ${top + 72 + r * 56} h30 M${x + 26 + k * 44} ${top + 85 + r * 56} h30 M${x + 26 + k * 44} ${top + 98 + r * 56} h30" stroke="#1a1522" stroke-width="2"/>`).join('')).join('');
+    const inside = `<rect x="${x}" y="${top}" width="${w}" height="320" fill="#1d1826"/>` + foam
+      + this.softGlow(x + w / 2, top + 30, 60, 'recglow', { opacity: 0.6, color: '#ff3b4f' })
+      + `<rect x="${x + w / 2 - 30}" y="${top + 16}" width="60" height="26" rx="6" fill="#ff3b4f" stroke="#111" stroke-width="1.6"/>`
+      + this.text(x + w / 2, top + 36, '● REC', { size: 17, display: true, fill: '#fff', anchor: 'middle', spacing: 1 })
+      + `<path d="M${x} ${F} l${w} 0 l-20 0z" fill="#00000055"/>`;
+    const panel = `<rect x="${x}" y="${top}" width="${w}" height="320" fill="${c.cover}" stroke="#111" stroke-width="2"/>`
       + `<rect x="${x + 18}" y="${top + 120}" width="${w - 36}" height="80" rx="4" fill="none" stroke="${c.accent}" stroke-width="3"/>`
       + `<rect x="${x + 18}" y="${top + 220}" width="${w - 36}" height="80" rx="4" fill="none" stroke="${c.accent}" stroke-width="3"/>`
       + `<circle cx="${x + w - 20}" cy="${top + 210}" r="7" fill="#e0b440" stroke="#111" stroke-width="1.4"/>`
@@ -16,6 +25,12 @@ class HannahDoorWall extends HannahWallScene {
       + `<rect x="${x + 20}" y="${top + 30}" width="${w - 40}" height="40" rx="18" fill="#fff6e8" stroke="#111" stroke-width="1.6"/>`
       + this.text(x + w / 2, top + 58, '♪ Hannah ♪', { size: 22, display: true, fill: c.trim, anchor: 'middle', spacing: 1 })
       + this.text(x + w / 2, top + 104, '♥', { size: 26, display: true, fill: c.accent, anchor: 'middle' });
+    // a sign over the door: what's through it
+    const sign = `<rect x="${x + 25}" y="${top - 52}" width="${w - 50}" height="30" rx="8" fill="#2c2438" stroke="#111" stroke-width="1.6"/>`
+      + this.text(x + w / 2, top - 31, 'STUDIO →', { size: 17, display: true, fill: '#ffd36e', anchor: 'middle', spacing: 1 });
+    return `<rect x="${x - 12}" y="${top - 12}" width="${w + 24}" height="332" fill="${c.trim}" stroke="#111" stroke-width="2"/>` + sign
+      + this.button('door', 'Open the door to her studio', inside + `<g class="hdoor-panel">${panel}</g>`
+        + this.anim('twinkle', this.text(x + w + 26, top + 196, '✦', { size: 22, fill: '#fff27a', anchor: 'middle' }), { dur: 1.6 }), { cls: 'svg-hdoor' });
   }
 
   #scarf(x, y, c) {

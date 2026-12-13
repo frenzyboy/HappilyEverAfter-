@@ -1,12 +1,12 @@
 /* Hannah's room, the front wall: her music corner. From the left: a comfy couch (Hannah on it with her guitar,
-   singing, when she's well (status 'healthy'); else the guitar stands against it), a framed record over it; her little
-   stage between two karaoke speakers (lyrics scrolling on the left one): a round rug, the microphone on its stand and
-   a ring light, fairy lights and a "Sing your heart out ♪" sign over it, pink headphones on a hook; then an upright
-   piano with sheet music, a metronome, song books and a little plant on top, its bench in front, and an ON AIR light
-   that glows when the lights are on. */
+   singing, when she's well (status 'healthy'); else the guitar stands against it), a framed record over it; a karaoke
+   speaker (lyrics scrolling on it) and her little stage: a round rug, the microphone on its stand and a ring light,
+   fairy lights and a "Sing your heart out ♪" sign over it; then an upright piano with sheet music, a metronome, song
+   books and a little plant on top, its bench in front; pink headphones on a hook and an ON AIR light that glows when
+   the lights are on. Kept compact (couch to piano, 20–920) so a phone shows all of it. */
 class HannahStageWall extends HannahWallScene {
   static label = 'Stage';
-  static focus = [20, 830];    // phones: the couch (Hannah) and the stage; the piano shows on wider screens
+  static focus = [20, 920];    // phones: couch, stage and piano
   static alt = "Hannah's music corner: a couch with her guitar, a microphone on a stand and a ring light on a round rug "
     + 'between karaoke speakers, an upright piano, a framed record and a sign that says "Sing your heart out".';
   /** She's here when she's well (on the couch with her guitar); when sick she's in bed (the Window wall). */
@@ -73,19 +73,19 @@ class HannahStageWall extends HannahWallScene {
 
   draw() {
     const c = this.colors;
-    // couch (20–290) | speaker, the stage, speaker (300–810) | piano (830–1050)
+    // couch (20–290) | speaker and the stage (300–680) | piano (690–910); ON AIR, headphones and a plant past it
     return [
-      this.herShell(c, [[90, 110, 8], [430, 250, -10], [690, 250, 12], [1060, 300, -6]]),
-      this.fairy(300, 810, 46),
+      this.herShell(c, [[90, 110, 8], [430, 250, -10], [660, 260, 12], [1060, 300, -6]]),
+      this.fairy(300, 900, 46),
       this.vinyl(155, 140, c),
-      this.sign(555, 190, 'Sing your heart out ♪', c),
-      this.#onAir(940, 120),
-      this.headphones(812, 206, c),
+      this.sign(545, 190, 'Sing your heart out ♪', c),
+      this.#onAir(800, 118),
+      this.headphones(990, 200, c),
       this.#couch(20, c),
       this.speaker(300, c),
-      this.stage(520, c),
-      this.speaker(680, c, { lyrics: false }),
-      this.#piano(830, c),
+      this.stage(490, c),
+      this.#piano(690, c),
+      this.plant(1010, c),
       this.nightVeil()
     ].join('');
   }

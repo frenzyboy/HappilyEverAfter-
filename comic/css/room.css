@@ -252,6 +252,12 @@
 /* Hannah's camera (CameraView): a big camera, her photo on its screen */
 .svg-camera { cursor: pointer; }
 .svg-camera:hover, .svg-camera:focus-visible { filter: brightness(1.15) drop-shadow(0 0 6px #ffd27a); outline: none; }
+/* Hannah's bedroom door (and the studio's door back): click, and the panel swings open on the hinge, left */
+.svg-hdoor { cursor: pointer; }
+.svg-hdoor:hover, .svg-hdoor:focus-visible { filter: brightness(1.1) drop-shadow(0 0 6px #ffd27a); outline: none; }
+.hdoor-panel { transform-box: fill-box; transform-origin: 0 50%; transition: transform .6s cubic-bezier(.5, 0, .3, 1); }
+.svg-hdoor.open .hdoor-panel { transform: skewY(-8deg) scaleX(.16); }
+@media (prefers-reduced-motion: reduce) { .hdoor-panel { transition: none; } }
 .camview { display: flex; align-items: center; justify-content: center; padding: 24px 12px; background: rgba(10, 8, 14, .78); z-index: 5; }
 .cam { position: relative; padding: 0 16px 16px; border: 3px solid #111; border-radius: 22px; background: linear-gradient(#3a3543, #2a2631);
        box-shadow: 0 24px 50px rgba(0, 0, 0, .6), inset 0 2px 0 rgba(255, 255, 255, .12); }
